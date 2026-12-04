@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 
 const STEPS = ['home', 'konzept', 'bereich', 'vignetten', 'analyse', 'report'] as const
 
-type ShellStep = (typeof STEPS)[number] | 'portal'
+type ShellStep = (typeof STEPS)[number] | 'portal' | 'scan'
 
 type ShellProps = {
   step?: ShellStep
@@ -12,7 +12,7 @@ type ShellProps = {
 }
 
 export function Shell({ step = 'home', children, showBrand = true }: ShellProps) {
-  const flowStep = step === 'portal' ? 'home' : step
+  const flowStep = step === 'portal' || step === 'scan' ? 'home' : step
   const idx = STEPS.indexOf(flowStep)
 
   return (
@@ -27,6 +27,12 @@ export function Shell({ step = 'home', children, showBrand = true }: ShellProps)
           <span />
         )}
         <div className="topbar__right">
+          <Link
+            to="/begehung"
+            className={step === 'scan' ? 'topbar__akten topbar__akten--active' : 'topbar__akten'}
+          >
+            Scan
+          </Link>
           <Link
             to="/kundenportal"
             className={step === 'portal' ? 'topbar__akten topbar__akten--active' : 'topbar__akten'}
@@ -44,7 +50,7 @@ export function Shell({ step = 'home', children, showBrand = true }: ShellProps)
               Akten
             </Link>
           ) : null}
-          {step !== 'home' && step !== 'portal' && (
+          {step !== 'home' && step !== 'portal' && step !== 'scan' && (
             <div className="step-pills" aria-hidden>
               {STEPS.slice(1).map((s, i) => {
                 const activeIdx = idx - 1

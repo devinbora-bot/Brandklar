@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { InspectionProvider } from './InspectionContext'
 import { AnalyzingPage } from './pages/AnalyzingPage'
 import { AreaPage } from './pages/AreaPage'
+import { BegehungPage } from './pages/BegehungPage'
 import { ConceptPage } from './pages/ConceptPage'
 import { HomePage } from './pages/HomePage'
 import { KundenportalPage } from './pages/KundenportalPage'
@@ -25,6 +26,8 @@ export default function App() {
           <Route path="/report" element={<ReportPage />} />
           <Route path="/protokoll" element={<ProtokollPage />} />
           <Route path="/kundenportal" element={<KundenportalPage />} />
+          <Route path="/begehung" element={<BegehungPage />} />
+          <Route path="/scan" element={<Navigate to="/begehung" replace />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
