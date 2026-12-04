@@ -1226,6 +1226,131 @@ video {
   width: min(1100px, 100%);
 }
 
+.probe-panel {
+  margin-bottom: 16px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-soft);
+}
+
+.probe-panel__head h2 {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+  color: var(--accent);
+}
+
+.probe-panel__head p {
+  margin: 0 0 14px;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+
+.probe-uploads {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr;
+  margin-bottom: 12px;
+}
+
+@media (min-width: 720px) {
+  .probe-uploads {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.probe-upload {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px dashed var(--line-strong);
+  background: #fff;
+}
+
+.probe-upload label {
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--text);
+}
+
+.probe-upload input[type='file'] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+}
+
+.probe-upload__file {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  word-break: break-all;
+}
+
+.probe-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.probe-progress {
+  position: relative;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #0e1622;
+  color: #c8d4e0;
+  font-size: 0.82rem;
+  overflow: hidden;
+}
+
+.probe-progress__bar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: linear-gradient(90deg, rgba(61, 224, 208, 0.35), rgba(31, 78, 121, 0.45));
+  transition: width 0.35s ease;
+}
+
+.probe-progress span {
+  position: relative;
+  z-index: 1;
+}
+
+.scan-stage.is-dimmed {
+  filter: saturate(0.7) brightness(0.85);
+}
+
+.scan-empty {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-content: center;
+  gap: 6px;
+  text-align: center;
+  padding: 24px;
+  color: #d7e8e4;
+  background: rgba(5, 8, 14, 0.35);
+  pointer-events: none;
+}
+
+.scan-empty strong {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: #3de0d0;
+}
+
+.scan-empty span {
+  font-size: 0.88rem;
+  color: #9fb0c2;
+  max-width: 320px;
+}
+
 .scan-toolbar {
   display: flex;
   flex-wrap: wrap;

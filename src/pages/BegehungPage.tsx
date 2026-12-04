@@ -1,7 +1,14 @@
-import { useMemo, useState, type CSSProperties } from 'react'
+import { useMemo, useRef, useState, type CSSProperties, type ChangeEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { DEMO_PINS, PIN_KIND_META, type BegehungPin } from '../begehung/pins'
 import { Shell } from '../components/Shell'
+
+type UploadSlot = {
+  name: string
+  sizeLabel: string
+} | null
+
+type Phase = 'upload' | 'merging' | 'ready'
 
 function statusLabel(s: BegehungPin['status']) {
   if (s === 'ok') return 'In Ordnung'
@@ -9,13 +16,109 @@ function statusLabel(s: BegehungPin['status']) {
   return 'Überfällig'
 }
 
+function formatSize(bytes: number) {
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+}
+
+/** Probelauf: Pins „aus“ Video/Plan — Mock, leicht angereichert */
+function pinsFromProbeRun(videoName: string, planName: string): BegehungPin[] {
+  return DEMO_PINS.map((pin, i) => ({
+    ...pin,
+    location: `${pin.location} · erkannt aus ${i % 2 === 0 ? `Video (${videoName})` : `Plan (${planName})`}`,
+    ocrCropLabel: `${pin.ocrCropLabel} · Probelauf-Merge`,
+  }))
+}
+
 export function BegehungPage() {
   const navigate = useNavigate()
-  const [selectedId, setSelectedId] = useState(DEMO_PINS[0]?.id ?? null)
+  const videoRef = useRef<HTMLInputElement>(null)
+  const planRef = useRef<HTMLInputElement>(null)
+
+  const [video, setVideo] = useState<UploadSlot>(null)
+  const [plan, setPlan] = useState<UploadSlot>(null)
+  const [phase, setPhase] = useState<Phase>('upload')
+  const [mergeProgress, setMergeProgress] = useState(0)
+  const [pins, setPins] = useState<BegehungPin[]>(DEMO_PINS)
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [mergeNote, setMergeNote] = useState<string | null>(null)
+
   const selected = useMemo(
-    () => DEMO_PINS.find((p) => p.id === selectedId) ?? null,
-    [selectedId],
+    () => pins.find((p) => p.id === selectedId) ?? null,
+    [pins, selectedId],
   )
+
+  const canMerge = Boolean(video && plan && phase !== 'merging')
+
+  function onVideo(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setVideo({ name: file.name, sizeLabel: formatSize(file.size) })
+    if (phase === 'ready') {
+      setPhase('upload')
+      setSelectedId(null)
+      setMergeNote(null)
+    }
+  }
+
+  function onPlan(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setPlan({ name: file.name, sizeLabel: formatSize(file.size) })
+    if (phase === 'ready') {
+      setPhase('upload')
+      setSelectedId(null)
+      setMergeNote(null)
+    }
+  }
+
+  function loadDemoFiles() {
+    setVideo({ name: 'begehung-halle-eg-demo.mp4', sizeLabel: '42 MB' })
+    setPlan({ name: 'grundriss-halle-eg-demo.pdf', sizeLabel: '1,2 MB' })
+    setPhase('upload')
+    setSelectedId(null)
+    setMergeNote(null)
+  }
+
+  function startMerge() {
+    if (!video || !plan) return
+    setPhase('merging')
+    setMergeProgress(8)
+    setSelectedId(null)
+    setMergeNote(null)
+
+    const steps = [22, 45, 68, 88, 100]
+    let i = 0
+    const tick = () => {
+      setMergeProgress(steps[i] ?? 100)
+      i += 1
+      if (i < steps.length) {
+        window.setTimeout(tick, 420)
+        return
+      }
+      const next = pinsFromProbeRun(video.name, plan.name)
+      setPins(next)
+      setSelectedId(next[0]?.id ?? null)
+      setPhase('ready')
+      setMergeNote(
+        `Probelauf-Merge fertig: ${next.length} Pins aus Video „${video.name}“ und Plan „${plan.name}“ (Mock).`,
+      )
+    }
+    window.setTimeout(tick, 350)
+  }
+
+  function resetProbe() {
+    setVideo(null)
+    setPlan(null)
+    setPhase('upload')
+    setMergeProgress(0)
+    setPins(DEMO_PINS)
+    setSelectedId(null)
+    setMergeNote(null)
+    if (videoRef.current) videoRef.current.value = ''
+    if (planRef.current) planRef.current.value = ''
+  }
 
   return (
     <Shell step="scan">
@@ -25,7 +128,7 @@ export function BegehungPage() {
             3D-Begehung
           </h1>
           <p className="section-lead" style={{ margin: 0 }}>
-            Demo-Scan Halle EG (Oknal) · Pins = KI-erkannte Bauteile
+            Probelauf — später echte Vor-Ort-App
           </p>
         </div>
         <div className="scan-toolbar__actions">
@@ -38,14 +141,88 @@ export function BegehungPage() {
         </div>
       </div>
 
+      <section className="probe-panel" aria-label="Probelauf Upload">
+        <div className="probe-panel__head">
+          <h2>Probelauf ohne Vor-Ort-App</h2>
+          <p>
+            Video der Begehung und Grundrissplan hochladen, dann zusammenführen — Mock erzeugt das
+            Gitter-Modell mit klickbaren Pins.
+          </p>
+        </div>
+
+        <div className="probe-uploads">
+          <div className="probe-upload">
+            <label htmlFor="probe-video">1. Begehungsvideo</label>
+            <input
+              id="probe-video"
+              ref={videoRef}
+              type="file"
+              accept="video/*,.mp4,.mov,.webm"
+              onChange={onVideo}
+            />
+            <button type="button" className="btn btn--ghost" onClick={() => videoRef.current?.click()}>
+              Video wählen…
+            </button>
+            <span className="probe-upload__file">
+              {video ? `${video.name} · ${video.sizeLabel}` : 'Noch kein Video'}
+            </span>
+          </div>
+
+          <div className="probe-upload">
+            <label htmlFor="probe-plan">2. Grundrissplan</label>
+            <input
+              id="probe-plan"
+              ref={planRef}
+              type="file"
+              accept="image/*,.pdf,.png,.jpg,.jpeg"
+              onChange={onPlan}
+            />
+            <button type="button" className="btn btn--ghost" onClick={() => planRef.current?.click()}>
+              Plan wählen…
+            </button>
+            <span className="probe-upload__file">
+              {plan ? `${plan.name} · ${plan.sizeLabel}` : 'Noch kein Plan'}
+            </span>
+          </div>
+        </div>
+
+        <div className="probe-actions">
+          <button
+            type="button"
+            className="btn btn--primary"
+            disabled={!canMerge}
+            onClick={startMerge}
+          >
+            {phase === 'merging' ? `Zusammenführen… ${mergeProgress}%` : 'Zusammenführen'}
+          </button>
+          <button type="button" className="btn btn--ghost" onClick={loadDemoFiles}>
+            Demo-Dateien laden
+          </button>
+          <button type="button" className="btn btn--ghost" onClick={resetProbe}>
+            Zurücksetzen
+          </button>
+        </div>
+
+        {phase === 'merging' ? (
+          <div className="probe-progress" role="status" aria-live="polite">
+            <div className="probe-progress__bar" style={{ width: `${mergeProgress}%` }} />
+            <span>Video + Plan → Gitter-Modell (Probelauf-Mock)…</span>
+          </div>
+        ) : null}
+
+        {mergeNote ? <p className="demo-note">{mergeNote}</p> : null}
+      </section>
+
       <div className="scan-layout">
         <section className="scan-viewport" aria-label="3D-Scan Viewport">
           <div className="scan-viewport__chrome">
             <span>Brandklar Scan</span>
-            <span className="scan-viewport__live">LIVE DEMO</span>
+            <span className="scan-viewport__live">
+              {phase === 'ready' ? 'PROBELAUF · MERGED' : phase === 'merging' ? 'MERGE…' : 'WARTE AUF MERGE'}
+            </span>
           </div>
 
-          <div className="scan-stage">
+          <div className={phase === 'ready' ? 'scan-stage' : 'scan-stage is-dimmed'}>
             <div className="scan-world" aria-hidden>
               <div className="scan-world__floor" />
               <div className="scan-world__wall scan-world__wall--back" />
@@ -56,34 +233,49 @@ export function BegehungPage() {
               <div className="scan-world__box scan-world__box--b" />
             </div>
 
-            {DEMO_PINS.map((pin) => {
-              const meta = PIN_KIND_META[pin.kind]
-              const active = pin.id === selectedId
-              return (
-                <button
-                  key={pin.id}
-                  type="button"
-                  className={active ? 'scan-pin is-active' : 'scan-pin'}
-                  style={
-                    {
-                      left: `${pin.x}%`,
-                      top: `${pin.y}%`,
-                      '--pin': meta.color,
-                      '--pin-accent': meta.accent,
-                      zIndex: 10 + pin.z + (active ? 20 : 0),
-                    } as CSSProperties
-                  }
-                  onClick={() => setSelectedId(pin.id)}
-                  aria-pressed={active}
-                  aria-label={`${pin.label} auswählen`}
-                >
-                  <span className="scan-pin__dot">
-                    <span className="scan-pin__code">{meta.short}</span>
-                  </span>
-                  <span className="scan-pin__label">{pin.label}</span>
-                </button>
-              )
-            })}
+            {phase === 'ready'
+              ? pins.map((pin) => {
+                  const meta = PIN_KIND_META[pin.kind]
+                  const active = pin.id === selectedId
+                  return (
+                    <button
+                      key={pin.id}
+                      type="button"
+                      className={active ? 'scan-pin is-active' : 'scan-pin'}
+                      style={
+                        {
+                          left: `${pin.x}%`,
+                          top: `${pin.y}%`,
+                          '--pin': meta.color,
+                          '--pin-accent': meta.accent,
+                          zIndex: 10 + pin.z + (active ? 20 : 0),
+                        } as CSSProperties
+                      }
+                      onClick={() => setSelectedId(pin.id)}
+                      aria-pressed={active}
+                      aria-label={`${pin.label} auswählen`}
+                    >
+                      <span className="scan-pin__dot">
+                        <span className="scan-pin__code">{meta.short}</span>
+                      </span>
+                      <span className="scan-pin__label">{pin.label}</span>
+                    </button>
+                  )
+                })
+              : null}
+
+            {phase !== 'ready' ? (
+              <div className="scan-empty">
+                <strong>
+                  {phase === 'merging' ? 'Zusammenführen…' : 'Noch kein Merge'}
+                </strong>
+                <span>
+                  {phase === 'merging'
+                    ? 'Pins werden aus Video und Plan abgeleitet (Mock).'
+                    : 'Video + Plan wählen und „Zusammenführen“ tippen.'}
+                </span>
+              </div>
+            ) : null}
 
             <div className="scan-tools" aria-hidden>
               <span />
@@ -93,7 +285,7 @@ export function BegehungPage() {
           </div>
 
           <ul className="scan-legend" aria-label="Bauteil-Typen">
-            {DEMO_PINS.map((pin) => (
+            {(phase === 'ready' ? pins : DEMO_PINS).map((pin) => (
               <li key={`leg-${pin.id}`}>
                 <i style={{ background: PIN_KIND_META[pin.kind].color }} />
                 {pin.label}
@@ -103,7 +295,7 @@ export function BegehungPage() {
         </section>
 
         <aside className="scan-side" aria-label="Detail und OCR">
-          {selected ? (
+          {phase === 'ready' && selected ? (
             <>
               <section className="scan-panel">
                 <h2>Information</h2>
@@ -149,19 +341,23 @@ export function BegehungPage() {
                 <p className="scan-panel__hint">{selected.ocrCropLabel}</p>
                 <div className="scan-ocr" role="img" aria-label="OCR-Demo Plakette">
                   <div className="scan-ocr__plate">
-                    <span className="scan-ocr__brand">BRANDKLAR · DEMO</span>
+                    <span className="scan-ocr__brand">BRANDKLAR · PROBELAUF</span>
                     <span className="scan-ocr__box">{selected.ocrText}</span>
                   </div>
                 </div>
                 <p className="demo-note" style={{ marginBottom: 0 }}>
-                  Demo-OCR — kein Live-Kamerastream.
+                  Probelauf-OCR — später echte Vor-Ort-App.
                 </p>
               </section>
             </>
           ) : (
             <section className="scan-panel">
               <h2>Information</h2>
-              <p className="section-lead">Pin antippen, um Details zu sehen.</p>
+              <p className="section-lead">
+                {phase === 'merging'
+                  ? 'Merge läuft — gleich sind die Pins klickbar.'
+                  : 'Nach dem Zusammenführen Pins antippen für Ort, Typ, Wartung und OCR.'}
+              </p>
             </section>
           )}
         </aside>
