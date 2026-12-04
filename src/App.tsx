@@ -7,6 +7,7 @@ import { ConceptPage } from './pages/ConceptPage'
 import { HomePage } from './pages/HomePage'
 import { KundenportalPage } from './pages/KundenportalPage'
 import { Plan2DPage } from './pages/Plan2DPage'
+import { GefaehrdungsbeurteilungPage } from './pages/GefaehrdungsbeurteilungPage'
 import { ProtokollPage } from './pages/ProtokollPage'
 import { ReportPage } from './pages/ReportPage'
 import { VignettenPage } from './pages/VignettenPage'
@@ -26,6 +27,7 @@ export default function App() {
           <Route path="/analyse" element={<AnalyzingPage />} />
           <Route path="/report" element={<ReportPage />} />
           <Route path="/protokoll" element={<ProtokollPage />} />
+          <Route path="/gefaehrdungsbeurteilung" element={<GefaehrdungsbeurteilungPage />} />
           <Route path="/kundenportal" element={<KundenportalPage />} />
           <Route path="/begehung" element={<BegehungPage />} />
           <Route path="/plan" element={<Plan2DPage />} />

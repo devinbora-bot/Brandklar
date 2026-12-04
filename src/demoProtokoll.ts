@@ -16,6 +16,14 @@ export type ProtokollMangelRow = {
   verantwortlich: string
   /** Platzhalter — keine echten Fotos aus der Vorlage */
   fotoLabel?: string | null
+  /** Demo-Bild (ISO-Schild / Screenshot), keine Kundendaten */
+  fotoSrc?: string | null
+  /** Ort / Halle / Stelle zum Nachfahren */
+  ort?: string
+  /** Normbezug kurz */
+  norm?: string
+  /** Bewertung: Mangel / Hinweis / ok */
+  bewertung?: 'Mangel' | 'Hinweis' | 'ok'
 }
 
 export type ProtokollPruefung = {

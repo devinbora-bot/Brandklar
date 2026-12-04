@@ -242,6 +242,13 @@ export function BegehungPage() {
             <button type="button" className="btn btn--primary" onClick={() => navigate('/plan')}>
               2D-Plan öffnen
             </button>
+            <button
+              type="button"
+              className="btn btn--primary"
+              onClick={() => navigate('/protokoll?from=begehung')}
+            >
+              Protokoll erstellen
+            </button>
             <button type="button" className="btn btn--ghost" onClick={() => navigate('/protokoll')}>
               Protokoll
             </button>
@@ -310,6 +317,21 @@ export function BegehungPage() {
               videoUrl={videoPreviewUrl}
               onNeedVideo={() => setError('Bitte zuerst ein Video wählen oder Demo laden.')}
             />
+
+            <div className="scan-cta-proto" role="region" aria-label="Protokoll aus Begehung">
+              <p>
+                <strong>Nach der Auswertung:</strong> aus Video-, Sprach- und Normen-Funden
+                automatisch ein Begehungsprotokoll mit Mängeln und Fotos erzeugen — danach die
+                Gefährdungsbeurteilung.
+              </p>
+              <button
+                type="button"
+                className="btn btn--primary"
+                onClick={() => navigate('/protokoll?from=begehung')}
+              >
+                Protokoll erstellen
+              </button>
+            </div>
           </>
         ) : null}
 
