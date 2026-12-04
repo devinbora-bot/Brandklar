@@ -222,6 +222,9 @@ export function BegehungPage() {
             </p>
           </div>
           <div className="scan-toolbar__actions">
+            <button type="button" className="btn btn--primary" onClick={() => navigate('/plan')}>
+              2D-Plan öffnen
+            </button>
             <button type="button" className="btn btn--ghost" onClick={() => navigate('/protokoll')}>
               Protokoll
             </button>
@@ -385,6 +388,9 @@ export function BegehungPage() {
               <div className="scan-card__actions">
                 <button type="button" className="btn btn--ghost" onClick={goBack}>
                   Zurück
+                </button>
+                <button type="button" className="btn btn--primary" onClick={() => navigate('/plan')}>
+                  2D-Plan öffnen
                 </button>
                 <button
                   type="button"

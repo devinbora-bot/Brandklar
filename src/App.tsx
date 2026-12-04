@@ -6,6 +6,7 @@ import { BegehungPage } from './pages/BegehungPage'
 import { ConceptPage } from './pages/ConceptPage'
 import { HomePage } from './pages/HomePage'
 import { KundenportalPage } from './pages/KundenportalPage'
+import { Plan2DPage } from './pages/Plan2DPage'
 import { ProtokollPage } from './pages/ProtokollPage'
 import { ReportPage } from './pages/ReportPage'
 import { VignettenPage } from './pages/VignettenPage'
@@ -27,6 +28,7 @@ export default function App() {
           <Route path="/protokoll" element={<ProtokollPage />} />
           <Route path="/kundenportal" element={<KundenportalPage />} />
           <Route path="/begehung" element={<BegehungPage />} />
+          <Route path="/plan" element={<Plan2DPage />} />
           <Route path="/scan" element={<Navigate to="/begehung" replace />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
