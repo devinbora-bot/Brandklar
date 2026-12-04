@@ -15,7 +15,7 @@ export function Plan2DPage() {
               2D-Plan · Fundorte
             </h1>
             <p className="section-lead" style={{ margin: 0 }}>
-              Flucht-/Rettungswegplan + Hallenmaße → maßstabsgerecht · KI-Symbole (Mock)
+              Flucht-/Rettungswegplan + Hallenmaße → maßstabsgerecht · DIN EN ISO 7010 / ASR A1.3
             </p>
           </div>
           <div className="scan-toolbar__actions">

@@ -38,7 +38,7 @@ export function FloorPlan2D({
     <div className="plan2d">
       <div className="plan2d__canvas-wrap">
         <p className="plan2d__scale">
-          Maßstabsgerecht · {lengthM} × {widthM} m · {scaleNote} · ISO 7010 / ASR-ähnlich
+          Maßstabsgerecht · {lengthM} × {widthM} m · {scaleNote} · DIN EN ISO 7010 / ASR A1.3
         </p>
         <div
           className="plan2d__canvas"
