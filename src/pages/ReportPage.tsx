@@ -1,4 +1,14 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import {
+  attachMediaToTermin,
+  exportProtokollText,
+  loadAkten,
+  saveProtokollFromAnalysis,
+  setMangelStatus,
+  type StoredProtokoll,
+} from '../akten'
+import { getActiveAkte } from '../akten/session'
 import { QuantityPanel } from '../components/QuantityPanel'
 import { Shell } from '../components/Shell'
 import { useInspection } from '../InspectionContext'
@@ -13,6 +23,8 @@ function badgeLabel(s: Severity) {
 export function ReportPage() {
   const navigate = useNavigate()
   const { concept, area, result, resetAll, setScenario, quantities } = useInspection()
+  const [saved, setSaved] = useState<StoredProtokoll | null>(null)
+  const [note, setNote] = useState<string | null>(null)
 
   if (!result) {
     return (
@@ -31,6 +43,68 @@ export function ReportPage() {
   const isOk = result.status === 'alles_erfuellt'
   const issues = result.findings.filter((f) => f.severity !== 'ok')
   const oks = result.findings.filter((f) => f.severity === 'ok')
+  const active = getActiveAkte()
+
+  function saveToAkte() {
+    const session = getActiveAkte()
+    let state = loadAkten()
+    let customerId = session?.customerId
+    let addressId = session?.addressId
+    if (!customerId || !addressId) {
+      const demo = state.customers[0]
+      if (!demo?.addresses[0]) {
+        setNote('Keine Akte vorhanden — auf der Startseite anlegen.')
+        return
+      }
+      customerId = demo.id
+      addressId = demo.addresses[0].id
+    }
+    if (session?.terminId && area.video) {
+      state = attachMediaToTermin(
+        state,
+        session.terminId,
+        area.videoKind === 'upload' || area.videoKind === 'demo' ? 'video' : 'foto',
+        area.video.fileName,
+      )
+    }
+    const { protokoll } = saveProtokollFromAnalysis(state, {
+      customerId,
+      addressId,
+      terminId: session?.terminId,
+      concept,
+      result: result!,
+    })
+    setSaved(protokoll)
+    setNote('Protokoll in der Demo-Akte gespeichert.')
+  }
+
+  function downloadExport() {
+    const p = saved
+    if (!p) {
+      setNote('Zuerst Protokoll speichern.')
+      return
+    }
+    const state = loadAkten()
+    const name = state.customers.find((c) => c.id === p.customerId)?.name ?? 'Demo'
+    const blob = new Blob([exportProtokollText(p, name)], { type: 'text/plain;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `brandklar-protokoll-${p.id}.txt`
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
+  function cycleMangel(mangelId: string) {
+    if (!saved) return
+    const m = saved.maengel.find((x) => x.id === mangelId)
+    if (!m) return
+    const nextStatus =
+      m.status === 'offen' ? 'in_arbeit' : m.status === 'in_arbeit' ? 'erledigt' : 'offen'
+    const state = setMangelStatus(loadAkten(), saved.id, mangelId, nextStatus)
+    const updated = state.protokolle.find((p) => p.id === saved.id) ?? null
+    setSaved(updated)
+  }
 
   return (
     <Shell step="report">
@@ -47,6 +121,36 @@ export function ReportPage() {
           {isOk ? 'Erfüllt' : result.scoreLabel}
         </span>
       </div>
+
+      <section className="akten-panel" style={{ marginBottom: 18 }}>
+        <h2>Protokoll &amp; Akte</h2>
+        <div className="home-actions home-actions--stack">
+          <button type="button" className="btn btn--primary" onClick={saveToAkte}>
+            Protokoll in Akte speichern
+          </button>
+          <button type="button" className="btn btn--ghost" onClick={downloadExport} disabled={!saved}>
+            Bericht exportieren (.txt)
+          </button>
+        </div>
+        {active?.terminId ? (
+          <p className="demo-note">Verknüpft mit Termin · Foto/Video am Termin wird mitgespeichert.</p>
+        ) : null}
+        {note ? <p className="demo-note">{note}</p> : null}
+        {saved ? (
+          <ul className="akten-list" style={{ marginTop: 10 }}>
+            {saved.maengel.map((m) => (
+              <li key={m.id} className="akten-list__item">
+                <button type="button" className="akten-list__main" onClick={() => cycleMangel(m.id)}>
+                  <strong>
+                    [{m.status}] {m.title}
+                  </strong>
+                  <span>Tippen: offen → in Arbeit → erledigt</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </section>
 
       {area.plan && area.video ? (
         <div className="link-banner link-banner--report" role="status">
@@ -136,7 +240,9 @@ export function ReportPage() {
               <div className="qty-list__meta">
                 <span>Bezug: {f.normRefs.join(', ')}</span>
                 {f.evidence ? (
-                  <span className={`qty-badge qty-badge--${f.evidence === 'regelwissen' ? 'ocr' : f.evidence === 'dokumenttext' ? 'dokumenttext' : 'heuristik'}`}>
+                  <span
+                    className={`qty-badge qty-badge--${f.evidence === 'regelwissen' ? 'ocr' : f.evidence === 'dokumenttext' ? 'dokumenttext' : 'heuristik'}`}
+                  >
                     {f.evidence}
                   </span>
                 ) : null}
@@ -151,11 +257,6 @@ export function ReportPage() {
         ))}
       </div>
 
-      <p className="demo-note">
-        Findings im Begehungsstil mit Regelwissen (Orientierung) und Dokumentbezug — keine
-        amtlichen Gesetzestexte. Wissensbasis unter /wissen erweiterbar.
-      </p>
-
       <div className="actions">
         <button
           type="button"
@@ -165,7 +266,7 @@ export function ReportPage() {
             navigate('/')
           }}
         >
-          Neue Prüfung
+          Zu den Akten
         </button>
         <button
           type="button"

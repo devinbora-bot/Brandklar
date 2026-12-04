@@ -3,8 +3,8 @@ import {
   findingAsrNachVideo,
   findingBrandschutztuer,
   findingFeuerloescherBedarf,
+  findingFromCompareRow,
   findingMetaQuellen,
-  findingRwaGap,
   findingToreHinweis,
   findingVideoPasst,
   normsFromKnowledge,
@@ -12,6 +12,7 @@ import {
 } from './knowledge'
 import type { AnalysisResult, AreaData, ConceptData, VignetteEntry } from './types'
 import { demoVignettes, formatFileSize } from './mockAnalysis'
+import { displayFileName } from './akten/display'
 import {
   buildQuantitySnapshot,
   type QuantitySnapshot,
@@ -189,7 +190,7 @@ export function conceptFromFolder(loaded: LoadedFolder): ConceptData {
     conceptText:
       snippet ||
       `Brandschutzkonzept geladen aus ${loaded.manifest.files.konzeptPdf}.`,
-    sourceLabel: `${loaded.manifest.files.konzeptPdf} · ${loaded.manifest.desktopPath}`,
+    sourceLabel: `${displayFileName(loaded.manifest.files.konzeptPdf)} · ${loaded.manifest.desktopPath}`,
   }
 }
 
@@ -244,62 +245,45 @@ export function buildFolderAnalysis(loaded: LoadedFolder): AnalysisResult {
   })
 
   const expert = []
-  const summaryGood: string[] = []
+  const summaryGood: string[] = [...q.summaryLines]
   const summaryBad: string[] = []
 
-  const reqRwa = q.required.find((i) => i.id === 'req-rwa')
-  const istRwaPlan = q.existing.find((i) => i.id === 'ist-rwa-plan')
-  const istRwaAb = q.existing.find((i) => i.id === 'ist-rwa-abnahme')
-  const istRwa = istRwaAb?.numeric ?? istRwaPlan?.numeric ?? null
-
-  if (reqRwa?.numeric != null && istRwa != null) {
-    if (istRwa < reqRwa.numeric) {
+  // Mängel aus Gegenüberstellung Konzept ↔ Pläne ↔ Abnahme (mit Dokumentquelle)
+  for (const row of q.compareRows) {
+    const gap = findingFromCompareRow(hall, row)
+    if (gap) {
+      expert.push(gap)
+      summaryBad.push(`${row.label}: ${row.gapNote ?? row.status}`)
+    } else if (row.status === 'ok') {
+      summaryGood.push(`${row.label}: Konzept und Ist deckungsgleich.`)
+    } else if (
+      (row.id === 'cmp-zuluft' || row.id === 'cmp-innentore') &&
+      (row.status === 'info' || row.status === 'abweichung')
+    ) {
       expert.push(
-        findingRwaGap(
-          hall,
-          reqRwa.numeric,
-          istRwa,
-          `Dokument/OCR: Konzept ${reqRwa.numeric}` +
-            (reqRwa.detail ? ` (${reqRwa.detail})` : '') +
-            `; Ist ${istRwa} (Plan: ${istRwaPlan?.value ?? '—'}, Abnahme: ${istRwaAb?.value ?? '—'}).`,
+        findingToreHinweis(
+          `${hall} · EG`,
+          `${row.label}: ${row.gapNote ?? ''} Plan: ${row.plan}. Konzept: ${row.konzept}.`,
         ),
       )
-      summaryBad.push(`RWA unter Soll (${istRwa} statt ${reqRwa.numeric})`)
-    } else {
-      summaryGood.push(`RWA-Soll erreicht oder überschritten (${istRwa} ≥ ${reqRwa.numeric}).`)
+    } else if (row.id === 'cmp-bst' && row.status === 'info') {
+      expert.push(
+        findingBrandschutztuer(
+          hall,
+          `Konzept: ${row.konzept}. Pläne: ${row.plan}. Abnahme: ${row.abnahme}.`,
+        ),
+      )
     }
-  }
-
-  const istTore = q.existing.find((i) => i.id === 'ist-tore')
-  if (istTore?.numeric != null) {
-    expert.push(findingToreHinweis(`${hall} · EG`, istTore.value))
-  }
-
-  const reqBst = q.required.find((i) => i.id === 'req-brandschutztuer')
-  const istBsv = q.existing.find((i) => i.id === 'ist-bsv')
-  if (reqBst || istBsv) {
-    expert.push(
-      findingBrandschutztuer(
-        hall,
-        (reqBst ? `Konzept: ${reqBst.value}. ` : '') +
-          (istBsv ? `Plan OG: ${istBsv.value}. ` : ''),
-      ),
-    )
   }
 
   if (q.extinguisherByArea) {
     const a = q.extinguisherByArea
-    summaryGood.push(
-      `Konzeptbedarf Feuerlöscher: Halle ca. ${a.halleDevices}, Büro ca. ${a.bueroDevices}` +
-        (a.einbauDevices ? `, Einbau ca. ${a.einbauDevices}` : '') +
-        '.',
-    )
     expert.push(
       findingFeuerloescherBedarf(
         hall,
         `Halle ${a.halleLe} LE → ca. ${a.halleDevices}; Büro ${a.bueroLe} LE → ca. ${a.bueroDevices}` +
           (a.einbauLe ? `; Einbau ${a.einbauLe} LE → ca. ${a.einbauDevices}` : '') +
-          '. ASR-Laufwegprüfung erst mit Begehungsvideo.',
+          '. Ist-Stückzahl aus Plan/Abnahme nicht belegt — siehe Gegenüberstellung.',
       ),
     )
   }

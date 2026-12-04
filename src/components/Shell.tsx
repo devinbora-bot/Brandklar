@@ -23,21 +23,34 @@ export function Shell({ step = 'home', children, showBrand = true }: ShellProps)
         ) : (
           <span />
         )}
-        {step !== 'home' && (
-          <div className="step-pills" aria-hidden>
-            {STEPS.slice(1).map((s, i) => {
-              const activeIdx = idx - 1
-              return (
-                <span
-                  key={s}
-                  className={
-                    i < activeIdx ? 'is-done' : i === activeIdx ? 'is-active' : undefined
-                  }
-                />
-              )
-            })}
-          </div>
-        )}
+        <div className="topbar__right">
+          <Link
+            to="/protokoll"
+            className={step === 'report' ? 'topbar__akten topbar__akten--active' : 'topbar__akten'}
+          >
+            Protokoll
+          </Link>
+          {step !== 'home' ? (
+            <Link to="/" className="topbar__akten">
+              Akten
+            </Link>
+          ) : null}
+          {step !== 'home' && (
+            <div className="step-pills" aria-hidden>
+              {STEPS.slice(1).map((s, i) => {
+                const activeIdx = idx - 1
+                return (
+                  <span
+                    key={s}
+                    className={
+                      i < activeIdx ? 'is-done' : i === activeIdx ? 'is-active' : undefined
+                    }
+                  />
+                )
+              })}
+            </div>
+          )}
+        </div>
       </header>
       <main className="page">{children}</main>
     </div>
