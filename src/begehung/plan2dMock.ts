@@ -166,7 +166,7 @@ export const PLAN2D_SPOTS: PlanFindSpot[] = [
   },
   {
     id: 'bt-vergessen',
-    label: 'Brandschutztür Ost',
+    label: 'Brandschutztor Ost',
     kind: 'vergessen',
     symbol: 'brandschutztuer',
     x: 92,
@@ -174,7 +174,7 @@ export const PLAN2D_SPOTS: PlanFindSpot[] = [
     detail: 'Soll laut Plan — nicht im Rundgang',
     video: {
       seen: false,
-      typeLabel: 'Brandschutztür',
+      typeLabel: 'Brandschutztor',
       note: 'Kein Video-Frame · Nachfahren nötig',
     },
   },
@@ -214,5 +214,5 @@ export function symbolTitle(symbol: PlanSymbolKind): string {
   if (symbol === 'rwa_geraet') return 'RWA-Rauchabzugsgerät'
   if (symbol === 'rwa_notausloeser') return 'RWA-Notauslöser'
   if (symbol === 'notausgang') return 'Notausgang'
-  return 'Brandschutztür'
+  return 'Brandschutztor'
 }
