@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { FloorPlan2D } from '../begehung/FloorPlan2D'
-import { PLAN2D_DIMS, PLAN2D_FLOW } from '../begehung/plan2dMock'
+import { DEMO_SPOT_ID, PLAN2D_DIMS, PLAN2D_FLOW } from '../begehung/plan2dMock'
 import { Shell } from '../components/Shell'
 
 export function Plan2DPage() {
@@ -15,7 +15,7 @@ export function Plan2DPage() {
               2D-Plan · Fundorte
             </h1>
             <p className="section-lead" style={{ margin: 0 }}>
-              Raum {PLAN2D_DIMS.lengthM} × {PLAN2D_DIMS.widthM} m — Demo mit Mock-Daten
+              Flucht-/Rettungswegplan + Hallenmaße → maßstabsgerecht · KI-Symbole (Mock)
             </p>
           </div>
           <div className="scan-toolbar__actions">
@@ -37,19 +37,24 @@ export function Plan2DPage() {
           ))}
         </ol>
 
+        <p className="plan2d-hint">
+          Demo hinterlegt: Fluchtwegplan · Halle/Raum{' '}
+          <strong>
+            {PLAN2D_DIMS.lengthM} × {PLAN2D_DIMS.widthM} m
+          </strong>
+          . Symbol tippen — z. B. <strong>RWA Bienfeld</strong> — zeigt, was im Video gesehen wurde.
+        </p>
+
         <section className="scan-card scan-card--model" aria-label="2D-Grundriss Fundorte">
           <div className="scan-card__model-head">
-            <h2>Grundriss mit Fundorten</h2>
+            <h2>Grundriss mit KI-Symbolen</h2>
             <div className="scan-card__actions">
               <button type="button" className="btn btn--ghost" onClick={() => navigate('/begehung')}>
                 Zur 3D-Ansicht
               </button>
             </div>
           </div>
-          <p className="scan-card__lead">
-            Grün = gefunden · Rot = vergessen · Amber = Prüffrist aus Plakette (KI-Mock)
-          </p>
-          <FloorPlan2D />
+          <FloorPlan2D initialSelectedId={DEMO_SPOT_ID} />
         </section>
       </div>
     </Shell>

@@ -1,10 +1,13 @@
 import { useMemo, useState, type CSSProperties } from 'react'
 import { floorPlanSvgDataUrl } from './generateFloorPlan'
 import {
+  DEMO_SPOT_ID,
   PLAN2D_DIMS,
   PLAN2D_SPOTS,
   findKindColor,
   findKindLabel,
+  symbolShort,
+  symbolTitle,
   type PlanFindSpot,
 } from './plan2dMock'
 
@@ -12,21 +15,35 @@ type FloorPlan2DProps = {
   lengthM?: number
   widthM?: number
   spots?: PlanFindSpot[]
+  /** Startauswahl — Demo „RWA Bienfeld“ */
+  initialSelectedId?: string
 }
 
 export function FloorPlan2D({
   lengthM = PLAN2D_DIMS.lengthM,
   widthM = PLAN2D_DIMS.widthM,
   spots = PLAN2D_SPOTS,
+  initialSelectedId = DEMO_SPOT_ID,
 }: FloorPlan2DProps) {
-  const [selectedId, setSelectedId] = useState<string | null>(spots[0]?.id ?? null)
+  const [selectedId, setSelectedId] = useState<string | null>(
+    spots.some((s) => s.id === initialSelectedId) ? initialSelectedId : (spots[0]?.id ?? null),
+  )
   const planUrl = useMemo(() => floorPlanSvgDataUrl({ lengthM, widthM }), [lengthM, widthM])
   const selected = spots.find((s) => s.id === selectedId) ?? null
+  const scaleNote = `1 m ≈ ${(100 / Math.max(lengthM, widthM)).toFixed(1)} % der Planachse`
 
   return (
     <div className="plan2d">
       <div className="plan2d__canvas-wrap">
-        <div className="plan2d__canvas" role="img" aria-label={`Grundriss ${lengthM} × ${widthM} m`}>
+        <p className="plan2d__scale">
+          Maßstabsgerecht · {lengthM} × {widthM} m · {scaleNote}
+        </p>
+        <div
+          className="plan2d__canvas"
+          style={{ aspectRatio: `${lengthM} / ${widthM * 1.15}` } as CSSProperties}
+          role="img"
+          aria-label={`Grundriss ${lengthM} × ${widthM} m`}
+        >
           <img src={planUrl} alt="" className="plan2d__bg" />
           {spots.map((spot) => {
             const active = spot.id === selectedId
@@ -34,7 +51,11 @@ export function FloorPlan2D({
               <button
                 key={spot.id}
                 type="button"
-                className={active ? 'plan2d__pin is-active' : 'plan2d__pin'}
+                className={
+                  active
+                    ? `plan2d__pin plan2d__pin--${spot.symbol} is-active`
+                    : `plan2d__pin plan2d__pin--${spot.symbol}`
+                }
                 style={
                   {
                     left: `${spot.x}%`,
@@ -45,8 +66,11 @@ export function FloorPlan2D({
                 onClick={() => setSelectedId(spot.id)}
                 aria-pressed={active}
                 aria-label={`${spot.label}: ${findKindLabel(spot.kind)}`}
+                title={spot.label}
               >
-                <span className="plan2d__pin-dot" />
+                <span className="plan2d__pin-glyph" aria-hidden>
+                  {symbolShort(spot.symbol)}
+                </span>
                 <span className="plan2d__pin-label">{spot.label}</span>
               </button>
             )
@@ -63,7 +87,21 @@ export function FloorPlan2D({
             <i style={{ background: findKindColor('vergessen') }} /> vergessen
           </li>
           <li>
-            <i style={{ background: findKindColor('prueffrist') }} /> Prüffrist aus Plakette
+            <i style={{ background: findKindColor('prueffrist') }} /> Prüffrist
+          </li>
+        </ul>
+        <ul className="plan2d__symbols" aria-label="KI-Symbole">
+          <li>
+            <b>FL</b> Löscher
+          </li>
+          <li>
+            <b>RWA</b> Rauchabzug
+          </li>
+          <li>
+            <b>NA</b> Notausgang
+          </li>
+          <li>
+            <b>BT</b> Brandschutztür
           </li>
         </ul>
 
@@ -75,10 +113,14 @@ export function FloorPlan2D({
                 className={spot.id === selectedId ? 'plan2d__row is-active' : 'plan2d__row'}
                 onClick={() => setSelectedId(spot.id)}
               >
-                <i style={{ background: findKindColor(spot.kind) }} />
+                <span className="plan2d__row-glyph" style={{ background: findKindColor(spot.kind) }}>
+                  {symbolShort(spot.symbol)}
+                </span>
                 <span>
                   <strong>{spot.label}</strong>
-                  <em>{findKindLabel(spot.kind)}</em>
+                  <em>
+                    {symbolTitle(spot.symbol)} · {findKindLabel(spot.kind)}
+                  </em>
                 </span>
               </button>
             </li>
@@ -86,20 +128,49 @@ export function FloorPlan2D({
         </ul>
 
         {selected ? (
-          <div className="plan2d__detail">
-            <h3>{selected.label}</h3>
-            <p className="plan2d__badge" style={{ color: findKindColor(selected.kind) }}>
-              {findKindLabel(selected.kind)}
-            </p>
-            <p>{selected.detail}</p>
-            {selected.plaque ? (
-              <p className="demo-note">
-                Plakette (Mock): {selected.plaque}
-                {selected.due ? ` · Prüffrist ${selected.due}` : ''}
-              </p>
-            ) : null}
+          <div className="plan2d__panel" role="region" aria-label={`Detail ${selected.label}`}>
+            <header className="plan2d__panel-head">
+              <span className="plan2d__row-glyph" style={{ background: findKindColor(selected.kind) }}>
+                {symbolShort(selected.symbol)}
+              </span>
+              <div>
+                <h3>{selected.label}</h3>
+                <p className="plan2d__badge" style={{ color: findKindColor(selected.kind) }}>
+                  {findKindLabel(selected.kind)}
+                </p>
+              </div>
+            </header>
+
+            <dl className="plan2d__panel-grid">
+              <div>
+                <dt>Im Video gesehen</dt>
+                <dd>{selected.video.seen ? 'Ja' : 'Nein'}</dd>
+              </div>
+              <div>
+                <dt>Typ</dt>
+                <dd>{selected.video.typeLabel}</dd>
+              </div>
+              <div>
+                <dt>Plakette / Frist</dt>
+                <dd>
+                  {selected.video.plaque
+                    ? `${selected.video.plaque}${selected.video.due ? ` · ${selected.video.due}` : ''}`
+                    : selected.video.due
+                      ? selected.video.due
+                      : '—'}
+                </dd>
+              </div>
+              <div>
+                <dt>Status</dt>
+                <dd>{findKindLabel(selected.kind)}</dd>
+              </div>
+            </dl>
+            <p className="plan2d__panel-note">{selected.video.note}</p>
+            <p className="demo-note">{selected.detail}</p>
           </div>
-        ) : null}
+        ) : (
+          <p className="section-lead">Symbol auf dem Plan antippen.</p>
+        )}
       </aside>
     </div>
   )
