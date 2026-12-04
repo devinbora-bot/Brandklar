@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import type { ReactNode } from 'react'
 
-const STEPS = ['home', 'konzept', 'video', 'analyse', 'report'] as const
+const STEPS = ['home', 'konzept', 'bereich', 'vignetten', 'analyse', 'report'] as const
 
 type ShellProps = {
   step?: (typeof STEPS)[number]

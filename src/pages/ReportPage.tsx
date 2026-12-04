@@ -11,13 +11,13 @@ function badgeLabel(s: Severity) {
 
 export function ReportPage() {
   const navigate = useNavigate()
-  const { concept, video, result, resetAll } = useInspection()
+  const { concept, area, result, resetAll, setScenario } = useInspection()
 
   if (!result) {
     return (
       <Shell step="report">
         <h1 className="section-title">Kein Report</h1>
-        <p className="section-lead">Starte zuerst eine Analyse mit Konzept und Video.</p>
+        <p className="section-lead">Starte zuerst eine Analyse mit Konzept, Plan und Video.</p>
         <div className="actions">
           <button type="button" className="btn btn--primary" onClick={() => navigate('/')}>
             Zur Startseite
@@ -27,6 +27,7 @@ export function ReportPage() {
     )
   }
 
+  const isOk = result.status === 'alles_erfuellt'
   const issues = result.findings.filter((f) => f.severity !== 'ok')
   const oks = result.findings.filter((f) => f.severity === 'ok')
 
@@ -34,33 +35,76 @@ export function ReportPage() {
     <Shell step="report">
       <div className="report-score">
         <div>
-          <h1>{result.scoreLabel}</h1>
+          <h1>{isOk ? 'Alles erfüllt' : 'Mängelbericht'}</h1>
           <p>
             {concept.objectName || 'Objekt'}
-            {video ? ` · ${video.fileName}` : ''} · {result.analyzedAt}
+            {area.name ? ` · ${area.name}` : ''}
+            {area.video ? ` · ${area.video.fileName}` : ''} · {result.analyzedAt}
           </p>
         </div>
-        <span className="badge badge--kritisch">Demo</span>
+        <span className={`badge ${isOk ? 'badge--ok' : 'badge--kritisch'}`}>
+          {isOk ? 'Erfüllt' : result.scoreLabel}
+        </span>
       </div>
 
-      <div className="split-panels">
-        <section className="panel panel--bad">
-          <h2>Was nicht passt</h2>
-          <ul>
-            {result.summaryBad.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        </section>
-        <section className="panel panel--good">
-          <h2>Was gut ist</h2>
+      {area.plan && area.video ? (
+        <div className="link-banner link-banner--report" role="status">
+          <strong>Verknüpfung</strong>
+          <span>
+            {area.plan.fileName} ↔ {area.video.fileName}
+          </span>
+        </div>
+      ) : null}
+
+      {isOk ? (
+        <section className="panel panel--good" style={{ marginBottom: 22 }}>
+          <h2>Ergebnis</h2>
           <ul>
             {result.summaryGood.map((item) => (
               <li key={item}>{item}</li>
             ))}
           </ul>
         </section>
-      </div>
+      ) : (
+        <>
+          <div className="split-panels">
+            <section className="panel panel--bad">
+              <h2>Festgestellte Mängel</h2>
+              <ul>
+                {result.summaryBad.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </section>
+            <section className="panel panel--good">
+              <h2>Was passt</h2>
+              <ul>
+                {result.summaryGood.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </section>
+          </div>
+
+          <section className="panel panel--measures">
+            <h2>Maßnahmen</h2>
+            <ol className="measure-list">
+              {result.measures.map((m) => (
+                <li key={m}>{m}</li>
+              ))}
+            </ol>
+          </section>
+        </>
+      )}
+
+      <h2 className="section-title" style={{ fontSize: '1.15rem', marginBottom: 10 }}>
+        Geprüfte Normen (Demo)
+      </h2>
+      <ul className="norm-chips">
+        {result.normsChecked.map((n) => (
+          <li key={n}>{n}</li>
+        ))}
+      </ul>
 
       <h2 className="section-title" style={{ fontSize: '1.25rem', marginBottom: 12 }}>
         Findings
@@ -80,13 +124,17 @@ export function ReportPage() {
               <span className={`badge badge--${f.severity}`}>{badgeLabel(f.severity)}</span>
             </div>
             <p>{f.detail}</p>
+            {f.measure ? (
+              <p className="finding__measure">
+                <strong>Maßnahme:</strong> {f.measure}
+              </p>
+            ) : null}
           </article>
         ))}
       </div>
 
       <p className="demo-note">
-        Prototyp mit simulierter Analyse. Später kann hier echte KI an Konzept und Normen
-        angebunden werden.
+        Prototyp mit simulierter Analyse. Später echte KI an Konzept, Plan und Normen.
       </p>
 
       <div className="actions">
@@ -100,8 +148,18 @@ export function ReportPage() {
         >
           Neue Prüfung
         </button>
-        <button type="button" className="btn btn--secondary" onClick={() => navigate('/video')}>
-          Anderes Video
+        <button
+          type="button"
+          className="btn btn--secondary"
+          onClick={() => {
+            setScenario(isOk ? 'maengel' : 'alles_ok')
+            navigate('/vignetten')
+          }}
+        >
+          Anderes Demo-Szenario
+        </button>
+        <button type="button" className="btn btn--ghost" onClick={() => navigate('/bereich')}>
+          Bereich ändern
         </button>
       </div>
     </Shell>

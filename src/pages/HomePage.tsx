@@ -14,8 +14,8 @@ export function HomePage() {
           Brand<span>klar</span>
         </h1>
         <p className="hero__lead">
-          Video prüfen, Konzept abgleichen, Abweichungen sofort verstehen — vor Ort und ohne
-          Schulungsaufwand.
+          Plan und Video verknüpfen, Prüfvignetten checken, Mängel sofort verstehen — vor Ort und
+          ohne Schulungsaufwand.
         </p>
         <div className="home-actions">
           <button

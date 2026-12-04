@@ -1,6 +1,6 @@
 # Brandklar
 
-Web-Prototyp für brandschutzbezogene Video-Analyse (Mock-KI).
+Web-Prototyp für brandschutzbezogene Video-Analyse (Mock-KI). Alles auf Deutsch.
 
 ## Starten
 
@@ -13,11 +13,12 @@ npm run dev
 
 ## Flows
 
-1. Prüfung / Objekt starten
+1. Prüfung starten
 2. Brandschutzkonzept hinterlegen (Paste oder Textdatei)
-3. Video hochladen (oder Demo-Video)
-4. Analyse starten (simuliert)
-5. Report mit Findings lesen
+3. Bereich/Halle: Gebäudeplan (Bild/PDF) + Video verknüpfen (z. B. „Halle 1 Plan“ ↔ „Halle 1 Video“)
+4. Prüfvignetten: Fotos für Feuerlöscher, RWA, Wandhydranten, Brandschutztüren (Demo-Datumerkennung)
+5. Analyse (simuliert gegen Konzept + Demo-Normen)
+6. Report: **Alles erfüllt** oder **Mängelbericht** mit konkreten Maßnahmen
 
 ## Hinweis
 

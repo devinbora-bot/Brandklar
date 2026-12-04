@@ -4,22 +4,26 @@ import { Shell } from '../components/Shell'
 import { useInspection } from '../InspectionContext'
 
 const STEPS = [
-  'Videoframes vorbereiten…',
+  'Plan und Video verknüpfen…',
   'Mit Brandschutzkonzept abgleichen…',
-  'Kennzeichnung und Löscheinrichtungen prüfen…',
-  'Report erstellen…',
+  'Demo-Normen und Prüfvignetten prüfen…',
+  'Mängelbericht erstellen…',
 ]
 
 export function AnalyzingPage() {
   const navigate = useNavigate()
-  const { video, concept, runAnalysis } = useInspection()
+  const { area, concept, runAnalysis } = useInspection()
   const [active, setActive] = useState(0)
   const runRef = useRef(runAnalysis)
   runRef.current = runAnalysis
 
   useEffect(() => {
-    if (!video || !concept.conceptText.trim()) {
-      navigate(video ? '/konzept' : '/video', { replace: true })
+    if (!area.video || !area.plan || !concept.conceptText.trim()) {
+      if (!concept.conceptText.trim()) {
+        navigate('/konzept', { replace: true })
+        return
+      }
+      navigate('/bereich', { replace: true })
       return
     }
 
@@ -39,7 +43,7 @@ export function AnalyzingPage() {
       cancelled = true
       timers.forEach(clearTimeout)
     }
-  }, [video, concept.conceptText, navigate])
+  }, [area.video, area.plan, concept.conceptText, navigate])
 
   return (
     <Shell step="analyse">
@@ -47,8 +51,9 @@ export function AnalyzingPage() {
         <div className="analyzing__ring" aria-hidden />
         <h1>Analyse läuft</h1>
         <p>
-          Wir prüfen das Video gegen das hinterlegte Konzept
-          {concept.objectName ? ` für ${concept.objectName}` : ''}.
+          Wir prüfen {area.name || 'den Bereich'}
+          {concept.objectName ? ` in ${concept.objectName}` : ''} gegen Konzept, Normen und
+          Vignetten.
         </p>
         <ul className="progress-list">
           {STEPS.map((label, i) => (
@@ -60,7 +65,9 @@ export function AnalyzingPage() {
             </li>
           ))}
         </ul>
-        <p className="demo-note">Hinweis: Die Auswertung ist eine Demo-Simulation — noch keine echte KI.</p>
+        <p className="demo-note">
+          Hinweis: Die Auswertung ist eine Demo-Simulation — noch keine echte KI.
+        </p>
       </div>
     </Shell>
   )

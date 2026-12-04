@@ -6,14 +6,30 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { buildMockResult, defaultConcept } from './mockAnalysis'
-import type { AnalysisResult, ConceptData, VideoMeta } from './types'
+import {
+  buildMockResult,
+  defaultArea,
+  defaultConcept,
+  emptyVignettes,
+} from './mockAnalysis'
+import type {
+  AnalysisResult,
+  AreaData,
+  ConceptData,
+  DemoScenario,
+  VignetteEntry,
+} from './types'
 
 type InspectionContextValue = {
   concept: ConceptData
   setConcept: (next: ConceptData) => void
-  video: VideoMeta | null
-  setVideo: (next: VideoMeta | null) => void
+  area: AreaData
+  setArea: (next: AreaData) => void
+  vignetten: VignetteEntry[]
+  setVignetten: (next: VignetteEntry[]) => void
+  updateVignette: (kind: VignetteEntry['kind'], patch: Partial<VignetteEntry>) => void
+  scenario: DemoScenario
+  setScenario: (next: DemoScenario) => void
   result: AnalysisResult | null
   runAnalysis: () => AnalysisResult
   resetAll: () => void
@@ -23,25 +39,29 @@ const InspectionContext = createContext<InspectionContextValue | null>(null)
 
 export function InspectionProvider({ children }: { children: ReactNode }) {
   const [concept, setConcept] = useState<ConceptData>(defaultConcept)
-  const [video, setVideo] = useState<VideoMeta | null>(null)
+  const [area, setArea] = useState<AreaData>(defaultArea)
+  const [vignetten, setVignetten] = useState<VignetteEntry[]>(emptyVignettes)
+  const [scenario, setScenario] = useState<DemoScenario>('maengel')
   const [result, setResult] = useState<AnalysisResult | null>(null)
 
+  const updateVignette = useCallback(
+    (kind: VignetteEntry['kind'], patch: Partial<VignetteEntry>) => {
+      setVignetten((prev) => prev.map((v) => (v.kind === kind ? { ...v, ...patch } : v)))
+    },
+    [],
+  )
+
   const runAnalysis = useCallback(() => {
-    const v =
-      video ??
-      ({
-        fileName: 'begehung.mp4',
-        sizeLabel: '42 MB',
-        durationHint: 'ca. 2:40 Min.',
-      } satisfies VideoMeta)
-    const next = buildMockResult(concept, v)
+    const next = buildMockResult(concept, area, vignetten, scenario)
     setResult(next)
     return next
-  }, [concept, video])
+  }, [concept, area, vignetten, scenario])
 
   const resetAll = useCallback(() => {
     setConcept(defaultConcept())
-    setVideo(null)
+    setArea(defaultArea())
+    setVignetten(emptyVignettes())
+    setScenario('maengel')
     setResult(null)
   }, [])
 
@@ -49,13 +69,27 @@ export function InspectionProvider({ children }: { children: ReactNode }) {
     () => ({
       concept,
       setConcept,
-      video,
-      setVideo,
+      area,
+      setArea,
+      vignetten,
+      setVignetten,
+      updateVignette,
+      scenario,
+      setScenario,
       result,
       runAnalysis,
       resetAll,
     }),
-    [concept, video, result, runAnalysis, resetAll],
+    [
+      concept,
+      area,
+      vignetten,
+      updateVignette,
+      scenario,
+      result,
+      runAnalysis,
+      resetAll,
+    ],
   )
 
   return (

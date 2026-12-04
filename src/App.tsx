@@ -1,10 +1,11 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { InspectionProvider } from './InspectionContext'
 import { AnalyzingPage } from './pages/AnalyzingPage'
+import { AreaPage } from './pages/AreaPage'
 import { ConceptPage } from './pages/ConceptPage'
 import { HomePage } from './pages/HomePage'
 import { ReportPage } from './pages/ReportPage'
-import { VideoPage } from './pages/VideoPage'
+import { VignettenPage } from './pages/VignettenPage'
 
 export default function App() {
   return (
@@ -13,7 +14,9 @@ export default function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/konzept" element={<ConceptPage />} />
-          <Route path="/video" element={<VideoPage />} />
+          <Route path="/bereich" element={<AreaPage />} />
+          <Route path="/video" element={<Navigate to="/bereich" replace />} />
+          <Route path="/vignetten" element={<VignettenPage />} />
           <Route path="/analyse" element={<AnalyzingPage />} />
           <Route path="/report" element={<ReportPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />

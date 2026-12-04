@@ -6,6 +6,9 @@ export type Finding = {
   severity: Severity
   detail: string
   location?: string
+  /** Konkrete Maßnahme bei Mängeln */
+  measure?: string
+  source?: 'video' | 'konzept' | 'norm' | 'vignette'
 }
 
 export type ConceptData = {
@@ -16,22 +19,45 @@ export type ConceptData = {
   sourceLabel: string
 }
 
-export type VideoMeta = {
+export type AreaMedia = {
   fileName: string
   sizeLabel: string
-  durationHint: string
+  kind: 'image' | 'pdf' | 'video' | 'other'
+  previewUrl?: string
 }
 
+export type AreaData = {
+  name: string
+  plan: AreaMedia | null
+  video: AreaMedia | null
+}
+
+export type VignetteKind = 'feuerloescher' | 'rwa' | 'wandhydrant' | 'brandschutztuer'
+
+export type VignetteEntry = {
+  kind: VignetteKind
+  label: string
+  photoName: string | null
+  previewUrl: string | null
+  /** ISO yyyy-mm-dd aus Demo-Erkennung */
+  inspectedAt: string | null
+  /** ISO yyyy-mm-dd Ablauf / nächste Prüfung */
+  dueAt: string | null
+  overdue: boolean
+  demoLoaded: boolean
+}
+
+export type ReportStatus = 'alles_erfuellt' | 'maengel'
+
 export type AnalysisResult = {
+  status: ReportStatus
   findings: Finding[]
   summaryGood: string[]
   summaryBad: string[]
+  measures: string[]
   scoreLabel: string
   analyzedAt: string
+  normsChecked: string[]
 }
 
-export type InspectionDraft = {
-  concept: ConceptData
-  video: VideoMeta | null
-  result: AnalysisResult | null
-}
+export type DemoScenario = 'maengel' | 'alles_ok'

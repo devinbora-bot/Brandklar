@@ -110,9 +110,9 @@ export function ConceptPage() {
           type="button"
           className="btn btn--primary"
           disabled={!canContinue}
-          onClick={() => navigate('/video')}
+          onClick={() => navigate('/bereich')}
         >
-          Weiter zum Video
+          Weiter zum Bereich
         </button>
         <button type="button" className="btn btn--ghost" onClick={() => navigate('/')}>
           Abbrechen
