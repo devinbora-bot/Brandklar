@@ -1482,6 +1482,55 @@ video {
   font-size: 0.78rem;
 }
 
+.hall3d__controls {
+  margin: 10px 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #2a3d52;
+  background: rgba(14, 22, 34, 0.95);
+}
+
+.hall3d__controls h3 {
+  margin: 0 0 10px;
+  font-size: 0.88rem;
+  color: #7ef0e4;
+  font-weight: 700;
+}
+
+.hall3d__controls-grid {
+  display: grid;
+  gap: 8px 14px;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 720px) {
+  .hall3d__controls-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.hall3d__controls label {
+  display: grid;
+  gap: 4px;
+  color: #c8d4e0;
+  font-size: 0.78rem;
+}
+
+.hall3d__controls label span strong {
+  color: #7ef0e4;
+  font-variant-numeric: tabular-nums;
+}
+
+.hall3d__controls input[type='range'] {
+  width: 100%;
+  accent-color: #3de0d0;
+}
+
+.hall3d__controls .btn {
+  align-self: end;
+  justify-self: start;
+}
+
 .hall3d__body {
   display: grid;
   grid-template-columns: 1fr;
