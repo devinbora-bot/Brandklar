@@ -2,7 +2,15 @@
 
 export type PlanFindKind = 'gefunden' | 'vergessen' | 'prueffrist'
 
-export type PlanSymbolKind = 'feuerloescher' | 'rwa' | 'notausgang' | 'brandschutztuer'
+export type PlanSymbolKind =
+  | 'feuerloescher'
+  | 'rwa_geraet'
+  | 'rwa_notausloeser'
+  | 'notausgang'
+  | 'brandschutztuer'
+
+/** @deprecated alias — alte Daten nutzten „rwa“ für Notauslöser */
+export type PlanSymbolKindLegacy = PlanSymbolKind | 'rwa'
 
 export type PlanVideoSight = {
   seen: boolean
@@ -73,15 +81,15 @@ export const PLAN2D_SPOTS: PlanFindSpot[] = [
     id: DEMO_SPOT_ID,
     label: 'RWA Bienfeld',
     kind: 'gefunden',
-    symbol: 'rwa',
+    symbol: 'rwa_geraet',
     x: 48,
     y: 38,
-    detail: 'Zone Mitte · Demo-Klickziel',
+    detail: 'Zone Mitte · Demo-Klickziel · RWA-Gerät / Rauchabzug',
     plaque: 'RWA Bienfeld · Zone Fertig 1',
     due: '06.2026',
     video: {
       seen: true,
-      typeLabel: 'RWA-Gerät Bienfeld',
+      typeLabel: 'RWA-Rauchabzugsgerät Bienfeld',
       plaque: 'RWA BIENFELD · NEXT SERVICE: JUN 2026',
       due: '06.2026',
       note: 'Im Video angefahren · Typ und Prüffrist aus Plakette gelesen',
@@ -106,16 +114,34 @@ export const PLAN2D_SPOTS: PlanFindSpot[] = [
     },
   },
   {
+    id: 'rwa-notausloeser',
+    label: 'RWA-Notauslösestation',
+    kind: 'gefunden',
+    symbol: 'rwa_notausloeser',
+    x: 68,
+    y: 62,
+    detail: 'Wand · Notauslöser (Schnürle)',
+    plaque: 'RWA MANUAL RELEASE',
+    due: '06.2026',
+    video: {
+      seen: true,
+      typeLabel: 'RWA-Notauslösestation',
+      plaque: 'MANUAL RELEASE · NEXT: JUN 2026',
+      due: '06.2026',
+      note: 'Notauslöser im Video erkannt',
+    },
+  },
+  {
     id: 'rwa-vergessen',
     label: 'RWA-Bedienstelle',
     kind: 'vergessen',
-    symbol: 'rwa',
+    symbol: 'rwa_notausloeser',
     x: 78,
     y: 35,
     detail: 'Soll laut Fluchtwegplan — im Video nicht angefahren',
     video: {
       seen: false,
-      typeLabel: 'RWA-Bedienstelle (Soll)',
+      typeLabel: 'RWA-Notauslöser (Soll)',
       note: 'Im Video nicht gesehen · als vergessen markiert',
     },
   },
@@ -156,14 +182,16 @@ export function findKindColor(kind: PlanFindKind): string {
 
 export function symbolShort(symbol: PlanSymbolKind): string {
   if (symbol === 'feuerloescher') return 'FL'
-  if (symbol === 'rwa') return 'RWA'
+  if (symbol === 'rwa_geraet') return 'RWA'
+  if (symbol === 'rwa_notausloeser') return 'NAU'
   if (symbol === 'notausgang') return 'NA'
   return 'BT'
 }
 
 export function symbolTitle(symbol: PlanSymbolKind): string {
   if (symbol === 'feuerloescher') return 'Feuerlöscher'
-  if (symbol === 'rwa') return 'RWA'
+  if (symbol === 'rwa_geraet') return 'RWA-Rauchabzugsgerät'
+  if (symbol === 'rwa_notausloeser') return 'RWA-Notauslöser'
   if (symbol === 'notausgang') return 'Notausgang'
   return 'Brandschutztür'
 }

@@ -19,7 +19,13 @@ type FloorPlan2DProps = {
   initialSelectedId?: string
 }
 
-const LEGEND_SYMBOLS: PlanSymbolKind[] = ['feuerloescher', 'rwa', 'notausgang', 'brandschutztuer']
+const LEGEND_SYMBOLS: PlanSymbolKind[] = [
+  'feuerloescher',
+  'rwa_geraet',
+  'rwa_notausloeser',
+  'notausgang',
+  'brandschutztuer',
+]
 
 export function FloorPlan2D({
   lengthM = PLAN2D_DIMS.lengthM,
