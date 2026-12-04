@@ -1,14 +1,14 @@
 import { useMemo, useState, type CSSProperties } from 'react'
 import { floorPlanSvgDataUrl } from './generateFloorPlan'
+import { IsoSafetySymbol, isoCodeHint, isoSignLabel } from './IsoSafetySymbol'
 import {
   DEMO_SPOT_ID,
   PLAN2D_DIMS,
   PLAN2D_SPOTS,
   findKindColor,
   findKindLabel,
-  symbolShort,
-  symbolTitle,
   type PlanFindSpot,
+  type PlanSymbolKind,
 } from './plan2dMock'
 
 type FloorPlan2DProps = {
@@ -18,6 +18,8 @@ type FloorPlan2DProps = {
   /** Startauswahl — Demo „RWA Bienfeld“ */
   initialSelectedId?: string
 }
+
+const LEGEND_SYMBOLS: PlanSymbolKind[] = ['feuerloescher', 'rwa', 'notausgang', 'brandschutztuer']
 
 export function FloorPlan2D({
   lengthM = PLAN2D_DIMS.lengthM,
@@ -36,25 +38,26 @@ export function FloorPlan2D({
     <div className="plan2d">
       <div className="plan2d__canvas-wrap">
         <p className="plan2d__scale">
-          Maßstabsgerecht · {lengthM} × {widthM} m · {scaleNote}
+          Maßstabsgerecht · {lengthM} × {widthM} m · {scaleNote} · ISO 7010 / ASR-ähnlich
         </p>
         <div
           className="plan2d__canvas"
-          style={{ aspectRatio: `${lengthM} / ${widthM * 1.15}` } as CSSProperties}
+          style={{ aspectRatio: `${lengthM} / ${widthM * 1.2}` } as CSSProperties}
           role="img"
           aria-label={`Grundriss ${lengthM} × ${widthM} m`}
         >
           <img src={planUrl} alt="" className="plan2d__bg" />
           {spots.map((spot) => {
             const active = spot.id === selectedId
+            const sign = isoSignLabel(spot.symbol)
             return (
               <button
                 key={spot.id}
                 type="button"
                 className={
                   active
-                    ? `plan2d__pin plan2d__pin--${spot.symbol} is-active`
-                    : `plan2d__pin plan2d__pin--${spot.symbol}`
+                    ? `plan2d__pin plan2d__pin--iso plan2d__pin--${spot.symbol} is-active`
+                    : `plan2d__pin plan2d__pin--iso plan2d__pin--${spot.symbol}`
                 }
                 style={
                   {
@@ -65,13 +68,14 @@ export function FloorPlan2D({
                 }
                 onClick={() => setSelectedId(spot.id)}
                 aria-pressed={active}
-                aria-label={`${spot.label}: ${findKindLabel(spot.kind)}`}
-                title={spot.label}
+                aria-label={`${spot.label}: ${sign}, ${findKindLabel(spot.kind)}`}
+                title={`${spot.label} · ${sign}`}
               >
-                <span className="plan2d__pin-glyph" aria-hidden>
-                  {symbolShort(spot.symbol)}
+                <span className="plan2d__iso" aria-hidden>
+                  <IsoSafetySymbol symbol={spot.symbol} size={36} />
+                  <span className="plan2d__iso-status" />
                 </span>
-                <span className="plan2d__pin-label">{spot.label}</span>
+                <span className="plan2d__iso-caption">{sign}</span>
               </button>
             )
           })}
@@ -79,7 +83,7 @@ export function FloorPlan2D({
       </div>
 
       <aside className="plan2d__side">
-        <ul className="plan2d__legend" aria-label="Legende">
+        <ul className="plan2d__legend" aria-label="Status">
           <li>
             <i style={{ background: findKindColor('gefunden') }} /> gefunden
           </li>
@@ -90,19 +94,17 @@ export function FloorPlan2D({
             <i style={{ background: findKindColor('prueffrist') }} /> Prüffrist
           </li>
         </ul>
-        <ul className="plan2d__symbols" aria-label="KI-Symbole">
-          <li>
-            <b>FL</b> Löscher
-          </li>
-          <li>
-            <b>RWA</b> Rauchabzug
-          </li>
-          <li>
-            <b>NA</b> Notausgang
-          </li>
-          <li>
-            <b>BT</b> Brandschutztür
-          </li>
+
+        <ul className="plan2d__iso-legend" aria-label="Normsymbole">
+          {LEGEND_SYMBOLS.map((sym) => (
+            <li key={sym}>
+              <IsoSafetySymbol symbol={sym} size={28} />
+              <span>
+                <strong>{isoSignLabel(sym)}</strong>
+                <em>{isoCodeHint(sym)}</em>
+              </span>
+            </li>
+          ))}
         </ul>
 
         <ul className="plan2d__list" aria-label="Fundorte">
@@ -113,13 +115,13 @@ export function FloorPlan2D({
                 className={spot.id === selectedId ? 'plan2d__row is-active' : 'plan2d__row'}
                 onClick={() => setSelectedId(spot.id)}
               >
-                <span className="plan2d__row-glyph" style={{ background: findKindColor(spot.kind) }}>
-                  {symbolShort(spot.symbol)}
+                <span className="plan2d__row-iso">
+                  <IsoSafetySymbol symbol={spot.symbol} size={28} />
                 </span>
                 <span>
                   <strong>{spot.label}</strong>
                   <em>
-                    {symbolTitle(spot.symbol)} · {findKindLabel(spot.kind)}
+                    {isoSignLabel(spot.symbol)} · {findKindLabel(spot.kind)}
                   </em>
                 </span>
               </button>
@@ -130,13 +132,14 @@ export function FloorPlan2D({
         {selected ? (
           <div className="plan2d__panel" role="region" aria-label={`Detail ${selected.label}`}>
             <header className="plan2d__panel-head">
-              <span className="plan2d__row-glyph" style={{ background: findKindColor(selected.kind) }}>
-                {symbolShort(selected.symbol)}
-              </span>
+              <IsoSafetySymbol symbol={selected.symbol} size={40} />
               <div>
                 <h3>{selected.label}</h3>
                 <p className="plan2d__badge" style={{ color: findKindColor(selected.kind) }}>
                   {findKindLabel(selected.kind)}
+                </p>
+                <p className="demo-note" style={{ margin: '2px 0 0' }}>
+                  Schild: {isoSignLabel(selected.symbol)} · {isoCodeHint(selected.symbol)}
                 </p>
               </div>
             </header>
