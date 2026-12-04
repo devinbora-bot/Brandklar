@@ -1,4 +1,4 @@
-/** Demo-Pins für 3D-Begehung — Oknal/anonym, keine echten Kundendaten. */
+/** Demo-Pins für 3D-Begehung — Oknal EG (anonym), an Plan-Koordinaten. */
 
 export type PinKind =
   | 'feuerloescher'
@@ -15,7 +15,7 @@ export type BegehungPin = {
   id: string
   kind: PinKind
   label: string
-  /** Prozentposition im Viewport (Boden-Ebene) */
+  /** Prozent auf Grundriss: x = Länge (0–100), y = Breite (0–100) */
   x: number
   y: number
   z: number
@@ -25,6 +25,15 @@ export type BegehungPin = {
   status: 'ok' | 'faellig' | 'ueberfaellig'
   ocrText: string
   ocrCropLabel: string
+}
+
+/** Oknal Halle aus Konzept: 86,5 m × 24 m */
+export const HALL_METRICS = {
+  lengthM: 86.5,
+  widthM: 24,
+  heightM: 8,
+  floorPlanUrl: '/Brandklar/vorschau/halle-eg.png',
+  videoUrl: '/Brandklar/videos/flur-test.mp4',
 }
 
 export const PIN_KIND_META: Record<
@@ -42,15 +51,44 @@ export const PIN_KIND_META: Record<
   'rwa-notausloese': { short: 'NA', color: '#ff6b35', accent: '#ff9f1c' },
 }
 
+/** Pins entlang der Hallenlängsachse / Eingang / RWA-Zonen (EG-Plan). */
 export const DEMO_PINS: BegehungPin[] = [
+  {
+    id: 'pin-nt-1',
+    kind: 'notausgangstuer',
+    label: 'Notausgangstür Eingang',
+    x: 6,
+    y: 48,
+    z: 1,
+    location: 'Halle EG · Eingang / Stirnseite West',
+    maintenanceLast: '01.2025',
+    maintenanceNext: '01.2026',
+    status: 'ok',
+    ocrText: 'EXIT DOOR · FREE PATH OK',
+    ocrCropLabel: 'Türschild Notausgang',
+  },
+  {
+    id: 'pin-nl-1',
+    kind: 'notausgangslicht',
+    label: 'Notausgangsleuchte',
+    x: 12,
+    y: 42,
+    z: 2,
+    location: 'Halle EG · Fluchtweg Richtung Eingang',
+    maintenanceLast: '03.2025',
+    maintenanceNext: '03.2026',
+    status: 'ok',
+    ocrText: 'EXIT LIGHT · TEST OK 03/25',
+    ocrCropLabel: 'Leuchten-Etikett',
+  },
   {
     id: 'pin-fl-1',
     kind: 'feuerloescher',
     label: 'Feuerlöscher PG6',
-    x: 22,
-    y: 58,
+    x: 28,
+    y: 18,
     z: 1,
-    location: 'Halle EG · Wand Achse B / Säule 4',
+    location: 'Halle EG · Nordwand / Achse Materiallager',
     maintenanceLast: '05.2025',
     maintenanceNext: '05.2026',
     status: 'ok',
@@ -58,11 +96,25 @@ export const DEMO_PINS: BegehungPin[] = [
     ocrCropLabel: 'Prüfplakette Feuerlöscher',
   },
   {
+    id: 'pin-fs-1',
+    kind: 'feuerloeschschild',
+    label: 'Feuerlöschschild',
+    x: 28,
+    y: 22,
+    z: 2,
+    location: 'Halle EG · über Löscher Nordwand',
+    maintenanceLast: '—',
+    maintenanceNext: 'sichtbar',
+    status: 'ok',
+    ocrText: 'ISO 7010 F001 · FIRE EXTINGUISHER',
+    ocrCropLabel: 'Schild OCR',
+  },
+  {
     id: 'pin-rwa-1',
     kind: 'rwa',
-    label: 'RWA-Gerät',
-    x: 48,
-    y: 28,
+    label: 'RWA-Gerät Fertig 1',
+    x: 45,
+    y: 55,
     z: 3,
     location: 'Halle EG · Zone Fertig 1 · Decke',
     maintenanceLast: '06.2024',
@@ -72,83 +124,13 @@ export const DEMO_PINS: BegehungPin[] = [
     ocrCropLabel: 'RWA-Geräteplakette',
   },
   {
-    id: 'pin-dk-1',
-    kind: 'dachkuppel',
-    label: 'Dachkuppel / Lichtkuppel',
-    x: 62,
-    y: 22,
-    z: 3,
-    location: 'Halle EG · Dachfeld C2',
-    maintenanceLast: '11.2024',
-    maintenanceNext: '11.2026',
-    status: 'ok',
-    ocrText: 'ROOFLIGHT ID DK-C2 · INSPECTED 11/24',
-    ocrCropLabel: 'Kuppel-Kennzeichnung',
-  },
-  {
-    id: 'pin-bt-1',
-    kind: 'brandschutztor',
-    label: 'Brandschutztor',
-    x: 78,
-    y: 52,
-    z: 1,
-    location: 'Halle EG · Brandabschnitt T2',
-    maintenanceLast: 'ungeprüft',
-    maintenanceNext: 'offen',
-    status: 'ueberfaellig',
-    ocrText: 'FIRE DOOR · NO VALID TAG',
-    ocrCropLabel: 'Tor-Schild (fehlt / unleserlich)',
-  },
-  {
-    id: 'pin-nl-1',
-    kind: 'notausgangslicht',
-    label: 'Notausgangsleuchte',
-    x: 35,
-    y: 40,
-    z: 2,
-    location: 'Flur EG · Richtung Ausgang Ost',
-    maintenanceLast: '03.2025',
-    maintenanceNext: '03.2026',
-    status: 'ok',
-    ocrText: 'EXIT LIGHT · TEST OK 03/25',
-    ocrCropLabel: 'Leuchten-Etikett',
-  },
-  {
-    id: 'pin-nt-1',
-    kind: 'notausgangstuer',
-    label: 'Notausgangstür',
-    x: 12,
-    y: 70,
-    z: 1,
-    location: 'Halle EG · Notausgang Ost',
-    maintenanceLast: '01.2025',
-    maintenanceNext: '01.2026',
-    status: 'ok',
-    ocrText: 'EXIT DOOR · FREE PATH OK',
-    ocrCropLabel: 'Türschild Notausgang',
-  },
-  {
-    id: 'pin-fs-1',
-    kind: 'feuerloeschschild',
-    label: 'Feuerlöschschild',
-    x: 28,
-    y: 50,
-    z: 2,
-    location: 'Halle EG · über Löscher Säule 4',
-    maintenanceLast: '—',
-    maintenanceNext: 'sichtbar',
-    status: 'ok',
-    ocrText: 'ISO 7010 F001 · FIRE EXTINGUISHER',
-    ocrCropLabel: 'Schild OCR',
-  },
-  {
     id: 'pin-rs-1',
     kind: 'rwa-schild',
     label: 'RWA-Schild',
-    x: 55,
-    y: 36,
+    x: 48,
+    y: 72,
     z: 2,
-    location: 'Halle EG · Bedienstelle RWA',
+    location: 'Halle EG · Bedienstelle Südwand',
     maintenanceLast: '—',
     maintenanceNext: 'sichtbar',
     status: 'ok',
@@ -156,17 +138,45 @@ export const DEMO_PINS: BegehungPin[] = [
     ocrCropLabel: 'RWA-Hinweisschild',
   },
   {
+    id: 'pin-dk-1',
+    kind: 'dachkuppel',
+    label: 'Dachkuppel / Lichtkuppel',
+    x: 62,
+    y: 40,
+    z: 3,
+    location: 'Halle EG · Dachfeld mittig Ost',
+    maintenanceLast: '11.2024',
+    maintenanceNext: '11.2026',
+    status: 'ok',
+    ocrText: 'ROOFLIGHT ID DK-C2 · INSPECTED 11/24',
+    ocrCropLabel: 'Kuppel-Kennzeichnung',
+  },
+  {
     id: 'pin-na-1',
     kind: 'rwa-notausloese',
     label: 'RWA-Notauslösekasten',
-    x: 70,
-    y: 44,
+    x: 72,
+    y: 78,
     z: 1,
-    location: 'Halle EG · Wand neben Hauptportal',
+    location: 'Halle EG · Wand nahe Außentor Ost',
     maintenanceLast: '06.2024',
     maintenanceNext: 'überfällig',
     status: 'ueberfaellig',
     ocrText: 'MANUAL RELEASE · NEXT DUE: OVERDUE',
     ocrCropLabel: 'Notauslöse-Plakette',
+  },
+  {
+    id: 'pin-bt-1',
+    kind: 'brandschutztor',
+    label: 'Brandschutztor',
+    x: 88,
+    y: 50,
+    z: 1,
+    location: 'Halle EG · Brandabschnitt Ost / T2',
+    maintenanceLast: 'ungeprüft',
+    maintenanceNext: 'offen',
+    status: 'ueberfaellig',
+    ocrText: 'FIRE DOOR · NO VALID TAG',
+    ocrCropLabel: 'Tor-Schild (fehlt / unleserlich)',
   },
 ]

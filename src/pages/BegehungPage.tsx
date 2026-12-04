@@ -310,6 +310,8 @@ export function BegehungPage() {
               selectedId={selectedId}
               onSelect={setSelectedId}
               statusText="Modell aus Video+Grundriss erstellt (Probelauf)"
+              floorPlanUrl="/Brandklar/vorschau/halle-eg.png"
+              videoUrl="/Brandklar/videos/flur-test.mp4"
             />
           ) : (
             <div className="scan-stage is-dimmed">
