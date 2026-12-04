@@ -1,0 +1,400 @@
+19
+18
+17
+16
+15
+14
+13
+12
+11
+10
+9
+8
+7
+6
+5
+4
+3
+2
+1
+1
+1
+2
+2
+3
+3
+4
+4
+5
+5
+6
+6
+7
+7
+8
+8
+9
+9
+10
+10
+A A
+B B
+C C
+D D
+24,00
+22,76 33,94
+56,70
+24,00
+523,68 5 5210,538,22 5 52
+47 5,69 5,69 5,69 5,69 7,00 7,00 7,00 6,00 6,00 47
+524,20 5 10,538,22 5 52
+47 5,69 5,69 5,69 5,69 7,00 7,00 7,00 6,00 6,00 47
+5218,75 5 52
+90
+1,25
+2,00 2,00
+1,25
+2,00 2,03
+1,25
+2,00 1,97
+1,25
+2,00 78 5
+Vordach
+2,00
+11,97 5 22 5,00 22 12,94 86 5,00 89 7,32 5 84 4,00 83 5 6,59 5
+2,00
+Oberlicht mit RWA
+im Hallendach
+Oberlicht mit RWA
+im Hallendach
+Oberlicht mit RWA
+im Hallendach
+24 4,19 17 5 3,88 5 17 5 3,88 5 24 2,65 5 24
+24 4,19 17 5 1,88 5 11 5 1,88 5 17 5 1,88 5 11 5 1,88 5 24 2,65 5 24
+32,64 m²
+Aufenthalt
+18,78 m²
+Büro 1 18,78 m² Büro 2
+4,38 m²
+Bad 1
+4,38 m²
+Bad 2
+Brandschutzverglasung
+(nicht öffenbar)
+WCWC
+Obergeschoss   1:50
+B
+B
+A
+A
+DD
+FIRST
+19,795
+HEA 180
+HEA 180
+HEA 180
+HEA 180
+Rampe
+Längsschnitt
+Rampe
+Längsschnitt
+C
+C
+Satteldachbinder
+Satteldachbinder
+Satteldachbinder
+Randträger am Stützenkopf
+b/h=20=/40cm
+Randträger am Stützenkopf
+b/h=20=/40cm
+Randträger am Stützenkopf
+b/h=20=/40cm
+Randträger am Stützenkopf
+b/h=20=/40cm
+Randträger am Stützenkopf
+b/h=20=/40cm
+Randträger am Stützenkopf
+b/h=20=/40cm
+Fertigteilstütze
+24/50cm
+Fertigteilstütze
+b/h=40/50cm
+Fertigteilstütze
+b/h=40/50cm
+Fertigteilstütze
+b/h=40/50cm
+Fertigteilstütze
+b/h=50/50cm
+Fertigteilstütze
+b/h=50/50cm
+Fertigteilstütze
+b/h=40/50cm
+Fertigteilstütze
+b/h=40/50cm
+Fertigteilstütze
+b/h=40/50cm
+Fertigteilstütze
+b/h=40/50cm
+Fertigteilstütze
+b/h=40/50cm
+Fertigteilstütze
+b/h=40/50cm
+Fertigteilstütze
+b/h=40/50cm
+Fertigteilstütze
+b/h=40/50cm
+Fertigteilstütze
+b/h=40/50cm
+Fertigteilstütze
+b/h=40/50cm
+Fertigteilstütze
+b/h=40/50cm
+Fertigteilstütze
+b/h=40/50cm
+Fertigteilstütze
+b/h=40/50cm
+Fertigteilstütze
+b/h=40/50cm
+Fertigteilstütze
+b/h=40/50cm
+Fertigteilstütze
+b/h=40/50cm
+Fertigteilstütze
+b/h=40/50cm
+Fertigteilstütze
+b/h=50/50cm
+Fertigteilstütze
+b/h=50/50cm
+Fertigteilstütze
+b/h=50/50cm
+Fertigteilstütze
+b/h=40/50cm
+Fertigteilstütze
+b/h=40/50cm
+Fertigteilstütze
+b/h=40/50cm
+Fertigteilstütze
+b/h=40/50cm
+Randträger am Stützenkopf
+b/h=20=/40cm
+Randträger am Stützenkopf
+b/h=20=/40cm
+Randträger am Stützenkopf
+b/h=20=/40cm
+Randträger am Stützenkopf
+b/h=20=/40cm
+Randträger am Stützenkopf
+b/h=20=/40cm
+Randträger am Stützenkopf
+b/h=20=/40cm
+2,18
+241,52 5 175 2,325 115 4,095
+Wechsel U 200
+265
+2,135
+1,01 25
+265
+2,135
+1,01 25
+25
+2,13 5
+1,01 86 5
+2,13 5
+1,01 1,67 5
+2,13 5
+1,01 86 5
+2,13 5
+1,01 25
+61 2,10 1,48 17 524 5 2,10 1,54 17 521 5 2,10 1,57
+5,75
+1,31
+1,01 1,03 24
+2
+50
+Überzug in Dachneigung
+Überzug in Dachneigung
+Stb.-Rähm am Stützenkopf
+12,0012,00
+Pultdachbinder
+8,90 2,00 8,895
+2,78
+1,31
+1,01 2,81
+Brandschutzverglasung
+(nicht öffenbar)
+6,375 2,006,38
+Satteldachbinder
+Satteldachbinder
+Satteldachbinder
+Satteldachbinder
+Satteldachbinder
+1,88 5 2,00 17 5 2,00 1,88 5
+3,65 2,44
+3,65 2,44
+Wechsel U 200
+Wechsel U 200
+Wechsel U 200
+Wechsel U 200
+Wechsel U 200
+Wechsel U 200
+Wechsel U 200
+Wechsel U 200
+Wechsel U 200
+Wechsel U 200
+Wechsel U 200
+Satteldachbinder
+Pultdachbinder
+RR RR RR
+RR RR
+RR RR RR
+RR
+Satteldachbinder
+1520 15
+1520 15
+7,795 12,00 DD 20/60 
+in EG-Decke
+DD 20/20 
+in EG-Decke DD 20/20 in EG-Decke
+DD 20/20 
+in EG-Decke
+DD 20/20 
+in EG-Decke
+LEGENDE:
+F
+U
+H
+UK
+OK
+OKRS
+OKRD
+OKFF
+OKFB
+BRH
+GK
+SD
+BD
+RR
+SW
+LR
+ELT
+SAN
+HZG
+HK
+BE
+StB
+ÜZ
+UZ
+Fläche
+Umfang
+Lichte Raumhöhe
+Unterkante
+Oberkante
+Oberkante Rohsohle
+Oberkante  Rohdecke
+Oberkante Fertigfußboden
+Oberkante Fensterbank
+Brüstungshöhe
+Gurtkasten
+WS = Wandschlitz
+WD = Wanddurchbruch
+DD = Deckendurchbruch
+Sohldurchbruch
+Fußbodendurchbruch
+Regenwasser-Fallleitung
+Schmutzwasser-Fallleitung
+Entlüftungsrohr
+Elektro
+Sanitär
+Heizung
+Heizkörper
+Bodeneinlauf
+Stahlbeton
+Überzug
+Unterzug
+VMZ, Vormauerziegel
+Wärmedämmung - Perimeterdämmung
+Wärmedämmung - Mineralwolle
+Mauerwerk, Kalksandstein
+Stahlbeton gem. Statik
+Hinweise:
+Klassifizierung nach DIN 4102 und entsprechend der Zulassungsbeschiede 
+der Hersteller!
+Türhöhen & Brüstungshöhen sind ab OKFF zu messen! 
+Ausführung aller Vorwandschalen und Schachtabkastungen in Trockenbau.
+Angaben zu Raumflächen und -umfängen sind Bruttowerte!
+Haustechnik sowie Schlitze & Durchbrüche sind nur in Verbindung mit den 
+Plänen der Haustechnischen Fachplanung gültig!
+Alle Fenster werden mit elektrisch betriebenen Rolläden ausgestattet.
+Sämtliche Fenster- und Türanschläge in den mehrschaligen Außenwänden 
+betragen 5,00 cm, soweit kein anderes Maß angegeben ist.
+Sämtliche Abdichtungen sind gemäß DIN 18 195, Teil 6 gegen zeitweise 
+aufstauendes Sickerwasser abzudichten.
+Nur in Verbindung mit der geprüften Statik gültig!
+Dieser Plan ist nur in Verbindung mit den Planungen / Ergebnissen 
+folgender Fachplaner gültig:
+Statik:
+Prüfstatik:
+Bodengutachten:
+Wärmeschutz:
+Brandschutz:
+Schallschutz:
+Aufzugsanlagen:
+SSK erforderliche Schallschutzklasse
++2.51
++1,25
+Höhenkote (Ausbau)
+Höhenkote (Rohbau)
+-3,55
++3,00 Höhenkoten im Grundriss bezogen auf OKRD
+Höhenkoten im Grundriss bezogen auf OKFF
+Magerbeton gem. Statik
+Estrich
+Überzug/Unterzug gem. Statik 
+Mauerwerk, Kalksandstein - nicht tragend
+Bauvorhaben
+Bauherr/-in
+Plan
+Plan
+Planverfasser
+Projekt-Nr.
+Maßstab
+Datum
+Gez.
+Größe
+Unterschriften
+Diese Zeichnung ist urheberrechtlich geschützt! Sie darf ohne unsere Erlaubnis weder vervielfältigt werden, noch Dritten zugä nglich gemacht werden!
+Bauherr Architekt
+Alle Maße sind vor Ort zu prüfen!
+Diese Zeichnung ist nur gültig in Verbindung mit den Plänen der Fachingenieure.
+Der Ausführende hat vor Baubeginn alle Ausführungspläne der Architekten und 
+Fachingenieure auf Übereinstimmung zu prüfen:
+Unstimmigkeiten sind der Bauleitung sorfort mitzuteilen!
+Index Datum Gez.
+a
+Veränderung
+b
+c
+d
+e
+f
+g
+h
+i
+j
+k
+l
+1 : 50
+Sellen 38
+48565 Steinfurt
+Neubau eines Gewerbebetriebes
+Bleichereistraße 9 in 48565 Steinfurt
+Seyyit Ates
+Altenberger Straße 51, 48565 Steinfurt
+Obergeschoss
+02551 - 9388 - 0
+02551 - 5465
+info@arning-bau.de
+AF - 02 T. Stampe
+13.06.2025723110
+Verantwortlicher für den Entwurf
+31.07.2025 T. Stampe Deckendurchbrüche ergänzt.

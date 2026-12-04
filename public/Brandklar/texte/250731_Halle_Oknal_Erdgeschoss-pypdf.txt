@@ -1,0 +1,537 @@
+8
+7
+6
+5
+4
+3
+2
+1
+19
+18
+17
+16
+15
+14
+13
+12
+11
+10
+9
+8
+7
+6
+5
+4
+3
+2
+1
+1
+1
+2
+2
+3
+3
+4
+4
+5
+5
+6
+6
+7
+7
+8
+8
+9
+9
+10
+10
+A A
+B B
+C C
+D D
+19,7954,205
+22,76 33,94
+56,70
+24,00
+3,10
+3,50
+4,00 84
+17,11 m²
+HWR
+140,75 m²
+Material-Lager
+313,29 m²
+Behälter-Lager
+282,29 m²
+Produktion
+87,90 m²
+Waschen
+44,90 m²
+Reparieren
+14,20 m²
+Flur
+4,66 m²
+WC
+7,84 m²
+D-Waschen
+7,84 m²
+H-Waschen
+15,82 m²
+D-Bereich
+15,82 m²
+H-Bereich
+4,12 m²
+P-S
+17,23 m²
+Material-Schleuse
+139,11 m²
+Fertig
+20,68 m²
+TRH
+27 50 1,725
+3,50
+4,00 50
+2,135
+1,01 23
+55 5
+3,50
+4,00 2,00
+93
+2,135
+1,00 40
+3,00
+3,00 2,60
+3,00
+3,00 2,50
+3,00
+3,00
+94,67 m²
+Tank-Bereich / Silos Co2
+3,50
+4,00 50
+2,135
+1,01 5,875
+6,83
+2,135
+1,01 3652 50 20
+3,50
+4,00
+25
+2,135
+1,00 25
+3,00
+3,00 50
+-1,20
+0,000,00
+-1,20
+-1,20
+Tor 1 Tor 2 Tor 3
+Tor 6
+Innentor 1
+Innentor 3 Innentor 4
+Innentor 5
+-1,20-1,20-1,20-1,20
+524,20 5 10,538,22 5 52
+47 5,69 5,69 5,69 5,69 7,00 7,00 7,00 6,00 6,00 47
+524,20 5 10,538,22 5 52
+47 5,69 5,69 5,69 5,69 7,00 7,00 7,00 6,00 6,00 47
+52
+6,80 70
+1,25
+2,00 2,00
+62,5
+2,00 2,00
+62,5
+2,00 2,00
+2,135
+2,00 1,50
+3,00
+3,00 3,00
+3,00
+3,00 3,50
+2,135
+1,00 3,77
+27 22,75 5 24 2,83 17 5 4,53 5 24 4,53 5 24 2,65 5 24 11,39 5 24 5,84 24 2724 2,83 17 5 3,53 11 5 2,02 11 5 3,53 24
+24 2,83 17 5 9,31 24
+2719,25 5 27
+27152,952411,91 5 247,96 5 27
+27 22,75 5 24 20,92 5 24 11,76 24 27
+241,52 5 175 6,09
+241,52 5 175 2,325 115 3,6544 5
+Erdgeschoss   1:50
+Eingang
+Innentor 2
+Boden-
+Ablauf
+WB
+WB
+WBWB
+WB
+UR
+WC WC WC
+WC
+WC WC
+DU
+DUDUDU
+DUDU
+0,00
+-1,20
+B
+B
+W -
+50
+W -
+50
+6,335 23,865
+A
+A
+DD
+27504,26 5 404,26 5 404,26 5 404,26 5 5027
+-1,20
+Treppe
+Schnitt
+Treppe
+Schnitt
+27 50 3,49540 3,49540 4,62540 4,62540 4,62550 27
+2,325 115 1,185 51,1851,18 5
+22,76 7,44 14,50 4,96 7,04
+Stahlbeton-Decke h=16cm
+C
+C
+50
+2,135
+1,01 4,58
+Stb.-Stütze
+24/50cm
+Fertigteilstütze
+b/h=40/50cm
+Fertigteilstütze
+b/h=40/50cm
+Fertigteilstütze
+b/h=40/50cm
+Fertigteilstütze
+b/h=50/50cm
+Fertigteilstütze
+b/h=50/50cm
+Fertigteilstütze
+b/h=40/50cm
+Fertigteilstütze
+b/h=40/50cm
+Fertigteilstütze
+b/h=40/50cm
+Fertigteilstütze
+b/h=40/50cm
+Fertigteilstütze
+b/h=40/50cm
+Fertigteilstütze
+b/h=40/50cm
+Fertigteilstütze
+b/h=40/50cm
+Fertigteilstütze
+b/h=40/50cm
+Fertigteilstütze
+b/h=40/50cm
+Fertigteilstütze
+b/h=40/50cm
+Fertigteilstütze
+b/h=40/50cm
+Fertigteilstütze
+b/h=40/50cm
+Fertigteilstütze
+b/h=40/50cm
+Fertigteilstütze
+b/h=40/50cm
+Fertigteilstütze
+b/h=40/50cm
+Fertigteilstütze
+b/h=40/50cm
+Fertigteilstütze
+b/h=40/50cm
+Fertigteilstütze
+b/h=50/50cm
+Fertigteilstütze
+b/h=50/50cm
+Fertigteilstütze
+b/h=50/50cm
+Fertigteilstütze
+b/h=40/50cm
+Fertigteilstütze
+b/h=40/50cm
+Fertigteilstütze
+b/h=40/50cm
+Fertigteilstütze
+b/h=40/50cm
+1,525 175 2,325 115 3,6544 5
+WBWB
+87 5 88 5 1,771,77 88 5 87 5
+Stb.-Stütze
+24/50cm
+Rähm auf Deckenhöhe
+Rähm auf Deckenhöhe
+Zwischenrähm auf Höhe der Tore
+Zwischenrähm auf Höhe der Tore
+Zwischenrähm auf Höhe der Tore
+Zwischenrähm auf Höhe der Tore
+Stb.-Stütze
+20/24cm
+Stb.-Stütze
+24/50cm
+1,69 5
+2,13 5
+1,01 12 5 17 5 1,64 5
+2,13 5
+1,01 1,49 5
+2,13 5
+1,01 1,24
+2,13 5
+1,01 1,90
+125
+2,135
+1,0139
+2,325 115 1,185 51,1851,18 5
+Achse
+175 27
+RR RR RR RR
+RR RR
+RR RR RR
+Zwischenrähm auf Höhe der Tore
+1,675
+2,135
+1,00
+15,69
+Schnitte
+Schnitte
+Antriebs-
+und
+Bedien-
+seite
+Antriebs-
+und
+Bedien-
+seite
+Antriebs-
+und
+Bedien-
+seite
+Antriebs-
+und
+Bedien-
+seite
+Antriebs-
+und
+Bedien-
+seite
+Antriebs-
+und
+Bedien-
+seite
+Ausleger
+3,00 24
+Ausleger
+1,25
+Zwischenrähm auf Höhe der Tore
+3,00 24 1,25
+Ausleger
+1,25 24
+Ausleger
+3,00
+Ausleger
+1,25 24
+Ausleger
+3,00
+Antriebs-
+und
+Bedien-
+seite
+Antriebs-
+und
+Bedien-
+seiteAntriebs-
+und
+Bedien-
+seite
+Ausleger
+1,25 24
+Ausleger
+3,00
+Antriebs-
+und
+Bedien-
+seite
+Antriebs-
+und
+Bedien-
+seite
+4851
+27 33 4 Lerrrohre DN 200 
+Luftwämepumpe
+Erdung
+1,00
+ErdungUnterverteilung Büro
+Anfahrschutz
+Anfahrschutz
+Anfahrschutz
+DD 60/20
+DD 20/60 
+in EG-Decke
+DD 20/20 
+in EG-Decke
+DD 20/20 
+in EG-Decke
+DD 20/20 
+in EG-Decke
+DD 20/20 
+in EG-Decke
+Erdung
+Unterverteilung
+Unterverteilung 
+Erdung
+Tor 4 Tor 5
+40 65
+2,135
+1,01
+Blind-Tür in
+Brandwand
+DD 20/20 
+in EG-Decke
+DD 20/20 
+in EG-Decke
+LEGENDE:
+F
+U
+H
+UK
+OK
+OKRS
+OKRD
+OKFF
+OKFB
+BRH
+GK
+SD
+BD
+RR
+SW
+LR
+ELT
+SAN
+HZG
+HK
+BE
+StB
+ÜZ
+UZ
+Fläche
+Umfang
+Lichte Raumhöhe
+Unterkante
+Oberkante
+Oberkante Rohsohle
+Oberkante  Rohdecke
+Oberkante Fertigfußboden
+Oberkante Fensterbank
+Brüstungshöhe
+Gurtkasten
+WS = Wandschlitz
+WD = Wanddurchbruch
+DD = Deckendurchbruch
+Sohldurchbruch
+Fußbodendurchbruch
+Regenwasser-Fallleitung
+Schmutzwasser-Fallleitung
+Entlüftungsrohr
+Elektro
+Sanitär
+Heizung
+Heizkörper
+Bodeneinlauf
+Stahlbeton
+Überzug
+Unterzug
+VMZ, Vormauerziegel
+Wärmedämmung - Perimeterdämmung
+Wärmedämmung - Mineralwolle
+Mauerwerk, Kalksandstein
+Stahlbeton gem. Statik
+Hinweise:
+Klassifizierung nach DIN 4102 und entsprechend der Zulassungsbeschiede 
+der Hersteller!
+Türhöhen & Brüstungshöhen sind ab OKFF zu messen! 
+Ausführung aller Vorwandschalen und Schachtabkastungen in Trockenbau.
+Angaben zu Raumflächen und -umfängen sind Bruttowerte!
+Haustechnik sowie Schlitze & Durchbrüche sind nur in Verbindung mit den 
+Plänen der Haustechnischen Fachplanung gültig!
+Alle Fenster werden mit elektrisch betriebenen Rolläden ausgestattet.
+Sämtliche Fenster- und Türanschläge in den mehrschaligen Außenwänden 
+betragen 5,00 cm, soweit kein anderes Maß angegeben ist.
+Sämtliche Abdichtungen sind gemäß DIN 18 195, Teil 6 gegen zeitweise 
+aufstauendes Sickerwasser abzudichten.
+Nur in Verbindung mit der geprüften Statik gültig!
+Dieser Plan ist nur in Verbindung mit den Planungen / Ergebnissen 
+folgender Fachplaner gültig:
+Statik:
+Prüfstatik:
+Bodengutachten:
+Wärmeschutz:
+Brandschutz:
+Schallschutz:
+Aufzugsanlagen:
+SSK erforderliche Schallschutzklasse
++2.51
++1,25
+Höhenkote (Ausbau)
+Höhenkote (Rohbau)
+-3,55
++3,00 Höhenkoten im Grundriss bezogen auf OKRD
+Höhenkoten im Grundriss bezogen auf OKFF
+Magerbeton gem. Statik
+Estrich
+Überzug/Unterzug gem. Statik 
+Mauerwerk, Kalksandstein - nicht tragend
+Bauvorhaben
+Bauherr/-in
+Plan
+Plan
+Planverfasser
+Projekt-Nr.
+Maßstab
+Datum
+Gez.
+Größe
+Unterschriften
+Diese Zeichnung ist urheberrechtlich geschützt! Sie darf ohne unsere Erlaubnis weder vervielfältigt werden, noch Dritten zugä nglich gemacht werden!
+Bauherr Architekt
+Alle Maße sind vor Ort zu prüfen!
+Diese Zeichnung ist nur gültig in Verbindung mit den Plänen der Fachingenieure.
+Der Ausführende hat vor Baubeginn alle Ausführungspläne der Architekten und 
+Fachingenieure auf Übereinstimmung zu prüfen:
+Unstimmigkeiten sind der Bauleitung sorfort mitzuteilen!
+Index Datum Gez.
+a
+Veränderung
+b
+c
+d
+e
+f
+g
+h
+i
+j
+k
+l
+1 : 50
+Sellen 38
+48565 Steinfurt
+Neubau eines Gewerbebetriebes
+Bleichereistraße 9 in 48565 Steinfurt
+Seyyit Ates
+Altenberger Straße 51, 48565 Steinfurt
+Erdgeschoss
+02551 - 9388 - 0
+02551 - 5465
+info@arning-bau.de
+AF - 01 T. Stampe
+10.07.2025723110
+Verantwortlicher für den Entwurf
+31.07.2025 T. Stampe Deckendurchbrüche ergänzt.

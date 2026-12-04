@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom'
+import { QuantityPanel } from '../components/QuantityPanel'
 import { Shell } from '../components/Shell'
 import { useInspection } from '../InspectionContext'
 import type { Severity } from '../types'
@@ -11,7 +12,7 @@ function badgeLabel(s: Severity) {
 
 export function ReportPage() {
   const navigate = useNavigate()
-  const { concept, area, result, resetAll, setScenario } = useInspection()
+  const { concept, area, result, resetAll, setScenario, quantities } = useInspection()
 
   if (!result) {
     return (
@@ -53,6 +54,13 @@ export function ReportPage() {
           <span>
             {area.plan.fileName} ↔ {area.video.fileName}
           </span>
+        </div>
+      ) : null}
+
+      {quantities ? (
+        <div style={{ marginBottom: 22 }}>
+          <h2 className="subhead">Mengen: Konzept vs. Ist</h2>
+          <QuantityPanel quantities={quantities} mode="voll" />
         </div>
       ) : null}
 

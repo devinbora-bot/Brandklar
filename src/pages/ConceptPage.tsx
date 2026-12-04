@@ -1,11 +1,12 @@
 import { useNavigate } from 'react-router-dom'
+import { QuantityPanel } from '../components/QuantityPanel'
 import { Shell } from '../components/Shell'
 import { useInspection } from '../InspectionContext'
 import { sampleConceptFill } from '../mockAnalysis'
 
 export function ConceptPage() {
   const navigate = useNavigate()
-  const { concept, setConcept, folder } = useInspection()
+  const { concept, setConcept, folder, quantities } = useInspection()
 
   const canContinue =
     concept.objectName.trim().length > 1 && concept.conceptText.trim().length > 20
@@ -38,6 +39,13 @@ export function ConceptPage() {
           <span>
             {folder.label} · {folder.desktopPath} · {folder.fileNames.length} Dateien
           </span>
+        </div>
+      ) : null}
+
+      {quantities ? (
+        <div style={{ marginBottom: 20 }}>
+          <h2 className="subhead">Sofort aus dem Konzept gelesen</h2>
+          <QuantityPanel quantities={quantities} mode="konzept" />
         </div>
       ) : null}
 

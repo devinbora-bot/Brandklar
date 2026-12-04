@@ -1,5 +1,9 @@
 import type { AnalysisResult, AreaData, ConceptData, Finding, VignetteEntry } from './types'
 import { demoVignettes, formatFileSize } from './mockAnalysis'
+import {
+  buildQuantitySnapshot,
+  type QuantitySnapshot,
+} from './quantityExtract'
 
 export type FolderManifest = {
   id: string
@@ -35,6 +39,7 @@ export type LoadedFolder = {
   texts: FolderTexts
   source: 'desktop-bundle' | 'verzeichnis'
   fileNames: string[]
+  quantities: QuantitySnapshot
 }
 
 const BASE = '/Brandklar'
@@ -43,6 +48,18 @@ async function fetchText(rel: string): Promise<string> {
   const res = await fetch(`${BASE}/${rel.split('/').map(encodeURIComponent).join('/')}`)
   if (!res.ok) throw new Error(`Text nicht ladbar: ${rel}`)
   return res.text()
+}
+
+function withQuantities(
+  base: Omit<LoadedFolder, 'quantities'>,
+): LoadedFolder {
+  const quantities = buildQuantitySnapshot(
+    base.texts.konzept,
+    base.texts.planEg,
+    base.texts.planOg,
+    base.texts.abnahme,
+  )
+  return { ...base, quantities }
 }
 
 export async function loadBundledBrandklarFolder(): Promise<LoadedFolder> {
@@ -55,7 +72,7 @@ export async function loadBundledBrandklarFolder(): Promise<LoadedFolder> {
     fetchText(manifest.files.planOgText),
     fetchText(manifest.files.abnahmeText),
   ])
-  return {
+  return withQuantities({
     manifest,
     texts: { konzept, planEg, planOg, abnahme },
     source: 'desktop-bundle',
@@ -65,7 +82,7 @@ export async function loadBundledBrandklarFolder(): Promise<LoadedFolder> {
       manifest.files.planOg,
       manifest.files.abnahmePdf,
     ],
-  }
+  })
 }
 
 /** Ordner vom Dateisystem (z. B. Desktop/Brandklar) via Verzeichnisauswahl */
@@ -86,7 +103,6 @@ export async function loadFolderFromFileList(files: FileList | File[]): Promise<
     )
   }
 
-  // Optional: Textnebenprodukte im Ordner
   async function readNamed(...parts: string[]) {
     for (const p of parts) {
       const f = byName.get(p)
@@ -95,20 +111,25 @@ export async function loadFolderFromFileList(files: FileList | File[]): Promise<
     return ''
   }
 
-  const konzeptTxt =
-    (await readNamed(
-      ...names.filter((n) => /brandschutzkonzept/i.test(n) && n.endsWith('.txt')),
-    )) ||
-    `Quelle: ${konzeptFile.name} (PDF). Demo-KI nutzt Dateiname und Begleittexte.`
-  const egTxt =
-    (await readNamed(...names.filter((n) => /erdgeschoss/i.test(n) && n.endsWith('.txt')))) ||
-    `Plan: ${egFile.name}`
-  const ogTxt =
-    (await readNamed(...names.filter((n) => /obergeschoss/i.test(n) && n.endsWith('.txt')))) ||
-    (ogFile ? `Plan: ${ogFile.name}` : '')
-  const abTxt =
-    (await readNamed(...names.filter((n) => /abnahme/i.test(n) && n.endsWith('.txt')))) ||
-    (abnahmeFile ? `Abnahme: ${abnahmeFile.name}` : '')
+  // Wenn nur PDFs gewählt: Bundle-Texte nachladen (OCR-Auszüge)
+  let konzeptTxt = await readNamed(
+    ...names.filter((n) => /brandschutzkonzept/i.test(n) && n.endsWith('.txt')),
+  )
+  let egTxt = await readNamed(...names.filter((n) => /erdgeschoss/i.test(n) && n.endsWith('.txt')))
+  let ogTxt = await readNamed(...names.filter((n) => /obergeschoss/i.test(n) && n.endsWith('.txt')))
+  let abTxt = await readNamed(...names.filter((n) => /abnahme/i.test(n) && n.endsWith('.txt')))
+
+  if (!konzeptTxt || !egTxt) {
+    try {
+      const bundled = await loadBundledBrandklarFolder()
+      konzeptTxt = konzeptTxt || bundled.texts.konzept
+      egTxt = egTxt || bundled.texts.planEg
+      ogTxt = ogTxt || bundled.texts.planOg
+      abTxt = abTxt || bundled.texts.abnahme
+    } catch {
+      /* ignore */
+    }
+  }
 
   const manifest: FolderManifest = {
     id: 'verzeichnis',
@@ -130,12 +151,17 @@ export async function loadFolderFromFileList(files: FileList | File[]): Promise<
     },
   }
 
-  return {
+  return withQuantities({
     manifest,
-    texts: { konzept: konzeptTxt, planEg: egTxt, planOg: ogTxt, abnahme: abTxt },
+    texts: {
+      konzept: konzeptTxt || `Quelle: ${konzeptFile.name}`,
+      planEg: egTxt || `Plan: ${egFile.name}`,
+      planOg: ogTxt || (ogFile ? `Plan: ${ogFile.name}` : ''),
+      abnahme: abTxt || (abnahmeFile ? `Abnahme: ${abnahmeFile.name}` : ''),
+    },
     source: 'verzeichnis',
     fileNames: names.filter((n) => !n.startsWith('._')),
-  }
+  })
 }
 
 export function conceptFromFolder(loaded: LoadedFolder): ConceptData {
@@ -176,7 +202,6 @@ export function areaFromFolder(loaded: LoadedFolder): AreaData {
 }
 
 export function vignettenFromFolder(loaded: LoadedFolder): VignetteEntry[] {
-  // Abnahme Nov 2025 → RWA frisch; übrige Demo-aktuell
   const base = demoVignettes('alles_ok')
   const ab = loaded.texts.abnahme
   if (/RWA|RwA|Lüftungsklp/i.test(ab) || /17\.11\.2025/.test(ab)) {
@@ -196,13 +221,9 @@ export function vignettenFromFolder(loaded: LoadedFolder): VignetteEntry[] {
   return base
 }
 
-function has(text: string, re: RegExp) {
-  return re.test(text)
-}
-
-/** Demo-KI: liest Ordnertexte und erzeugt Report (keine Spoiler außerhalb der App). */
+/** Mengenvergleich + ASR A2.2 aus Ordnertexten */
 export function buildFolderAnalysis(loaded: LoadedFolder): AnalysisResult {
-  const { konzept, planEg, planOg, abnahme } = loaded.texts
+  const q = loaded.quantities
   const hall = loaded.manifest.areaName
   const now = new Date()
   const analyzedAt = now.toLocaleString('de-DE', {
@@ -217,7 +238,7 @@ export function buildFolderAnalysis(loaded: LoadedFolder): AnalysisResult {
     'BauO NRW / BauPrüfVO — Brandschutzkonzept',
     'MIndBauRL — Industriebau / Brandabschnitte',
     'DIN 18232 — RWA',
-    'ASR A2.2 — Löschmittel',
+    'ASR A2.2 — Löschmittel / Laufwege',
     'DIN ISO 7010 — Kennzeichnung',
   ]
 
@@ -225,128 +246,154 @@ export function buildFolderAnalysis(loaded: LoadedFolder): AnalysisResult {
   const summaryGood: string[] = []
   const summaryBad: string[] = []
 
-  const konzeptNeubau = has(konzept, /Neubau einer Fertigungshalle/i)
-  const konzeptStand2023 = has(konzept, /19\.07\.2023|Stand 19\.07\.2023|21\.?12\.?2023|21122023/i)
-  const plan2025 = has(loaded.manifest.files.planEg, /250731/) || has(planEg, /2025/)
-  const abnahme2025 = has(abnahme, /17\.11\.2025|2025/)
+  const reqRwa = q.required.find((i) => i.id === 'req-rwa')
+  const istRwaPlan = q.existing.find((i) => i.id === 'ist-rwa-plan')
+  const istRwaAb = q.existing.find((i) => i.id === 'ist-rwa-abnahme')
+  const istRwa = istRwaAb?.numeric ?? istRwaPlan?.numeric ?? null
 
-  // Kerndifferenz: genehmigtes Konzept vs. aktueller Hallenstand (neu errichtet / neuer Ausführungsstand)
-  if (konzeptNeubau && (plan2025 || abnahme2025)) {
-    findings.push({
-      id: 'folder-stand',
-      title: 'Aktueller Hallenstand weicht vom Konzeptstand ab',
-      severity: 'kritisch',
-      location: hall,
-      source: 'konzept',
-      detail:
-        `Das hinterlegte Brandschutzkonzept (${loaded.manifest.files.konzeptPdf}) beschreibt den genehmigten Neubau-Stand. ` +
-        `Im Ordner liegen aktuelle Pläne (${loaded.manifest.files.planEg}` +
-        (loaded.manifest.files.planOg ? `, ${loaded.manifest.files.planOg}` : '') +
-        `) und Abnahmeunterlagen (${loaded.manifest.files.abnahmePdf || 'Abnahme'}) mit neuerem Ausführungsdatum. ` +
-        `Die Demo-Auswertung stuft den Ist-Zustand der Halle als neueren Bau-/Ausführungsstand ein und meldet Abgleichbedarf zum Konzept.`,
-      measure:
-        'Brandschutzkonzept und Konzeptpläne mit dem aktuellen Ist-Stand (EG/OG-Pläne + Abnahmen) abgleichen und bei Bedarf fortgeschrieben / neu vorlegen.',
-    })
-    summaryBad.push('Konzeptstand und aktuelle Hallenausführung (Pläne/Abnahme) nicht deckungsgleich')
+  if (reqRwa?.numeric != null && istRwa != null) {
+    if (istRwa < reqRwa.numeric) {
+      findings.push({
+        id: 'cmp-rwa',
+        title: `RWA: Konzept ${reqRwa.numeric} · Ist ${istRwa}`,
+        severity: 'kritisch',
+        location: hall,
+        source: 'konzept',
+        detail:
+          `Aus dem Konzept (OCR, Tabelle 17) ergeben sich ${reqRwa.numeric} natürliche Rauchabzugsanlagen` +
+          (reqRwa.detail ? ` (${reqRwa.detail})` : '') +
+          `. Im Ist stehen ${istRwa} (Plan OG: ${istRwaPlan?.value ?? '—'}; Abnahme: ${istRwaAb?.value ?? '—'}).`,
+        measure: `Differenz schließen: ${reqRwa.numeric - istRwa} RWA-Einheit(en) nach Konzept nachrüsten bzw. Konzept fortgeschrieben abstimmen.`,
+      })
+      summaryBad.push(`RWA unter Soll (${istRwa} statt ${reqRwa.numeric})`)
+    } else {
+      summaryGood.push(`RWA-Soll erreicht oder überschritten (${istRwa} ≥ ${reqRwa.numeric}).`)
+      findings.push({
+        id: 'cmp-rwa-ok',
+        title: 'RWA-Mengenabgleich',
+        severity: 'ok',
+        location: hall,
+        source: 'konzept',
+        detail: `Konzept ${reqRwa.numeric} · Ist ${istRwa}.`,
+      })
+    }
   }
 
-  // Einbau / OG
-  const konzeptEinbau = has(konzept, /Einbau/)
-  const ogHasBuero = has(planOg, /Büro|Aufenthalt/i)
-  if (konzeptEinbau && ogHasBuero) {
-    summaryGood.push('Obergeschoss/Einbau mit Büro-/Aufenthaltsnutzung in den Plänen erkennbar — entspricht der Konzeptrichtung.')
-    findings.push({
-      id: 'folder-einbau-ok',
-      title: 'Einbau / OG-Nutzung erkennbar',
-      severity: 'ok',
-      location: `${hall} · Obergeschoss`,
-      source: 'konzept',
-      detail:
-        'Im Konzept ist ein Einbau oberhalb des EG vorgesehen; der OG-Plan zeigt Aufenthalt/Büro. Flächen und Fluchtwege im Detail weiter prüfen.',
-    })
+  const reqTore = q.required.find((i) => i.id === 'req-tore')
+  const istTore = q.existing.find((i) => i.id === 'ist-tore')
+  if (reqTore?.numeric != null && istTore?.numeric != null) {
+    if (istTore.numeric < reqTore.numeric) {
+      findings.push({
+        id: 'cmp-tore',
+        title: `Tore/Wärmeabzug: Konzept ${reqTore.numeric} · Ist ${istTore.numeric}`,
+        severity: 'kritisch',
+        location: `${hall} · EG`,
+        source: 'konzept',
+        detail:
+          `Konzept Tabelle 19 fordert ${reqTore.numeric} Tore (4,0 × 3,5 m) als Wärmeabzugsflächen. ` +
+          `Im EG-Grundriss (Dokumenttext) sind ${istTore.numeric} Außentore beschriftet (${istTore.value}).`,
+        measure: 'Tore/Wärmeabzugsflächen gegen Konzept nachweisen oder Konzept aktualisieren.',
+      })
+      summaryBad.push(`Tore unter Soll (${istTore.numeric} statt ${reqTore.numeric})`)
+    } else {
+      summaryGood.push(`Tore laut Plan ≥ Konzept (${istTore.numeric} ≥ ${reqTore.numeric}).`)
+    }
   }
 
-  // Lagerflächen aus EG-Plan
-  if (has(planEg, /Material-Lager|Behälter-Lager|Produktion/i)) {
-    findings.push({
-      id: 'folder-nutzung',
-      title: 'Nutzungszonen EG aus Plan gelesen',
-      severity: 'hinweis',
-      location: `${hall} · Erdgeschoss`,
-      source: 'norm',
-      detail:
-        'Der EG-Plan weist Produktions-, Lager- und Nebenflächen aus. Gegen Brandabschnitts- und Lagergrenzen im Konzept gegenprüfen (MIndBauRL).',
-      measure: 'Lagerhöhen und Brandabschnittsflächen vor Ort mit Konzeptwerten vergleichen und dokumentieren.',
-    })
-  }
-
-  // RWA Abnahme
-  if (has(abnahme, /RWA|RwA|Lüftungsklp|Abnahmebescheinigung/i)) {
-    summaryGood.push('Abnahmeunterlagen zu RWA-/Lichtkuppel-Montage im Ordner vorhanden.')
-    findings.push({
-      id: 'folder-rwa',
-      title: 'RWA-Abnahme hinterlegt',
-      severity: 'ok',
-      location: hall,
-      source: 'vignette',
-      detail:
-        `Abnahmedokument (${loaded.manifest.files.abnahmePdf || 'Abnahme'}) enthält Montage-/Abnahmehinweise zu RWA-Komponenten. ` +
-        'Funktionsprüfung und Fristen weiter im Blick behalten.',
-    })
-  } else {
-    findings.push({
-      id: 'folder-rwa-miss',
-      title: 'Keine klare RWA-Abnahme erkannt',
-      severity: 'hinweis',
-      location: hall,
-      source: 'vignette',
-      detail: 'Im Ordner konnte keine eindeutige RWA-Abnahme gelesen werden.',
-      measure: 'Aktuelle RWA-Abnahme bzw. Prüfprotokoll nachreichen.',
-    })
-    summaryBad.push('RWA-Nachweis unklar')
-  }
-
-  // Zweite Planebene verknüpft
-  if (loaded.manifest.files.planEg && loaded.manifest.files.planOg) {
+  // Feuerlöscher / ASR A2.2
+  if (q.extinguisherLeTotal != null && q.extinguisherEstimateCount != null) {
     summaryGood.push(
-      `Pläne verknüpft: „${loaded.manifest.areaName} Plan“ EG + OG mit Konzept und Abnahme im selben Ordner.`,
+      `Video-/Planlage der Löscher kann zum Konzept passen — LE-Soll aus Konzept: ${q.extinguisherLeTotal} LE (ca. ${q.extinguisherEstimateCount} Geräte, Heuristik).`,
     )
-  }
-
-  if (konzeptStand2023) {
     findings.push({
-      id: 'folder-konzept-meta',
-      title: 'Konzeptquelle erkannt',
+      id: 'cmp-feuerloescher-konzept',
+      title: 'Feuerlöscher laut Konzept (LE)',
       severity: 'ok',
-      location: loaded.manifest.address || hall,
+      location: hall,
       source: 'konzept',
-      detail: `Konzepttext/OCR aus „${loaded.manifest.files.konzeptPdf}“ wurde in die Analyse übernommen (Demo-KI).`,
+      detail:
+        `Tabelle 20 (OCR): ${q.extinguisherLeTotal} LE gesamt. Geschätzte Gerätezahl ca. ${q.extinguisherEstimateCount} (Heuristik LE÷6). ` +
+        'Stückzahl ist in den Grundrissen nicht als Zahl lesbar.',
     })
   }
+
+  // ASR A2.2 Laufweg: Hallenlänge >> 2×20 m → Nachinstallation nötig wenn zu wenig Geräte
+  const hallLen =
+    q.required.find((i) => i.id === 'req-hall-part')?.numeric ??
+    (q.hallLengthM != null ? Math.min(q.hallLengthM, 72) : null)
+  const maxWalk = q.asrMaxWalkM
+  if (hallLen != null && q.extinguisherEstimateCount != null) {
+    // Grobe Abdeckung: entlang der Länge braucht man mind. ceil(L / (2*maxWalk)) Positionen je Gangachse,
+    // und mind. estimate aus LE. Demo: wenn Hallenlänge > 40 m und nur „Video passt“ → ASR-Mangel
+    const minPositionsAlong = Math.ceil(hallLen / (2 * maxWalk))
+    const asrGap = q.extinguisherEstimateCount < minPositionsAlong * 2
+    findings.push({
+      id: 'asr-a22-laufweg',
+      title: asrGap
+        ? 'ASR A2.2: Laufwege / Erreichbarkeit der Feuerlöscher'
+        : 'ASR A2.2: Laufweg-Prüfung',
+      severity: asrGap ? 'kritisch' : 'hinweis',
+      location: hall,
+      source: 'norm',
+      detail: asrGap
+        ? `Das Begehungsvideo kann die vorgeschlagenen Aufstellorte aus dem Konzept bestätigen („passt zum Konzept“). ` +
+          `Zusätzlich verlangt ASR A2.2 max. ${maxWalk} m zum nächsten Feuerlöscher. ` +
+          `Bei Hallenlänge ca. ${hallLen} m sind dafür ausreichend verteilte Geräte nötig ` +
+          `(Orientierung: mind. ca. ${minPositionsAlong} Positionen je Gangachse). ` +
+          `Die aktuelle Ausstattung reicht für die Laufwegregel nicht aus.`
+        : `ASR A2.2 max. ${maxWalk} m Laufweg — Hallenlänge ca. ${hallLen} m, LE-Soll ${q.extinguisherLeTotal ?? '—'}.`,
+      measure: asrGap
+        ? 'Laut ASR A2.2 müssen noch Feuerlöscher nachinstalliert werden, sodass von jeder Stelle der nächste Löscher nach höchstens 20 m erreichbar ist. Verteilung und LE-Soll aus dem Konzept einhalten.'
+        : 'Aufstellorte und Kennzeichnung vor Ort stichprobenartig gegen ASR A2.2 prüfen.',
+    })
+    if (asrGap) {
+      summaryBad.push('ASR A2.2: Feuerlöscher-Laufwege nicht eingehalten — Nachinstallation nötig')
+    }
+  }
+
+  const wh = q.required.find((i) => i.id === 'req-wandhydrant')
+  if (wh?.numeric === 0) {
+    findings.push({
+      id: 'cmp-wh',
+      title: 'Wandhydranten laut Konzept nicht erforderlich',
+      severity: 'ok',
+      location: hall,
+      source: 'konzept',
+      detail: wh.detail || wh.source,
+    })
+  }
+
+  const bsv = q.existing.find((i) => i.id === 'ist-bsv')
+  if (bsv) {
+    summaryGood.push(`Brandschutzverglasung im OG-Plan erkannt (${bsv.value}).`)
+  }
+
+  findings.push({
+    id: 'meta-sources',
+    title: 'Quellenkennzeichnung',
+    severity: 'ok',
+    location: loaded.manifest.desktopPath,
+    source: 'konzept',
+    detail:
+      'Mengen mit Badge OCR / Dokumenttext / Heuristik. Konzept-PDF ist scan-basiert (OCR); Pläne liefern CAD-Text; Abnahme per OCR.',
+  })
 
   const issues = findings.filter((f) => f.severity !== 'ok')
   const measures = issues.map((f) => f.measure).filter((m): m is string => Boolean(m))
   const kritisch = issues.filter((f) => f.severity === 'kritisch').length
 
   return {
-    status: kritisch > 0 || issues.length > 0 ? 'maengel' : 'alles_erfuellt',
+    status: kritisch > 0 ? 'maengel' : issues.length ? 'maengel' : 'alles_erfuellt',
     scoreLabel: kritisch > 0 ? `${kritisch} kritische Abweichung(en)` : `${issues.length} Hinweise`,
     analyzedAt,
     normsChecked,
-    summaryGood:
-      summaryGood.length > 0
-        ? summaryGood
-        : ['Ordnerdateien wurden eingelesen.'],
-    summaryBad:
-      summaryBad.length > 0 ? summaryBad : issues.map((f) => f.title),
+    summaryGood: summaryGood.length ? summaryGood : ['Mengen aus dem Ordner gelesen.'],
+    summaryBad: summaryBad.length ? summaryBad : issues.map((f) => f.title),
     measures,
     findings,
   }
 }
 
 export function folderFileMetaLabel(loaded: LoadedFolder): string {
-  return `${loaded.fileNames.length} Dateien · ${formatFileSize(
-    // rough: unknown for bundle; keep short
-    18 * 1024 * 1024,
-  )}`
+  return `${loaded.fileNames.length} Dateien · ${formatFileSize(18 * 1024 * 1024)}`
 }

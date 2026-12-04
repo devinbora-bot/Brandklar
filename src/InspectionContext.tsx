@@ -19,6 +19,7 @@ import {
   defaultConcept,
   emptyVignettes,
 } from './mockAnalysis'
+import type { QuantitySnapshot } from './quantityExtract'
 import type {
   AnalysisResult,
   AreaData,
@@ -40,6 +41,7 @@ type InspectionContextValue = {
   setScenario: (next: DemoScenario) => void
   folder: FolderSession | null
   folderPayload: LoadedFolder | null
+  quantities: QuantitySnapshot | null
   applyFolder: (loaded: LoadedFolder) => void
   result: AnalysisResult | null
   runAnalysis: () => AnalysisResult
@@ -55,6 +57,7 @@ export function InspectionProvider({ children }: { children: ReactNode }) {
   const [scenario, setScenario] = useState<DemoScenario>('maengel')
   const [folder, setFolder] = useState<FolderSession | null>(null)
   const [folderPayload, setFolderPayload] = useState<LoadedFolder | null>(null)
+  const [quantities, setQuantities] = useState<QuantitySnapshot | null>(null)
   const [result, setResult] = useState<AnalysisResult | null>(null)
 
   const updateVignette = useCallback(
@@ -66,6 +69,7 @@ export function InspectionProvider({ children }: { children: ReactNode }) {
 
   const applyFolder = useCallback((loaded: LoadedFolder) => {
     setFolderPayload(loaded)
+    setQuantities(loaded.quantities)
     setFolder({
       label: loaded.manifest.label,
       desktopPath: loaded.manifest.desktopPath,
@@ -94,10 +98,10 @@ export function InspectionProvider({ children }: { children: ReactNode }) {
   const runAnalysis = useCallback(() => {
     const next = folderPayload
       ? buildFolderAnalysis(folderPayload)
-      : buildMockResult(concept, area, vignetten, scenario)
+      : buildMockResult(concept, area, vignetten, scenario, quantities)
     setResult(next)
     return next
-  }, [folderPayload, concept, area, vignetten, scenario])
+  }, [folderPayload, concept, area, vignetten, scenario, quantities])
 
   const resetAll = useCallback(() => {
     setConcept(defaultConcept())
@@ -106,6 +110,7 @@ export function InspectionProvider({ children }: { children: ReactNode }) {
     setScenario('maengel')
     setFolder(null)
     setFolderPayload(null)
+    setQuantities(null)
     setResult(null)
   }, [])
 
@@ -122,6 +127,7 @@ export function InspectionProvider({ children }: { children: ReactNode }) {
       setScenario,
       folder,
       folderPayload,
+      quantities,
       applyFolder,
       result,
       runAnalysis,
@@ -135,6 +141,7 @@ export function InspectionProvider({ children }: { children: ReactNode }) {
       scenario,
       folder,
       folderPayload,
+      quantities,
       applyFolder,
       result,
       runAnalysis,
