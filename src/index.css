@@ -745,6 +745,42 @@ video {
   color: var(--text-muted);
 }
 
+.qty-area-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+.qty-area-card {
+  display: grid;
+  gap: 4px;
+  padding: 14px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(230, 35, 26, 0.28);
+  background: var(--accent-soft);
+  text-align: center;
+}
+
+.qty-area-card__label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #ff8d86;
+}
+
+.qty-area-card__num {
+  font-family: var(--font-display);
+  font-size: 1.85rem;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.qty-area-card__sub {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
 .demo-note code {
   font-family: var(--font-body);
   color: var(--text-muted);

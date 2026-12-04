@@ -52,6 +52,7 @@ export function defaultArea(): AreaData {
     name: 'Halle 1',
     plan: null,
     video: null,
+    videoKind: 'none',
   }
 }
 
@@ -139,6 +140,7 @@ export function demoArea(): AreaData {
       sizeLabel: '48,2 MB',
       kind: 'video',
     },
+    videoKind: 'demo',
   }
 }
 
@@ -301,37 +303,18 @@ export function buildMockResult(
     source: 'video',
   })
 
-  // Video kann zum Konzept „passen“, ASR A2.2 trotzdem Mangel
-  findings.push({
-    id: 'f-video-konzept',
-    title: 'Video-Lage der Feuerlöscher passt zum Konzeptvorschlag',
-    severity: 'ok',
-    location: hall,
-    detail:
-      `Im Video${videoHint} entsprechen die sichtbaren Aufstellorte dem exemplarischen Konzeptvorschlag für „${objectHint}“.`,
-    source: 'video',
-  })
-
-  const le = quantities?.extinguisherLeTotal
-  const est = quantities?.extinguisherEstimateCount
-  const walk = quantities?.asrMaxWalkM ?? 20
-  findings.push({
-    id: 'f-asr-a22',
-    title: 'ASR A2.2: Laufwege / Nachinstallation Feuerlöscher',
-    severity: 'kritisch',
-    location: hall,
-    detail:
-      `Zusätzlich zum Konzeptabgleich prüft die Demo ASR A2.2 (max. ${walk} m zum nächsten Feuerlöscher). ` +
-      (le != null
-        ? `Laut Konzept sind ${le} LE gefordert` +
-          (est != null ? ` (ca. ${est} Geräte, Heuristik)` : '') +
-          '. '
-        : '') +
-      'Die Erreichbarkeit entlang der Hallenlaufwege ist nicht eingehalten.',
-    measure:
-      'Laut ASR A2.2 müssen noch Feuerlöscher nachinstalliert werden, sodass von jeder Stelle der nächste Löscher nach höchstens 20 m erreichbar ist.',
-    source: 'norm',
-  })
+  // ASR wird zentral in InspectionContext.appendAsrVideoFindings ergänzt, wenn Video vorliegt.
+  if (quantities?.extinguisherByArea) {
+    const a = quantities.extinguisherByArea
+    findings.push({
+      id: 'f-bedarf',
+      title: 'Konzeptbedarf Feuerlöscher',
+      severity: 'ok',
+      location: hall,
+      detail: `Halle ca. ${a.halleDevices}, Büro ca. ${a.bueroDevices} (aus LE im Konzept).`,
+      source: 'konzept',
+    })
+  }
 
   const issues = findings.filter((f) => f.severity !== 'ok')
   const measures = issues.map((f) => f.measure).filter((m): m is string => Boolean(m))
@@ -344,7 +327,6 @@ export function buildMockResult(
     summaryGood: [
       'Rauchmelder an der Decke EG korrekt positioniert.',
       'Brandschutztür zum Treppenhaus schließt im Video selbsttätig.',
-      'Video-Aufstellorte der Feuerlöscher passen zum Konzeptvorschlag.',
     ],
     summaryBad: issues.filter((f) => f.severity === 'kritisch').map((f) => f.title),
     measures,

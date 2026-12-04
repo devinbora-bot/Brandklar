@@ -14,6 +14,15 @@ export type QuantityItem = {
   detail?: string
 }
 
+export type ExtinguisherByArea = {
+  halleLe: number
+  halleDevices: number
+  bueroLe: number
+  bueroDevices: number
+  einbauLe: number
+  einbauDevices: number
+}
+
 export type QuantitySnapshot = {
   required: QuantityItem[]
   existing: QuantityItem[]
@@ -23,6 +32,7 @@ export type QuantitySnapshot = {
   asrMaxWalkM: number
   extinguisherLeTotal: number | null
   extinguisherEstimateCount: number | null
+  extinguisherByArea: ExtinguisherByArea | null
 }
 
 function numDe(s: string): number {
@@ -43,6 +53,9 @@ export function extractRequiredFromConcept(konzeptText: string): {
   asrMaxWalkM: number
   leTotal: number | null
   extinguisherEstimate: number | null
+  leHalle: number | null
+  leEinbau: number | null
+  leBueroSum: number
 } {
   const items: QuantityItem[] = []
   const t = konzeptText
@@ -218,37 +231,56 @@ export function extractRequiredFromConcept(konzeptText: string): {
     )
   }
 
-  // Heuristik: 6 LE je Gerät (ASR-übliche Kleinlöscher)
-  const extinguisherEstimate =
-    leTotal != null ? Math.ceil(leTotal / 6) : null
-  if (extinguisherEstimate != null) {
+  // Geräte je Bereich aus LE (Heuristik 6 LE/Gerät) — Konzeptbedarf, noch ohne ASR-Ist
+  const devices = (le: number) => Math.ceil(le / 6)
+  if (leHalle != null) {
     items.push(
       item({
-        id: 'req-feuerloescher-est',
-        label: 'Feuerlöscher — geschätzte Gerätezahl',
-        value: `ca. ${extinguisherEstimate} Stück`,
-        numeric: extinguisherEstimate,
+        id: 'req-fl-halle',
+        label: 'Feuerlöscher Halle (Bedarf)',
+        value: `ca. ${devices(leHalle)} Stück`,
+        numeric: devices(leHalle),
         unit: 'Stück',
         evidence: 'heuristik',
-        source: 'Umrechnung LE ÷ 6 (übliche 6-LE-Geräte)',
-        detail: 'Keine Stückzahl im Konzepttext — aus LE abgeleitet.',
+        source: `Konzept Tabelle 20: ${leHalle} LE → ÷ 6`,
+        detail: 'Aus Löschmitteleinheiten der Halle abgeleitet.',
+      }),
+    )
+  }
+  const leBueroSumEarly = leBuero.reduce((a, b) => a + b, 0)
+  if (leBueroSumEarly > 0) {
+    items.push(
+      item({
+        id: 'req-fl-buero',
+        label: 'Feuerlöscher Büro (Bedarf)',
+        value: `ca. ${devices(leBueroSumEarly)} Stück`,
+        numeric: devices(leBueroSumEarly),
+        unit: 'Stück',
+        evidence: 'heuristik',
+        source: `Konzept Tabelle 20: ${leBueroSumEarly} LE (EG/OG/SG) → ÷ 6`,
+        detail: 'Summe Büroflächen aus Tabelle 20.',
+      }),
+    )
+  }
+  if (leEinbau != null) {
+    items.push(
+      item({
+        id: 'req-fl-einbau',
+        label: 'Feuerlöscher Einbau (Bedarf)',
+        value: `ca. ${devices(leEinbau)} Stück`,
+        numeric: devices(leEinbau),
+        unit: 'Stück',
+        evidence: 'heuristik',
+        source: `Konzept Tabelle 20: ${leEinbau} LE → ÷ 6`,
       }),
     )
   }
 
-  // ASR A2.2 20 m
+  const extinguisherEstimate =
+    leTotal != null ? Math.ceil(leTotal / 6) : null
+
+  // ASR-Laufweg nur als Konzeptregel merken — Hinweise dazu erst nach Video
   const asrMaxWalkM = /maximal\s*20\s*m erreicht werden kann/i.test(t) ? 20 : 20
-  items.push(
-    item({
-      id: 'req-asr-walk',
-      label: 'ASR A2.2 — max. Laufweg zum Feuerlöscher',
-      value: `${asrMaxWalkM} m`,
-      numeric: asrMaxWalkM,
-      unit: 'm',
-      evidence: 'ocr',
-      source: 'Brandschutzkonzept · 3.14.4 / ASR A2.2',
-    }),
-  )
 
   // Hallenabmessungen
   let hallLengthM: number | null = null
@@ -310,6 +342,9 @@ export function extractRequiredFromConcept(konzeptText: string): {
     asrMaxWalkM,
     leTotal,
     extinguisherEstimate,
+    leHalle,
+    leEinbau,
+    leBueroSum: leBuero.reduce((a, b) => a + b, 0),
   }
 }
 
@@ -441,12 +476,26 @@ export function buildQuantitySnapshot(
   const req = extractRequiredFromConcept(konzept)
   const existing = extractExistingFromPlans(planEg, planOg, abnahme)
 
+  const byArea: ExtinguisherByArea | null =
+    req.leHalle != null
+      ? {
+          halleLe: req.leHalle,
+          halleDevices: Math.ceil(req.leHalle / 6),
+          bueroLe: req.leBueroSum,
+          bueroDevices: Math.ceil(req.leBueroSum / 6) || 0,
+          einbauLe: req.leEinbau ?? 0,
+          einbauDevices: req.leEinbau != null ? Math.ceil(req.leEinbau / 6) : 0,
+        }
+      : null
+
   const summaryLines: string[] = []
-  const est = req.extinguisherEstimate
-  const le = req.leTotal
-  if (le != null && est != null) {
+  if (byArea) {
     summaryLines.push(
-      `Laut Konzept brauchst du ${le} Löschmitteleinheiten (ca. ${est} Feuerlöscher bei 6-LE-Geräten) — plus max. ${req.asrMaxWalkM} m Laufweg nach ASR A2.2.`,
+      `Laut Konzept brauchst du ca. ${byArea.halleDevices} Feuerlöscher in der Halle (${byArea.halleLe} LE) und ca. ${byArea.bueroDevices} Feuerlöscher im Büro (${byArea.bueroLe} LE)` +
+        (byArea.einbauDevices
+          ? `, plus ca. ${byArea.einbauDevices} im Einbau (${byArea.einbauLe} LE)`
+          : '') +
+        '.',
     )
   }
   const rwa = req.items.find((i) => i.id === 'req-rwa')
@@ -469,6 +518,7 @@ export function buildQuantitySnapshot(
     asrMaxWalkM: req.asrMaxWalkM,
     extinguisherLeTotal: req.leTotal,
     extinguisherEstimateCount: req.extinguisherEstimate,
+    extinguisherByArea: byArea,
   }
 }
 

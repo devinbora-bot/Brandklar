@@ -138,7 +138,7 @@ export function ConceptPage() {
             disabled={!canContinue}
             onClick={() => navigate('/analyse')}
           >
-            Direkt Analyse starten
+            Analyse Konzept/Pläne (ohne Video)
           </button>
         ) : null}
         <button type="button" className="btn btn--ghost" onClick={() => navigate('/')}>

@@ -23,11 +23,25 @@ export function AnalyzingPage() {
   const [active, setActive] = useState(0)
   const runRef = useRef(runAnalysis)
   runRef.current = runAnalysis
-  const steps = folder ? STEPS_FOLDER : STEPS_DEFAULT
+  const videoReady = area.videoKind === 'upload' || area.videoKind === 'demo'
+  const steps = folder
+    ? videoReady
+      ? [
+          'Ordnerdateien lesen…',
+          'Konzeptbedarf je Bereich…',
+          'Video: Ist-Löscher & ASR A2.2…',
+          'Mängelbericht erstellen…',
+        ]
+      : STEPS_FOLDER
+    : STEPS_DEFAULT
 
   useEffect(() => {
-    if (!area.video || !area.plan || !concept.conceptText.trim()) {
-      if (!concept.conceptText.trim()) {
+    const hasConcept = concept.conceptText.trim().length > 0
+    const hasPlan = Boolean(area.plan)
+    // Ohne Video: Ordner/Konzept+Plan erlaubt; mit manuellem Flow weiter Video nötig
+    const ok = hasConcept && hasPlan && (Boolean(folder) || Boolean(area.video))
+    if (!ok) {
+      if (!hasConcept) {
         navigate('/konzept', { replace: true })
         return
       }
@@ -51,7 +65,7 @@ export function AnalyzingPage() {
       cancelled = true
       timers.forEach(clearTimeout)
     }
-  }, [area.video, area.plan, concept.conceptText, navigate])
+  }, [area.video, area.plan, concept.conceptText, folder, navigate])
 
   return (
     <Shell step="analyse">
@@ -61,7 +75,8 @@ export function AnalyzingPage() {
         <p>
           Wir prüfen {area.name || 'den Bereich'}
           {concept.objectName ? ` in ${concept.objectName}` : ''}
-          {folder ? ' anhand des geladenen Objektordners' : ' gegen Konzept, Normen und Vignetten'}.
+          {folder ? ' anhand des geladenen Objektordners' : ' gegen Konzept und Pläne'}
+          {videoReady ? '; ASR A2.2 mit Video' : ''}.
         </p>
         <ul className="progress-list">
           {steps.map((label, i) => (

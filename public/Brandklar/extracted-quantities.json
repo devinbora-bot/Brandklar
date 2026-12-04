@@ -67,23 +67,33 @@
       "source": "Brandschutzkonzept · Tabelle 20 (Summe)"
     },
     {
-      "id": "req-feuerloescher-est",
-      "label": "Feuerlöscher — geschätzte Gerätezahl",
-      "value": "ca. 19 Stück",
-      "numeric": 19,
+      "id": "req-fl-halle",
+      "label": "Feuerlöscher Halle (Bedarf)",
+      "value": "ca. 9 Stück",
+      "numeric": 9,
       "unit": "Stück",
       "evidence": "heuristik",
-      "source": "Umrechnung LE ÷ 6 (übliche 6-LE-Geräte)",
-      "detail": "Keine Stückzahl im Konzepttext — aus LE abgeleitet."
+      "source": "Konzept Tabelle 20: 54 LE → ÷ 6",
+      "detail": "Aus Löschmitteleinheiten der Halle abgeleitet."
     },
     {
-      "id": "req-asr-walk",
-      "label": "ASR A2.2 — max. Laufweg zum Feuerlöscher",
-      "value": "20 m",
-      "numeric": 20,
-      "unit": "m",
-      "evidence": "ocr",
-      "source": "Brandschutzkonzept · 3.14.4 / ASR A2.2"
+      "id": "req-fl-buero",
+      "label": "Feuerlöscher Büro (Bedarf)",
+      "value": "ca. 9 Stück",
+      "numeric": 9,
+      "unit": "Stück",
+      "evidence": "heuristik",
+      "source": "Konzept Tabelle 20: 51 LE (EG/OG/SG) → ÷ 6",
+      "detail": "Summe Büroflächen aus Tabelle 20."
+    },
+    {
+      "id": "req-fl-einbau",
+      "label": "Feuerlöscher Einbau (Bedarf)",
+      "value": "ca. 2 Stück",
+      "numeric": 2,
+      "unit": "Stück",
+      "evidence": "heuristik",
+      "source": "Konzept Tabelle 20: 9 LE → ÷ 6"
     },
     {
       "id": "req-hall-dim",
@@ -173,7 +183,7 @@
     }
   ],
   "summaryLines": [
-    "Laut Konzept brauchst du 114 Löschmitteleinheiten (ca. 19 Feuerlöscher bei 6-LE-Geräten) — plus max. 20 m Laufweg nach ASR A2.2.",
+    "Laut Konzept brauchst du ca. 9 Feuerlöscher in der Halle (54 LE) und ca. 9 Feuerlöscher im Büro (51 LE), plus ca. 2 im Einbau (9 LE).",
     "Laut Konzept sind 5 natürliche Rauchabzugsanlagen (RWA) vorgesehen (Materiallager: 1 · Behälter-Lager: 1 · Produktion: 2 · Fertig 2: 1).",
     "Laut Konzept: 8 Tore als Wärmeabzugsflächen."
   ],
@@ -181,5 +191,13 @@
   "hallWidthM": 24,
   "asrMaxWalkM": 20,
   "extinguisherLeTotal": 114,
-  "extinguisherEstimateCount": 19
+  "extinguisherEstimateCount": 19,
+  "extinguisherByArea": {
+    "halleLe": 54,
+    "halleDevices": 9,
+    "bueroLe": 51,
+    "bueroDevices": 9,
+    "einbauLe": 9,
+    "einbauDevices": 2
+  }
 }

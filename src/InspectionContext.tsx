@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from 'react'
 import {
+  appendAsrVideoFindings,
   areaFromFolder,
   buildFolderAnalysis,
   conceptFromFolder,
@@ -96,9 +97,23 @@ export function InspectionProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const runAnalysis = useCallback(() => {
-    const next = folderPayload
+    let next = folderPayload
       ? buildFolderAnalysis(folderPayload)
       : buildMockResult(concept, area, vignetten, scenario, quantities)
+
+    const videoReady = area.videoKind === 'upload' || area.videoKind === 'demo'
+    if (videoReady && area.video) {
+      // Demo: wenige sichtbare Ist-Löscher im Video → ASR gegen Konzeptbedarf
+      const visible = scenario === 'alles_ok' ? 12 : 3
+      next = appendAsrVideoFindings(
+        next,
+        quantities ?? folderPayload?.quantities ?? null,
+        area.name || 'Bereich',
+        area.video.fileName,
+        visible,
+      )
+    }
+
     setResult(next)
     return next
   }, [folderPayload, concept, area, vignetten, scenario, quantities])

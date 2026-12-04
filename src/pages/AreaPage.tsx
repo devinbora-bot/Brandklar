@@ -12,7 +12,9 @@ export function AreaPage() {
   const navigate = useNavigate()
   const { concept, area, setArea, folder } = useInspection()
 
-  const canContinue =
+  const canContinuePlans =
+    area.name.trim().length > 0 && Boolean(area.plan) && Boolean(folder || area.video)
+  const canContinueWithVideo =
     area.name.trim().length > 0 && Boolean(area.plan) && Boolean(area.video)
 
   function setPlan(file: File | null) {
@@ -50,6 +52,7 @@ export function AreaPage() {
         sizeLabel: formatFileSize(file.size),
         kind: 'video',
       },
+      videoKind: 'upload',
     })
   }
 
@@ -160,28 +163,60 @@ export function AreaPage() {
           >
             Demo: Halle 1 Plan + Video
           </button>
+          {folder ? (
+            <button
+              type="button"
+              className="chip"
+              onClick={() =>
+                setArea({
+                  ...area,
+                  video: {
+                    fileName: `${area.name || 'Halle'} Video — Begehung Demo.mp4`,
+                    sizeLabel: 'Demo',
+                    kind: 'video',
+                  },
+                  videoKind: 'demo',
+                })
+              }
+            >
+              Demo-Begehungsvideo (für ASR A2.2)
+            </button>
+          ) : null}
         </div>
       </div>
 
       <div className="actions">
-        <button
-          type="button"
-          className="btn btn--primary"
-          disabled={!canContinue}
-          onClick={() => navigate(folder ? '/analyse' : '/vignetten')}
-        >
-          {folder ? 'Analyse starten' : 'Weiter zu Prüfvignetten'}
-        </button>
         {folder ? (
+          <>
+            <button
+              type="button"
+              className="btn btn--primary"
+              disabled={!canContinuePlans}
+              onClick={() => navigate('/analyse')}
+            >
+              {area.videoKind === 'upload' || area.videoKind === 'demo'
+                ? 'Analyse inkl. ASR A2.2'
+                : 'Analyse Konzept/Pläne (ohne Video)'}
+            </button>
+            <button
+              type="button"
+              className="btn btn--secondary"
+              disabled={!canContinueWithVideo}
+              onClick={() => navigate('/analyse')}
+            >
+              Nur mit Video weiter
+            </button>
+          </>
+        ) : (
           <button
             type="button"
-            className="btn btn--secondary"
-            disabled={!canContinue}
+            className="btn btn--primary"
+            disabled={!canContinueWithVideo}
             onClick={() => navigate('/vignetten')}
           >
-            Optional: Prüfvignetten
+            Weiter zu Prüfvignetten
           </button>
-        ) : null}
+        )}
         <button type="button" className="btn btn--ghost" onClick={() => navigate('/konzept')}>
           Zurück
         </button>

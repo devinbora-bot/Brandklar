@@ -26,10 +26,14 @@ export type AreaMedia = {
   previewUrl?: string
 }
 
+export type VideoKind = 'none' | 'placeholder' | 'upload' | 'demo'
+
 export type AreaData = {
   name: string
   plan: AreaMedia | null
   video: AreaMedia | null
+  /** Wie das Video zustande kam — ASR nur bei upload/demo */
+  videoKind?: VideoKind
   /** Zusätzlicher OG-Plan o. Ä. */
   planSecondary?: AreaMedia | null
   abnahmeLabel?: string | null

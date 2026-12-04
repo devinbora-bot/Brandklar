@@ -193,11 +193,8 @@ export function areaFromFolder(loaded: LoadedFolder): AreaData {
       kind: 'pdf',
       previewUrl: preview,
     },
-    video: {
-      fileName: `${loaded.manifest.areaName} Video — Begehung (Demo aus Plänen/Abnahme)`,
-      sizeLabel: 'Demo',
-      kind: 'video',
-    },
+    video: null,
+    videoKind: 'none',
   }
 }
 
@@ -300,55 +297,25 @@ export function buildFolderAnalysis(loaded: LoadedFolder): AnalysisResult {
     }
   }
 
-  // Feuerlöscher / ASR A2.2
-  if (q.extinguisherLeTotal != null && q.extinguisherEstimateCount != null) {
+  // Feuerlöscher-Bedarf aus Konzept (ohne ASR — ASR erst mit Video)
+  if (q.extinguisherByArea) {
+    const a = q.extinguisherByArea
     summaryGood.push(
-      `Video-/Planlage der Löscher kann zum Konzept passen — LE-Soll aus Konzept: ${q.extinguisherLeTotal} LE (ca. ${q.extinguisherEstimateCount} Geräte, Heuristik).`,
+      `Konzeptbedarf Feuerlöscher: Halle ca. ${a.halleDevices}, Büro ca. ${a.bueroDevices}` +
+        (a.einbauDevices ? `, Einbau ca. ${a.einbauDevices}` : '') +
+        '.',
     )
     findings.push({
       id: 'cmp-feuerloescher-konzept',
-      title: 'Feuerlöscher laut Konzept (LE)',
+      title: 'Feuerlöscher-Bedarf laut Konzept',
       severity: 'ok',
       location: hall,
       source: 'konzept',
       detail:
-        `Tabelle 20 (OCR): ${q.extinguisherLeTotal} LE gesamt. Geschätzte Gerätezahl ca. ${q.extinguisherEstimateCount} (Heuristik LE÷6). ` +
-        'Stückzahl ist in den Grundrissen nicht als Zahl lesbar.',
+        `Halle ${a.halleLe} LE → ca. ${a.halleDevices} Geräte; Büro ${a.bueroLe} LE → ca. ${a.bueroDevices} Geräte` +
+        (a.einbauLe ? `; Einbau ${a.einbauLe} LE → ca. ${a.einbauDevices}` : '') +
+        '. ASR A2.2 gegen sichtbare Ist-Löscher folgt erst mit Begehungsvideo.',
     })
-  }
-
-  // ASR A2.2 Laufweg: Hallenlänge >> 2×20 m → Nachinstallation nötig wenn zu wenig Geräte
-  const hallLen =
-    q.required.find((i) => i.id === 'req-hall-part')?.numeric ??
-    (q.hallLengthM != null ? Math.min(q.hallLengthM, 72) : null)
-  const maxWalk = q.asrMaxWalkM
-  if (hallLen != null && q.extinguisherEstimateCount != null) {
-    // Grobe Abdeckung: entlang der Länge braucht man mind. ceil(L / (2*maxWalk)) Positionen je Gangachse,
-    // und mind. estimate aus LE. Demo: wenn Hallenlänge > 40 m und nur „Video passt“ → ASR-Mangel
-    const minPositionsAlong = Math.ceil(hallLen / (2 * maxWalk))
-    const asrGap = q.extinguisherEstimateCount < minPositionsAlong * 2
-    findings.push({
-      id: 'asr-a22-laufweg',
-      title: asrGap
-        ? 'ASR A2.2: Laufwege / Erreichbarkeit der Feuerlöscher'
-        : 'ASR A2.2: Laufweg-Prüfung',
-      severity: asrGap ? 'kritisch' : 'hinweis',
-      location: hall,
-      source: 'norm',
-      detail: asrGap
-        ? `Das Begehungsvideo kann die vorgeschlagenen Aufstellorte aus dem Konzept bestätigen („passt zum Konzept“). ` +
-          `Zusätzlich verlangt ASR A2.2 max. ${maxWalk} m zum nächsten Feuerlöscher. ` +
-          `Bei Hallenlänge ca. ${hallLen} m sind dafür ausreichend verteilte Geräte nötig ` +
-          `(Orientierung: mind. ca. ${minPositionsAlong} Positionen je Gangachse). ` +
-          `Die aktuelle Ausstattung reicht für die Laufwegregel nicht aus.`
-        : `ASR A2.2 max. ${maxWalk} m Laufweg — Hallenlänge ca. ${hallLen} m, LE-Soll ${q.extinguisherLeTotal ?? '—'}.`,
-      measure: asrGap
-        ? 'Laut ASR A2.2 müssen noch Feuerlöscher nachinstalliert werden, sodass von jeder Stelle der nächste Löscher nach höchstens 20 m erreichbar ist. Verteilung und LE-Soll aus dem Konzept einhalten.'
-        : 'Aufstellorte und Kennzeichnung vor Ort stichprobenartig gegen ASR A2.2 prüfen.',
-    })
-    if (asrGap) {
-      summaryBad.push('ASR A2.2: Feuerlöscher-Laufwege nicht eingehalten — Nachinstallation nötig')
-    }
   }
 
   const wh = q.required.find((i) => i.id === 'req-wandhydrant')
@@ -396,4 +363,77 @@ export function buildFolderAnalysis(loaded: LoadedFolder): AnalysisResult {
 
 export function folderFileMetaLabel(loaded: LoadedFolder): string {
   return `${loaded.fileNames.length} Dateien · ${formatFileSize(18 * 1024 * 1024)}`
+}
+
+/**
+ * ASR A2.2 erst mit Video: Demo erkennt sichtbare Ist-Löscher und prüft Laufwege.
+ * visibleCount = in der Demo im Video gezählte Feuerlöscher.
+ */
+export function appendAsrVideoFindings(
+  result: AnalysisResult,
+  quantities: QuantitySnapshot | null,
+  hall: string,
+  videoFileName: string,
+  visibleExtinguishers: number,
+): AnalysisResult {
+  const walk = quantities?.asrMaxWalkM ?? 20
+  const needHalle = quantities?.extinguisherByArea?.halleDevices ?? null
+  const findings = [...result.findings]
+  const summaryGood = [...result.summaryGood]
+  const summaryBad = [...result.summaryBad]
+  const measures = [...result.measures]
+
+  findings.push({
+    id: 'video-konzept-lage',
+    title: 'Video: Aufstellorte passen zum Konzeptvorschlag',
+    severity: 'ok',
+    location: hall,
+    source: 'video',
+    detail: `Im Video (${videoFileName}) entsprechen die sichtbaren Aufstellorte dem exemplarischen Konzeptvorschlag.`,
+  })
+  summaryGood.push('Video-Lage der Feuerlöscher passt zum Konzeptvorschlag.')
+
+  findings.push({
+    id: 'video-ist-count',
+    title: `Im Video sichtbare Feuerlöscher: ${visibleExtinguishers}`,
+    severity: 'hinweis',
+    location: hall,
+    source: 'video',
+    detail: 'Demo-Erkennung der vorhandenen Löscher im Begehungsvideo (Heuristik).',
+  })
+
+  const shortfall =
+    needHalle != null ? Math.max(0, needHalle - visibleExtinguishers) : visibleExtinguishers < 4
+
+  if (shortfall) {
+    findings.push({
+      id: 'asr-a22-nach-video',
+      title: 'ASR A2.2: Laufwege / Erreichbarkeit',
+      severity: 'kritisch',
+      location: hall,
+      source: 'norm',
+      detail:
+        `Gegen die im Video sichtbaren Feuerlöscher (${visibleExtinguishers}) und den Konzeptbedarf` +
+        (needHalle != null ? ` (Halle ca. ${needHalle})` : '') +
+        ` greift ASR A2.2: max. ${walk} m zum nächsten Gerät. Die Erreichbarkeit ist nicht eingehalten.`,
+      measure:
+        'Laut ASR A2.2 müssen noch Feuerlöscher nachinstalliert werden, sodass von jeder Stelle der nächste Löscher nach höchstens 20 m erreichbar ist.',
+    })
+    summaryBad.push('ASR A2.2: Nachinstallation von Feuerlöschern nötig')
+    measures.push(
+      'Laut ASR A2.2 müssen noch Feuerlöscher nachinstalliert werden, sodass von jeder Stelle der nächste Löscher nach höchstens 20 m erreichbar ist.',
+    )
+  }
+
+  const issues = findings.filter((f) => f.severity !== 'ok')
+  const kritisch = issues.filter((f) => f.severity === 'kritisch').length
+  return {
+    ...result,
+    findings,
+    summaryGood,
+    summaryBad,
+    measures: [...new Set(measures)],
+    status: kritisch > 0 || issues.length ? 'maengel' : 'alles_erfuellt',
+    scoreLabel: kritisch > 0 ? `${kritisch} kritische Abweichung(en)` : `${issues.length} Hinweise`,
+  }
 }
