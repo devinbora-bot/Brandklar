@@ -22,9 +22,10 @@ type HallModel3DProps = {
   statusText: string
   floorPlanUrl?: string
   videoUrl?: string
-  /** Startprofil: flur bei flur-test, sonst halle */
   initialProfile?: RoomProfileId
   videoIsTestClip?: boolean
+  /** Einfache UI: großer Viewport, Video als Thumbnail, Regler eingeklappt */
+  compact?: boolean
 }
 
 type AlignState = {
@@ -47,7 +48,6 @@ const DEFAULT_ALIGN: AlignState = {
   planOpacity: 72,
 }
 
-/** Perspektivisches Volumen + ehrlicher Probelauf-Hinweis + Profil-Umschalter. */
 export function HallModel3D({
   pins,
   selectedId,
@@ -57,6 +57,7 @@ export function HallModel3D({
   videoUrl = HALL_METRICS.videoUrl,
   initialProfile = 'halle',
   videoIsTestClip = false,
+  compact = false,
 }: HallModel3DProps) {
   const [yaw, setYaw] = useState(-22)
   const [pitch, setPitch] = useState(68)
@@ -81,7 +82,8 @@ export function HallModel3D({
 
   const onPointerDown = useCallback(
     (e: ReactPointerEvent<HTMLDivElement>) => {
-      if ((e.target as HTMLElement).closest('.hall-pin, .hall3d__controls, .hall3d__profiles')) return
+      if ((e.target as HTMLElement).closest('.hall-pin, .hall3d__controls, .hall3d__profiles, details'))
+        return
       e.currentTarget.setPointerCapture(e.pointerId)
       drag.current = { x: e.clientX, y: e.clientY, yaw, pitch }
     },
@@ -118,16 +120,103 @@ export function HallModel3D({
   const totalYaw = yaw + align.rotation
   const showPlanFloor = profile === 'halle'
 
-  return (
-    <div className="hall3d" aria-label="3D-Raummodell Probelauf">
-      <div className="hall3d__status" role="status">
-        {statusText}
-      </div>
+  const controls = (
+    <div className="hall3d__controls-grid">
+      <label>
+        <span>
+          Drehung <strong>{align.rotation}°</strong>
+        </span>
+        <input
+          type="range"
+          min={-180}
+          max={180}
+          value={align.rotation}
+          onChange={(e) => setAlignField('rotation', Number(e.target.value))}
+        />
+      </label>
+      <label>
+        <span>
+          Versatz X <strong>{align.offsetX}%</strong>
+        </span>
+        <input
+          type="range"
+          min={-40}
+          max={40}
+          value={align.offsetX}
+          onChange={(e) => setAlignField('offsetX', Number(e.target.value))}
+        />
+      </label>
+      <label>
+        <span>
+          Versatz Y <strong>{align.offsetY}%</strong>
+        </span>
+        <input
+          type="range"
+          min={-40}
+          max={40}
+          value={align.offsetY}
+          onChange={(e) => setAlignField('offsetY', Number(e.target.value))}
+        />
+      </label>
+      <label>
+        <span>
+          Maßstab <strong>{align.scale}%</strong>
+        </span>
+        <input
+          type="range"
+          min={60}
+          max={140}
+          value={align.scale}
+          onChange={(e) => setAlignField('scale', Number(e.target.value))}
+        />
+      </label>
+      <label>
+        <span>
+          Länge <strong>{align.lengthTune}%</strong>
+        </span>
+        <input
+          type="range"
+          min={70}
+          max={130}
+          value={align.lengthTune}
+          onChange={(e) => setAlignField('lengthTune', Number(e.target.value))}
+        />
+      </label>
+      <label>
+        <span>
+          Breite <strong>{align.widthTune}%</strong>
+        </span>
+        <input
+          type="range"
+          min={70}
+          max={130}
+          value={align.widthTune}
+          onChange={(e) => setAlignField('widthTune', Number(e.target.value))}
+        />
+      </label>
+      <label>
+        <span>
+          Boden-Plan <strong>{align.planOpacity}%</strong>
+        </span>
+        <input
+          type="range"
+          min={0}
+          max={100}
+          value={align.planOpacity}
+          onChange={(e) => setAlignField('planOpacity', Number(e.target.value))}
+        />
+      </label>
+      <button type="button" className="btn btn--ghost" onClick={() => setAlign(DEFAULT_ALIGN)}>
+        Reset
+      </button>
+    </div>
+  )
 
-      <div className="hall3d__mismatch" role="note">
-        Probelauf: Testclip ist kein Hallen-Rundgang — Modell folgt Plan-Maßen; echtes Raum-Video nötig
-        für bündigen Abgleich.
-      </div>
+  return (
+    <div className={compact ? 'hall3d hall3d--compact' : 'hall3d'} aria-label="3D-Raummodell">
+      <p className="hall3d__mismatch hall3d__mismatch--one" role="note">
+        {statusText}
+      </p>
 
       <div className="hall3d__profiles" role="group" aria-label="Raum-Profil">
         {(Object.keys(ROOM_PROFILES) as RoomProfileId[]).map((id) => {
@@ -141,250 +230,146 @@ export function HallModel3D({
             >
               <strong>{p.label}</strong>
               <span>
-                {p.lengthM} × {p.widthM} × {p.heightM} m · {p.note}
+                {p.lengthM} × {p.widthM} m
               </span>
             </button>
           )
         })}
       </div>
 
-      {videoIsTestClip && profile === 'halle' ? (
-        <p className="hall3d__warn">
-          Aktuell: Halle Oknal-Profil, aber Video ist <code>flur-test.mp4</code> (winziger Testclip) —
-          Wände passen bewusst nicht 1:1.
-        </p>
-      ) : null}
-      {profile === 'flur' ? (
-        <p className="hall3d__align">
-          Flur-Profil aktiv (schmal/hoch) — näher am Testclip, nicht am Oknal-Hallenplan.
-        </p>
-      ) : (
-        <p className="hall3d__align">
-          Halle Oknal {metrics.lengthM} m × {metrics.widthM} m — Boden = EG-Grundriss.
-        </p>
-      )}
-
-      <section className="hall3d__controls" aria-label="Ausrichtung Probelauf">
-        <h3>Ausrichtung (Probelauf)</h3>
-        <div className="hall3d__controls-grid">
-          <label>
-            <span>
-              Drehung <strong>{align.rotation}°</strong>
-            </span>
-            <input
-              type="range"
-              min={-180}
-              max={180}
-              value={align.rotation}
-              onChange={(e) => setAlignField('rotation', Number(e.target.value))}
-            />
-          </label>
-          <label>
-            <span>
-              Versatz X <strong>{align.offsetX}%</strong>
-            </span>
-            <input
-              type="range"
-              min={-40}
-              max={40}
-              value={align.offsetX}
-              onChange={(e) => setAlignField('offsetX', Number(e.target.value))}
-            />
-          </label>
-          <label>
-            <span>
-              Versatz Y <strong>{align.offsetY}%</strong>
-            </span>
-            <input
-              type="range"
-              min={-40}
-              max={40}
-              value={align.offsetY}
-              onChange={(e) => setAlignField('offsetY', Number(e.target.value))}
-            />
-          </label>
-          <label>
-            <span>
-              Maßstab <strong>{align.scale}%</strong>
-            </span>
-            <input
-              type="range"
-              min={60}
-              max={140}
-              value={align.scale}
-              onChange={(e) => setAlignField('scale', Number(e.target.value))}
-            />
-          </label>
-          <label>
-            <span>
-              Länge <strong>{align.lengthTune}%</strong>
-            </span>
-            <input
-              type="range"
-              min={70}
-              max={130}
-              value={align.lengthTune}
-              onChange={(e) => setAlignField('lengthTune', Number(e.target.value))}
-            />
-          </label>
-          <label>
-            <span>
-              Breite <strong>{align.widthTune}%</strong>
-            </span>
-            <input
-              type="range"
-              min={70}
-              max={130}
-              value={align.widthTune}
-              onChange={(e) => setAlignField('widthTune', Number(e.target.value))}
-            />
-          </label>
-          <label>
-            <span>
-              Boden-Plan <strong>{align.planOpacity}%</strong>
-            </span>
-            <input
-              type="range"
-              min={0}
-              max={100}
-              value={align.planOpacity}
-              onChange={(e) => setAlignField('planOpacity', Number(e.target.value))}
-            />
-          </label>
-          <button type="button" className="btn btn--ghost" onClick={() => setAlign(DEFAULT_ALIGN)}>
-            Reset Ausrichtung
-          </button>
-        </div>
-      </section>
-
-      <div className="hall3d__split">
-        <aside className="hall3d__video-pane" aria-label="Video-Referenz groß">
-          <h3>Video-Frame (Referenz)</h3>
-          <video src={videoUrl} muted playsInline controls autoPlay loop preload="metadata" />
-          <p>
-            {videoIsTestClip
-              ? 'flur-test.mp4 — kein Hallen-Rundgang (Testclip ~5 KB).'
-              : 'Begehungsvideo als visuelle Referenz.'}
-          </p>
-        </aside>
-
+      <div
+        className="hall3d__stage hall3d__stage--solo"
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+      >
         <div
-          className="hall3d__stage"
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerCancel={onPointerUp}
+          className="hall3d__scene"
+          style={
+            {
+              width: lengthPx,
+              height: widthPx,
+              marginLeft: -halfL,
+              marginTop: -halfW,
+              transform: `translate3d(${offsetXPx}px, ${offsetYPx}px, 0) rotateX(${pitch}deg) rotateZ(${totalYaw}deg)`,
+            } as CSSProperties
+          }
         >
-          <div
-            className="hall3d__scene"
-            style={
-              {
+          <div className="hall3d__room">
+            <div
+              className={
+                showPlanFloor
+                  ? 'hall3d__face hall3d__face--floor hall3d__face--plan'
+                  : 'hall3d__face hall3d__face--floor'
+              }
+              style={{
                 width: lengthPx,
                 height: widthPx,
-                marginLeft: -halfL,
-                marginTop: -halfW,
-                transform: `translate3d(${offsetXPx}px, ${offsetYPx}px, 0) rotateX(${pitch}deg) rotateZ(${totalYaw}deg)`,
-              } as CSSProperties
-            }
-          >
-            <div className="hall3d__room">
-              <div
-                className={
-                  showPlanFloor
-                    ? 'hall3d__face hall3d__face--floor hall3d__face--plan'
-                    : 'hall3d__face hall3d__face--floor'
-                }
-                style={{
-                  width: lengthPx,
-                  height: widthPx,
-                  backgroundImage: showPlanFloor
-                    ? `linear-gradient(rgba(7,24,32,${planFade}), rgba(7,24,32,${planFade})), url(${floorPlanUrl})`
-                    : undefined,
-                }}
-              />
-              <div
-                className="hall3d__face hall3d__face--ceiling"
-                style={{
-                  width: lengthPx,
-                  height: widthPx,
-                  transform: `rotateX(90deg) translateZ(${heightPx}px)`,
-                }}
-              />
-              <div
-                className="hall3d__face hall3d__face--back"
-                style={{
-                  width: lengthPx,
-                  height: heightPx,
-                  transform: `translateZ(${-halfW}px) translateY(${-heightPx}px)`,
-                }}
-              />
-              <div
-                className="hall3d__face hall3d__face--front"
-                style={{
-                  width: lengthPx,
-                  height: heightPx,
-                  transform: `translateZ(${halfW}px) translateY(${-heightPx}px)`,
-                }}
-              />
-              <div
-                className="hall3d__face hall3d__face--left"
-                style={{
-                  width: widthPx,
-                  height: heightPx,
-                  transform: `rotateY(90deg) translateZ(0px) translateX(${-halfW}px) translateY(${-heightPx}px)`,
-                }}
-              />
-              <div
-                className="hall3d__face hall3d__face--right"
-                style={{
-                  width: widthPx,
-                  height: heightPx,
-                  transform: `rotateY(-90deg) translateZ(${-lengthPx}px) translateX(${halfW}px) translateY(${-heightPx}px)`,
-                }}
-              />
+                backgroundImage: showPlanFloor
+                  ? `linear-gradient(rgba(7,24,32,${planFade}), rgba(7,24,32,${planFade})), url(${floorPlanUrl})`
+                  : undefined,
+              }}
+            />
+            <div
+              className="hall3d__face hall3d__face--ceiling"
+              style={{
+                width: lengthPx,
+                height: widthPx,
+                transform: `rotateX(90deg) translateZ(${heightPx}px)`,
+              }}
+            />
+            <div
+              className="hall3d__face hall3d__face--back"
+              style={{
+                width: lengthPx,
+                height: heightPx,
+                transform: `translateZ(${-halfW}px) translateY(${-heightPx}px)`,
+              }}
+            />
+            <div
+              className="hall3d__face hall3d__face--front"
+              style={{
+                width: lengthPx,
+                height: heightPx,
+                transform: `translateZ(${halfW}px) translateY(${-heightPx}px)`,
+              }}
+            />
+            <div
+              className="hall3d__face hall3d__face--left"
+              style={{
+                width: widthPx,
+                height: heightPx,
+                transform: `rotateY(90deg) translateZ(0px) translateX(${-halfW}px) translateY(${-heightPx}px)`,
+              }}
+            />
+            <div
+              className="hall3d__face hall3d__face--right"
+              style={{
+                width: widthPx,
+                height: heightPx,
+                transform: `rotateY(-90deg) translateZ(${-lengthPx}px) translateX(${halfW}px) translateY(${-heightPx}px)`,
+              }}
+            />
 
-              {pins.map((pin) => {
-                const meta = PIN_KIND_META[pin.kind]
-                const active = pin.id === selectedId
-                const x = (pin.x / 100) * lengthPx - halfL
-                const z = (pin.y / 100) * widthPx - halfW
-                const y = pin.z * 14
-                return (
-                  <button
-                    key={pin.id}
-                    type="button"
-                    className={active ? 'hall-pin is-active' : 'hall-pin'}
-                    style={
-                      {
-                        left: halfL,
-                        top: halfW,
-                        transform: `translate3d(${x}px, ${-y}px, ${z}px) rotateX(-90deg) rotateZ(${-totalYaw}deg)`,
-                        '--pin': meta.color,
-                        '--pin-accent': meta.accent,
-                      } as CSSProperties
-                    }
-                    onClick={(ev) => {
-                      ev.stopPropagation()
-                      onSelect(pin.id)
-                    }}
-                    aria-pressed={active}
-                    aria-label={pin.label}
-                  >
-                    <span className="hall-pin__stem" />
-                    <span className="hall-pin__dot">
-                      <span className="hall-pin__code">{meta.short}</span>
-                    </span>
-                    <span className="hall-pin__label">{pin.label}</span>
-                  </button>
-                )
-              })}
-            </div>
+            {pins.map((pin) => {
+              const meta = PIN_KIND_META[pin.kind]
+              const active = pin.id === selectedId
+              const x = (pin.x / 100) * lengthPx - halfL
+              const z = (pin.y / 100) * widthPx - halfW
+              const y = pin.z * 14
+              return (
+                <button
+                  key={pin.id}
+                  type="button"
+                  className={active ? 'hall-pin is-active' : 'hall-pin'}
+                  style={
+                    {
+                      left: halfL,
+                      top: halfW,
+                      transform: `translate3d(${x}px, ${-y}px, ${z}px) rotateX(-90deg) rotateZ(${-totalYaw}deg)`,
+                      '--pin': meta.color,
+                      '--pin-accent': meta.accent,
+                    } as CSSProperties
+                  }
+                  onClick={(ev) => {
+                    ev.stopPropagation()
+                    onSelect(pin.id)
+                  }}
+                  aria-pressed={active}
+                  aria-label={pin.label}
+                >
+                  <span className="hall-pin__stem" />
+                  <span className="hall-pin__dot">
+                    <span className="hall-pin__code">{meta.short}</span>
+                  </span>
+                  <span className="hall-pin__label">{pin.label}</span>
+                </button>
+              )
+            })}
           </div>
-          <p className="hall3d__hint">
-            3D: {metrics.label} · Ziehen zum Drehen · Side-by-side mit Video
-          </p>
         </div>
+        <p className="hall3d__hint">Ziehen zum Drehen · {metrics.label}</p>
       </div>
+
+      <div className="hall3d__thumb-row">
+        <figure className="hall3d__thumb">
+          <figcaption>Video</figcaption>
+          <video src={videoUrl} muted playsInline controls preload="metadata" />
+          {videoIsTestClip ? <span>Testclip (kein Hallen-Rundgang)</span> : null}
+        </figure>
+        {profile === 'halle' ? (
+          <figure className="hall3d__thumb">
+            <figcaption>Plan</figcaption>
+            <img src={floorPlanUrl} alt="Grundriss EG" />
+          </figure>
+        ) : null}
+      </div>
+
+      <details className="hall3d__fine">
+        <summary>Feinabstimmung</summary>
+        <div className="hall3d__controls">{controls}</div>
+      </details>
     </div>
   )
 }

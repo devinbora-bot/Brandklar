@@ -15,14 +15,12 @@ type UploadSlot = {
   sourcePath?: string
 } | null
 
-type Phase = 'upload' | 'merging' | 'ready'
+type WizardStep = 1 | 2 | 3
 
-/** Served from public/Brandklar/videos — Kopie auch auf Desktop */
 const BRANDKLAR_DEMO_VIDEO = {
   url: '/Brandklar/videos/flur-test.mp4',
   name: 'flur-test.mp4',
   desktopPath: '~/Desktop/flur-test.mp4',
-  uploadFolderPath: '~/Desktop/Brandklar-Upload/flur-test.mp4',
 }
 
 const BRANDKLAR_DEMO_PLAN = {
@@ -43,12 +41,11 @@ function formatSize(bytes: number) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
 
-/** Probelauf: Pins „aus“ Video/Plan — Mock, leicht angereichert */
 function pinsFromProbeRun(videoName: string, planName: string): BegehungPin[] {
   return DEMO_PINS.map((pin, i) => ({
     ...pin,
-    location: `${pin.location} · erkannt aus ${i % 2 === 0 ? `Video (${videoName})` : `Plan (${planName})`}`,
-    ocrCropLabel: `${pin.ocrCropLabel} · Probelauf-Merge`,
+    location: `${pin.location} · ${i % 2 === 0 ? `Video (${videoName})` : `Plan (${planName})`}`,
+    ocrCropLabel: `${pin.ocrCropLabel} · Probelauf`,
   }))
 }
 
@@ -57,42 +54,35 @@ export function BegehungPage() {
   const videoRef = useRef<HTMLInputElement>(null)
   const planRef = useRef<HTMLInputElement>(null)
 
+  const [step, setStep] = useState<WizardStep>(1)
   const [video, setVideo] = useState<UploadSlot>(null)
   const [plan, setPlan] = useState<UploadSlot>(null)
-  const [phase, setPhase] = useState<Phase>('upload')
-  const [mergeProgress, setMergeProgress] = useState(0)
+  const [building, setBuilding] = useState(false)
+  const [modelReady, setModelReady] = useState(false)
   const [pins, setPins] = useState<BegehungPin[]>(DEMO_PINS)
   const [selectedId, setSelectedId] = useState<string | null>(null)
-  const [mergeNote, setMergeNote] = useState<string | null>(null)
   const [loadingDemo, setLoadingDemo] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   const selected = useMemo(
     () => pins.find((p) => p.id === selectedId) ?? null,
     [pins, selectedId],
   )
 
-  const canMerge = Boolean(video && plan && phase !== 'merging')
-
   function onVideo(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
     if (!file) return
     setVideo({ name: file.name, sizeLabel: formatSize(file.size) })
-    if (phase === 'ready') {
-      setPhase('upload')
-      setSelectedId(null)
-      setMergeNote(null)
-    }
+    setModelReady(false)
+    setError(null)
   }
 
   function onPlan(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
     if (!file) return
     setPlan({ name: file.name, sizeLabel: formatSize(file.size) })
-    if (phase === 'ready') {
-      setPhase('upload')
-      setSelectedId(null)
-      setMergeNote(null)
-    }
+    setModelReady(false)
+    setError(null)
   }
 
   async function fetchAsFile(url: string, name: string, mime: string): Promise<File> {
@@ -102,10 +92,9 @@ export function BegehungPage() {
     return new File([blob], name, { type: mime || blob.type })
   }
 
-  /** Echtes Feldvideo aus Brandklar-Medien (flur-test) + Oknal-Plan */
-  async function loadBrandklarFolderDemo() {
+  async function loadDemo() {
     setLoadingDemo(true)
-    setMergeNote(null)
+    setError(null)
     try {
       const videoFile = await fetchAsFile(
         BRANDKLAR_DEMO_VIDEO.url,
@@ -127,257 +116,219 @@ export function BegehungPage() {
         sizeLabel: formatSize(planFile.size),
         sourcePath: BRANDKLAR_DEMO_PLAN.desktopPath,
       })
-      setPhase('upload')
-      setSelectedId(null)
-      setMergeNote(
-        `Demo-Video aus Brandklar-Ordner: ${BRANDKLAR_DEMO_VIDEO.name} (${BRANDKLAR_DEMO_VIDEO.desktopPath}). Plan: ${BRANDKLAR_DEMO_PLAN.name}. Jetzt „Zusammenführen“.`,
-      )
+      setModelReady(false)
+      setStep(1)
     } catch (err) {
-      setMergeNote(
-        err instanceof Error
-          ? err.message
-          : 'Demo-Video konnte nicht geladen werden.',
-      )
+      setError(err instanceof Error ? err.message : 'Demo konnte nicht geladen werden.')
     } finally {
       setLoadingDemo(false)
     }
   }
 
-  function loadDemoFiles() {
-    void loadBrandklarFolderDemo()
-  }
-
-  function startMerge() {
+  function buildModel() {
     if (!video || !plan) return
-    setPhase('merging')
-    setMergeProgress(8)
+    setBuilding(true)
     setSelectedId(null)
-    setMergeNote(null)
-
-    const steps = [22, 45, 68, 88, 100]
-    let i = 0
-    const tick = () => {
-      setMergeProgress(steps[i] ?? 100)
-      i += 1
-      if (i < steps.length) {
-        window.setTimeout(tick, 420)
-        return
-      }
+    window.setTimeout(() => {
       const next = pinsFromProbeRun(video.name, plan.name)
       setPins(next)
       setSelectedId(next[0]?.id ?? null)
-      setPhase('ready')
-      setMergeNote(
-        `Modell aus Video+Grundriss erstellt (Probelauf) — ${next.length} Pins aus „${video.name}“ + „${plan.name}“.`,
-      )
-    }
-    window.setTimeout(tick, 350)
+      setModelReady(true)
+      setBuilding(false)
+      setStep(3)
+    }, 700)
   }
 
-  function resetProbe() {
-    setVideo(null)
-    setPlan(null)
-    setPhase('upload')
-    setMergeProgress(0)
-    setPins(DEMO_PINS)
-    setSelectedId(null)
-    setMergeNote(null)
-    if (videoRef.current) videoRef.current.value = ''
-    if (planRef.current) planRef.current.value = ''
+  function goNext() {
+    if (step === 1) {
+      if (!video) {
+        setError('Bitte zuerst ein Video wählen oder Demo laden.')
+        return
+      }
+      setError(null)
+      setStep(2)
+      return
+    }
+    if (step === 2) {
+      if (!plan) {
+        setError('Bitte einen Grundriss wählen oder Demo laden.')
+        return
+      }
+      setError(null)
+      buildModel()
+    }
+  }
+
+  function goBack() {
+    setError(null)
+    if (step === 2) setStep(1)
+    else if (step === 3) setStep(2)
   }
 
   return (
     <Shell step="scan">
-      <div className="scan-toolbar">
-        <div>
-          <h1 className="section-title" style={{ marginBottom: 4 }}>
-            3D-Begehung
-          </h1>
-          <p className="section-lead" style={{ margin: 0 }}>
-            Probelauf — später echte Vor-Ort-App
-          </p>
-        </div>
-        <div className="scan-toolbar__actions">
-          <button type="button" className="btn btn--ghost" onClick={() => navigate('/protokoll')}>
-            Protokoll
-          </button>
-          <button type="button" className="btn btn--ghost" onClick={() => navigate('/kundenportal')}>
-            Portal
-          </button>
-        </div>
-      </div>
+      <div className="scan-simple">
+        <header className="scan-simple__head">
+          <div>
+            <h1 className="section-title" style={{ marginBottom: 4 }}>
+              3D-Begehung
+            </h1>
+            <p className="section-lead" style={{ margin: 0 }}>
+              Probelauf — später echte Vor-Ort-App
+            </p>
+          </div>
+          <div className="scan-toolbar__actions">
+            <button type="button" className="btn btn--ghost" onClick={() => navigate('/protokoll')}>
+              Protokoll
+            </button>
+            <button type="button" className="btn btn--ghost" onClick={() => navigate('/')}>
+              Akten
+            </button>
+          </div>
+        </header>
 
-      <section className="probe-panel" aria-label="Probelauf Upload">
-        <div className="probe-panel__head">
-          <h2>Probelauf ohne Vor-Ort-App</h2>
-          <p>
-            Video der Begehung und Grundrissplan hochladen, dann zusammenführen — Mock erzeugt das
-            Gitter-Modell mit klickbaren Pins.
-          </p>
-        </div>
+        <ol className="scan-steps" aria-label="Schritte">
+          <li className={step === 1 ? 'is-active' : step > 1 ? 'is-done' : undefined}>
+            <span>1</span> Video
+          </li>
+          <li className={step === 2 ? 'is-active' : step > 2 ? 'is-done' : undefined}>
+            <span>2</span> Grundriss
+          </li>
+          <li className={step === 3 ? 'is-active' : undefined}>
+            <span>3</span> Modell
+          </li>
+        </ol>
 
-        <div className="probe-uploads">
-          <div className="probe-upload">
-            <label htmlFor="probe-video">1. Begehungsvideo</label>
+        {error ? <p className="form-error">{error}</p> : null}
+
+        {step === 1 ? (
+          <section className="scan-card" aria-label="Schritt 1 Video">
+            <h2>1 · Begehungsvideo</h2>
+            <p className="scan-card__lead">Video der Begehung wählen — oder Demo laden.</p>
             <input
-              id="probe-video"
               ref={videoRef}
+              id="probe-video"
               type="file"
               accept="video/*,.mp4,.mov,.webm"
+              hidden
               onChange={onVideo}
             />
-            <button type="button" className="btn btn--ghost" onClick={() => videoRef.current?.click()}>
-              Video wählen…
-            </button>
-            <button
-              type="button"
-              className="btn btn--primary"
-              disabled={loadingDemo}
-              onClick={() => void loadBrandklarFolderDemo()}
-            >
-              {loadingDemo ? 'Lädt…' : 'Demo-Video aus Brandklar-Ordner'}
-            </button>
-            <span className="probe-upload__file">
-              {video
-                ? `${video.name} · ${video.sizeLabel}${video.sourcePath ? ` · ${video.sourcePath}` : ''}`
-                : 'Noch kein Video — Desktop: flur-test.mp4'}
-            </span>
-          </div>
-
-          <div className="probe-upload">
-            <label htmlFor="probe-plan">2. Grundrissplan</label>
-            <input
-              id="probe-plan"
-              ref={planRef}
-              type="file"
-              accept="image/*,.pdf,.png,.jpg,.jpeg"
-              onChange={onPlan}
-            />
-            <button type="button" className="btn btn--ghost" onClick={() => planRef.current?.click()}>
-              Plan wählen…
-            </button>
-            <span className="probe-upload__file">
-              {plan ? `${plan.name} · ${plan.sizeLabel}` : 'Noch kein Plan'}
-            </span>
-          </div>
-        </div>
-
-        <div className="probe-actions">
-          <button
-            type="button"
-            className="btn btn--primary"
-            disabled={!canMerge}
-            onClick={startMerge}
-          >
-            {phase === 'merging' ? `Zusammenführen… ${mergeProgress}%` : 'Zusammenführen'}
-          </button>
-          <button
-            type="button"
-            className="btn btn--ghost"
-            disabled={loadingDemo}
-            onClick={loadDemoFiles}
-          >
-            Demo-Video + Plan laden
-          </button>
-          <button type="button" className="btn btn--ghost" onClick={resetProbe}>
-            Zurücksetzen
-          </button>
-        </div>
-        <p className="demo-note" style={{ marginTop: 4 }}>
-          Datei-Picker / Desktop: <code>flur-test.mp4</code> unter{' '}
-          <code>/home/ubuntu/Desktop/</code> und{' '}
-          <code>/home/ubuntu/Desktop/Brandklar-Upload/</code> · App-URL{' '}
-          <code>{BRANDKLAR_DEMO_VIDEO.url}</code>
-        </p>
-
-        {phase === 'merging' ? (
-          <div className="probe-progress" role="status" aria-live="polite">
-            <div className="probe-progress__bar" style={{ width: `${mergeProgress}%` }} />
-            <span>Video + Plan → Gitter-Modell (Probelauf-Mock)…</span>
-          </div>
+            <div className="scan-card__file">
+              {video ? (
+                <strong>
+                  {video.name} · {video.sizeLabel}
+                </strong>
+              ) : (
+                <span>Noch kein Video</span>
+              )}
+            </div>
+            <div className="scan-card__actions">
+              <button type="button" className="btn btn--ghost" onClick={() => videoRef.current?.click()}>
+                Video wählen…
+              </button>
+              <button
+                type="button"
+                className="btn btn--ghost"
+                disabled={loadingDemo}
+                onClick={() => void loadDemo()}
+              >
+                {loadingDemo ? 'Lädt…' : 'Demo laden'}
+              </button>
+              <button type="button" className="btn btn--primary" onClick={goNext}>
+                Weiter
+              </button>
+            </div>
+          </section>
         ) : null}
 
-        {mergeNote ? <p className="demo-note">{mergeNote}</p> : null}
-      </section>
-
-      <div className="scan-layout">
-        <section className="scan-viewport" aria-label="3D-Scan Viewport">
-          <div className="scan-viewport__chrome">
-            <span>Brandklar Scan</span>
-            <span className="scan-viewport__live">
-              {phase === 'ready' ? 'PROBELAUF · MERGED' : phase === 'merging' ? 'MERGE…' : 'WARTE AUF MERGE'}
-            </span>
-          </div>
-
-          {phase === 'ready' ? (
-            <HallModel3D
-              pins={pins}
-              selectedId={selectedId}
-              onSelect={setSelectedId}
-              statusText="Modell aus Video+Grundriss erstellt (Probelauf)"
-              floorPlanUrl="/Brandklar/vorschau/halle-eg.png"
-              videoUrl="/Brandklar/videos/flur-test.mp4"
-              initialProfile={defaultProfileForVideo(video?.name)}
-              videoIsTestClip={Boolean(video?.name && /flur-test/i.test(video.name))}
+        {step === 2 ? (
+          <section className="scan-card" aria-label="Schritt 2 Grundriss">
+            <h2>2 · Grundriss</h2>
+            <p className="scan-card__lead">Plan hochladen — Modell folgt den Plan-Maßen.</p>
+            <input
+              ref={planRef}
+              id="probe-plan"
+              type="file"
+              accept="image/*,.pdf,.png,.jpg,.jpeg"
+              hidden
+              onChange={onPlan}
             />
-          ) : (
-            <div className="scan-stage is-dimmed">
-              <div className="scan-world" aria-hidden>
-                <div className="scan-world__floor" />
-                <div className="scan-world__wall scan-world__wall--back" />
-                <div className="scan-world__wall scan-world__wall--left" />
-                <div className="scan-world__wall scan-world__wall--right" />
-                <div className="scan-world__ceiling" />
-                <div className="scan-world__box scan-world__box--a" />
-                <div className="scan-world__box scan-world__box--b" />
-              </div>
-              <div className="scan-empty">
-                <strong>{phase === 'merging' ? '3D-Modell wird gebaut…' : 'Noch kein 3D-Modell'}</strong>
-                <span>
-                  {phase === 'merging'
-                    ? 'Hallen-Volumen + Pins aus Video und Plan (Probelauf).'
-                    : 'Demo-Video laden und „Zusammenführen“ — dann erscheint das drehbare Hallenmodell.'}
-                </span>
+            <div className="scan-card__file">
+              {plan ? (
+                <strong>
+                  {plan.name} · {plan.sizeLabel}
+                </strong>
+              ) : (
+                <span>Noch kein Plan</span>
+              )}
+            </div>
+            {video ? (
+              <p className="demo-note" style={{ marginTop: 8 }}>
+                Video: {video.name}
+              </p>
+            ) : null}
+            <div className="scan-card__actions">
+              <button type="button" className="btn btn--ghost" onClick={goBack}>
+                Zurück
+              </button>
+              <button type="button" className="btn btn--ghost" onClick={() => planRef.current?.click()}>
+                Plan wählen…
+              </button>
+              <button
+                type="button"
+                className="btn btn--ghost"
+                disabled={loadingDemo}
+                onClick={() => void loadDemo()}
+              >
+                Demo laden
+              </button>
+              <button type="button" className="btn btn--primary" disabled={building} onClick={goNext}>
+                {building ? 'Modell wird erstellt…' : 'Weiter · Modell'}
+              </button>
+            </div>
+          </section>
+        ) : null}
+
+        {step === 3 ? (
+          <section className="scan-card scan-card--model" aria-label="Schritt 3 Modell">
+            <div className="scan-card__model-head">
+              <h2>3 · Modell</h2>
+              <div className="scan-card__actions">
+                <button type="button" className="btn btn--ghost" onClick={goBack}>
+                  Zurück
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--ghost"
+                  disabled={loadingDemo}
+                  onClick={() => void loadDemo()}
+                >
+                  Demo laden
+                </button>
               </div>
             </div>
-          )}
 
-          <ul className="scan-legend" aria-label="Bauteil-Typen">
-            {(phase === 'ready' ? pins : DEMO_PINS).map((pin) => (
-              <li key={`leg-${pin.id}`}>
-                <i style={{ background: PIN_KIND_META[pin.kind].color }} />
-                {pin.label}
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <aside className="scan-side" aria-label="Detail und OCR">
-          {phase === 'ready' && selected ? (
-            <>
-              <section className="scan-panel">
-                <h2>Information</h2>
-                <p className="scan-panel__title">{selected.label}</p>
-                <dl className="scan-panel__dl">
-                  <div>
-                    <dt>Typ</dt>
-                    <dd>{selected.label}</dd>
-                  </div>
-                  <div>
-                    <dt>Ort</dt>
-                    <dd>{selected.location}</dd>
-                  </div>
-                  <div>
-                    <dt>Wartung</dt>
-                    <dd>
-                      Letzte: {selected.maintenanceLast}
-                      <br />
-                      Nächste: {selected.maintenanceNext}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Status</dt>
-                    <dd>
+            {!modelReady || building ? (
+              <p className="section-lead">Modell wird erstellt…</p>
+            ) : (
+              <div className="scan-model-layout">
+                <HallModel3D
+                  pins={pins}
+                  selectedId={selectedId}
+                  onSelect={setSelectedId}
+                  statusText="Probelauf: Testclip ≠ Hallen-Rundgang — echtes Raum-Video für bündigen Abgleich nötig."
+                  floorPlanUrl="/Brandklar/vorschau/halle-eg.png"
+                  videoUrl="/Brandklar/videos/flur-test.mp4"
+                  initialProfile={defaultProfileForVideo(video?.name)}
+                  videoIsTestClip={Boolean(video?.name && /flur-test/i.test(video.name))}
+                  compact
+                />
+                <aside className="scan-model-side">
+                  {selected ? (
+                    <div className="scan-panel">
+                      <h2>Auswahl</h2>
+                      <p className="scan-panel__title">{selected.label}</p>
+                      <p className="demo-note">{selected.location}</p>
                       <span
                         className={
                           selected.status === 'ok'
@@ -389,36 +340,26 @@ export function BegehungPage() {
                       >
                         {statusLabel(selected.status)}
                       </span>
-                    </dd>
-                  </div>
-                </dl>
-              </section>
-
-              <section className="scan-panel scan-panel--ocr">
-                <h2>OCR Scanner</h2>
-                <p className="scan-panel__hint">{selected.ocrCropLabel}</p>
-                <div className="scan-ocr" role="img" aria-label="OCR-Demo Plakette">
-                  <div className="scan-ocr__plate">
-                    <span className="scan-ocr__brand">BRANDKLAR · PROBELAUF</span>
-                    <span className="scan-ocr__box">{selected.ocrText}</span>
-                  </div>
-                </div>
-                <p className="demo-note" style={{ marginBottom: 0 }}>
-                  Probelauf-OCR — später echte Vor-Ort-App.
-                </p>
-              </section>
-            </>
-          ) : (
-            <section className="scan-panel">
-              <h2>Information</h2>
-              <p className="section-lead">
-                {phase === 'merging'
-                  ? 'Merge läuft — gleich sind die Pins klickbar.'
-                  : 'Nach dem Zusammenführen Pins antippen für Ort, Typ, Wartung und OCR.'}
-              </p>
-            </section>
-          )}
-        </aside>
+                    </div>
+                  ) : (
+                    <div className="scan-panel">
+                      <h2>Auswahl</h2>
+                      <p className="section-lead">Pin antippen.</p>
+                    </div>
+                  )}
+                  <ul className="scan-legend" aria-label="Bauteile">
+                    {pins.map((pin) => (
+                      <li key={pin.id}>
+                        <i style={{ background: PIN_KIND_META[pin.kind].color }} />
+                        {pin.label}
+                      </li>
+                    ))}
+                  </ul>
+                </aside>
+              </div>
+            )}
+          </section>
+        ) : null}
       </div>
     </Shell>
   )
