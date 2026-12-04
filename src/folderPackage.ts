@@ -281,8 +281,10 @@ export function buildFolderAnalysis(loaded: LoadedFolder): AnalysisResult {
     expert.push(
       findingFeuerloescherBedarf(
         hall,
-        `Halle ${a.halleLe} LE → ca. ${a.halleDevices}; Büro ${a.bueroLe} LE → ca. ${a.bueroDevices}` +
-          (a.einbauLe ? `; Einbau ${a.einbauLe} LE → ca. ${a.einbauDevices}` : '') +
+        `LE-Bedarf Konzept: Halle ${a.halleLe} LE, Büro ${a.bueroLe} LE` +
+          (a.einbauLe ? `, Einbau ${a.einbauLe} LE` : '') +
+          `. Stück = LE ÷ ${a.lePerDevice} LE/Gerät → Halle ca. ${a.halleDevices}, Büro ca. ${a.bueroDevices}` +
+          (a.einbauDevices ? `, Einbau ca. ${a.einbauDevices}` : '') +
           '. Ist-Stückzahl aus Plan/Abnahme nicht belegt — siehe Gegenüberstellung.',
       ),
     )

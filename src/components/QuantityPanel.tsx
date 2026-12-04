@@ -101,22 +101,28 @@ export function QuantityPanel({ quantities, mode = 'voll' }: Props) {
       ))}
 
       {area ? (
-        <div className="qty-area-cards" aria-label="Feuerlöscher-Bedarf je Bereich">
+        <div className="qty-area-cards" aria-label="LE-Bedarf und Stückzahl je Bereich">
           <div className="qty-area-card">
             <span className="qty-area-card__label">Halle</span>
-            <strong className="qty-area-card__num">ca. {area.halleDevices}</strong>
-            <span className="qty-area-card__sub">Feuerlöscher · {area.halleLe} LE</span>
+            <strong className="qty-area-card__num">{area.halleLe} LE</strong>
+            <span className="qty-area-card__sub">
+              → ca. {area.halleDevices} Stück à {area.lePerDevice} LE
+            </span>
           </div>
           <div className="qty-area-card">
             <span className="qty-area-card__label">Büro</span>
-            <strong className="qty-area-card__num">ca. {area.bueroDevices}</strong>
-            <span className="qty-area-card__sub">Feuerlöscher · {area.bueroLe} LE</span>
+            <strong className="qty-area-card__num">{area.bueroLe} LE</strong>
+            <span className="qty-area-card__sub">
+              → ca. {area.bueroDevices} Stück à {area.lePerDevice} LE
+            </span>
           </div>
-          {area.einbauDevices > 0 ? (
+          {area.einbauLe > 0 ? (
             <div className="qty-area-card">
               <span className="qty-area-card__label">Einbau</span>
-              <strong className="qty-area-card__num">ca. {area.einbauDevices}</strong>
-              <span className="qty-area-card__sub">Feuerlöscher · {area.einbauLe} LE</span>
+              <strong className="qty-area-card__num">{area.einbauLe} LE</strong>
+              <span className="qty-area-card__sub">
+                → ca. {area.einbauDevices} Stück à {area.lePerDevice} LE
+              </span>
             </div>
           ) : null}
         </div>

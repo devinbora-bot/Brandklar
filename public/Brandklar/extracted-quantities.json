@@ -98,32 +98,33 @@
     },
     {
       "id": "req-fl-halle",
-      "label": "Feuerlöscher Halle (Bedarf)",
-      "value": "ca. 9 Stück",
-      "numeric": 9,
+      "label": "Feuerlöscher Halle (Stück aus LE)",
+      "value": "ca. 6 Stück",
+      "numeric": 6,
       "unit": "Stück",
       "evidence": "heuristik",
-      "source": "Konzept Tabelle 20: 54 LE → ÷ 6",
-      "detail": "Aus Löschmitteleinheiten der Halle abgeleitet."
+      "source": "Konzept 54 LE ÷ 10 LE/Gerät (S6 Green 2.0)",
+      "detail": "LE-Bedarf Halle 54 LE → Stück = ceil(54/10)."
     },
     {
       "id": "req-fl-buero",
-      "label": "Feuerlöscher Büro (Bedarf)",
-      "value": "ca. 9 Stück",
-      "numeric": 9,
+      "label": "Feuerlöscher Büro (Stück aus LE)",
+      "value": "ca. 6 Stück",
+      "numeric": 6,
       "unit": "Stück",
       "evidence": "heuristik",
-      "source": "Konzept Tabelle 20: 51 LE (EG/OG/SG) → ÷ 6",
-      "detail": "Summe Büroflächen aus Tabelle 20."
+      "source": "Konzept 51 LE ÷ 10 LE/Gerät",
+      "detail": "LE-Bedarf Büro 51 LE → Stück = ceil(51/10)."
     },
     {
       "id": "req-fl-einbau",
-      "label": "Feuerlöscher Einbau (Bedarf)",
-      "value": "ca. 2 Stück",
-      "numeric": 2,
+      "label": "Feuerlöscher Einbau (Stück aus LE)",
+      "value": "ca. 1 Stück",
+      "numeric": 1,
       "unit": "Stück",
       "evidence": "heuristik",
-      "source": "Konzept Tabelle 20: 9 LE → ÷ 6"
+      "source": "Konzept 9 LE ÷ 10 LE/Gerät",
+      "detail": "LE-Bedarf Einbau 9 LE → Stück = ceil(9/10)."
     },
     {
       "id": "req-hall-dim",
@@ -360,32 +361,35 @@
     },
     {
       "id": "cmp-fl",
-      "label": "Feuerlöscher",
-      "konzept": "Halle ca. 9 / Büro ca. 9 / Einbau ca. 2",
-      "konzeptSource": "Konzept · Tabelle 20 (LE→Geräte, Heuristik)",
+      "label": "Feuerlöscher (LE → Stück)",
+      "konzept": "Halle 54 LE→6 Stk / Büro 51 LE→6 Stk / Einbau 9 LE→1 Stk (à 10 LE)",
+      "konzeptSource": "Konzept Tabelle 20 · ÷ 10 LE/Gerät",
       "plan": "nicht aus Plantext lesbar",
       "planSource": "Plan EG/OG",
       "abnahme": "keine Löscher-Positionen erkannt",
       "abnahmeSource": "Abnahme",
       "status": "fehlt",
-      "gapNote": "Ist-Stückzahl nicht aus Plan/Abnahme lesbar — Abgleich erst mit Begehungsvideo (ASR A2.2)."
+      "gapNote": "Konzept gibt LE vor; Stück = ceil(LE ÷ LE/Gerät). Ist-Stückzahl nicht aus Plan/Abnahme — Video/ASR."
     }
   ],
   "summaryLines": [
-    "Laut Konzept brauchst du ca. 9 Feuerlöscher in der Halle (54 LE) und ca. 9 Feuerlöscher im Büro (51 LE), plus ca. 2 im Einbau (9 LE).",
+    "Konzept-LE: Halle 54 LE, Büro 51 LE, Einbau 9 LE (Tabelle 20).",
+    "Stückzahl bei 10 LE/Gerät (z. B. Jockel S6 Green 2.0): Halle ca. 6, Büro ca. 6, Einbau ca. 1 (Stück = ceil(LE ÷ 10)).",
     "Abgleich Konzept ↔ Pläne ↔ Abnahme: 4 Abweichung(en)/Lücke(n) — Details in der Gegenüberstellung."
   ],
   "hallLengthM": 86.5,
   "hallWidthM": 24,
   "asrMaxWalkM": 20,
   "extinguisherLeTotal": 114,
-  "extinguisherEstimateCount": 19,
+  "extinguisherEstimateCount": 12,
   "extinguisherByArea": {
     "halleLe": 54,
-    "halleDevices": 9,
+    "halleDevices": 6,
     "bueroLe": 51,
-    "bueroDevices": 9,
+    "bueroDevices": 6,
     "einbauLe": 9,
-    "einbauDevices": 2
-  }
+    "einbauDevices": 1,
+    "lePerDevice": 10
+  },
+  "lePerDevice": 10
 }

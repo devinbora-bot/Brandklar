@@ -26,10 +26,10 @@ export const BRANDSCHUTZ_REGELN: KnowledgeRule[] = [
     topic: 'feuerloescher',
     kind: 'regelwissen',
     title: 'Löschmitteleinheiten nach Brandgefährdung',
-    rule: 'Die benötigte Löschleistung richtet sich nach Fläche und Brandgefährdung (Löschmitteleinheiten). Das Objektkonzept bzw. die Gefährdungsbeurteilung legt den Sollwert fest — Gerätezahl und LE müssen dazu passen.',
+    rule: 'Das Konzept gibt den LE-Bedarf (Löschmitteleinheiten) vor — nicht die Stückzahl. Stückzahl = Bedarf_LE ÷ LE_pro_Gerät (z. B. Jockel S6 Green 2.0 = 10 LE/Gerät). LE und Stück nicht vermischen.',
     refs: ['ASR A2.2', 'Objekt-Brandschutzkonzept'],
     typicalMeasure:
-      'LE-Soll aus Konzept prüfen und fehlende Geräte bzw. höhere LE nachrüsten.',
+      'LE-Soll aus Konzept prüfen; Gerätezahl mit der realen LE/Gerät (Default 10) rechnen und nachrüsten.',
     tags: ['le', 'löschmitteleinheit', 'feuerlöscher', 'bedarf'],
   },
   {

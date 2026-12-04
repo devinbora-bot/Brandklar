@@ -2,6 +2,14 @@
 
 export type EvidenceKind = 'dokumenttext' | 'ocr' | 'heuristik'
 
+/** Default: Jockel S6 Green 2.0 = 10 LE pro Gerät (konfigurierbar). */
+export const DEFAULT_LE_PER_DEVICE = 10
+
+export function devicesFromLe(le: number, lePerDevice: number = DEFAULT_LE_PER_DEVICE): number {
+  if (lePerDevice <= 0) return 0
+  return Math.ceil(le / lePerDevice)
+}
+
 export type QuantityItem = {
   id: string
   label: string
@@ -21,6 +29,8 @@ export type ExtinguisherByArea = {
   bueroDevices: number
   einbauLe: number
   einbauDevices: number
+  /** LE je Gerät für die Stück-Rechnung */
+  lePerDevice: number
 }
 
 export type CompareStatus = 'ok' | 'abweichung' | 'fehlt' | 'info'
@@ -52,6 +62,8 @@ export type QuantitySnapshot = {
   extinguisherLeTotal: number | null
   extinguisherEstimateCount: number | null
   extinguisherByArea: ExtinguisherByArea | null
+  /** LE je Feuerlöscher (Default 10 = S6 Green 2.0) */
+  lePerDevice: number
 }
 
 function numDe(s: string): number {
@@ -304,19 +316,20 @@ export function extractRequiredFromConcept(konzeptText: string): {
     )
   }
 
-  // Geräte je Bereich aus LE (Heuristik 6 LE/Gerät) — Konzeptbedarf, noch ohne ASR-Ist
-  const devices = (le: number) => Math.ceil(le / 6)
+  // Stückzahl = Konzept-LE ÷ LE_pro_Gerät (Default 10, z. B. Jockel S6 Green 2.0)
+  const lePerDevice = DEFAULT_LE_PER_DEVICE
+  const devices = (le: number) => devicesFromLe(le, lePerDevice)
   if (leHalle != null) {
     items.push(
       item({
         id: 'req-fl-halle',
-        label: 'Feuerlöscher Halle (Bedarf)',
+        label: 'Feuerlöscher Halle (Stück aus LE)',
         value: `ca. ${devices(leHalle)} Stück`,
         numeric: devices(leHalle),
         unit: 'Stück',
         evidence: 'heuristik',
-        source: `Konzept Tabelle 20: ${leHalle} LE → ÷ 6`,
-        detail: 'Aus Löschmitteleinheiten der Halle abgeleitet.',
+        source: `Konzept ${leHalle} LE ÷ ${lePerDevice} LE/Gerät (S6 Green 2.0)`,
+        detail: `LE-Bedarf Halle ${leHalle} LE → Stück = ceil(${leHalle}/${lePerDevice}).`,
       }),
     )
   }
@@ -325,13 +338,13 @@ export function extractRequiredFromConcept(konzeptText: string): {
     items.push(
       item({
         id: 'req-fl-buero',
-        label: 'Feuerlöscher Büro (Bedarf)',
+        label: 'Feuerlöscher Büro (Stück aus LE)',
         value: `ca. ${devices(leBueroSumEarly)} Stück`,
         numeric: devices(leBueroSumEarly),
         unit: 'Stück',
         evidence: 'heuristik',
-        source: `Konzept Tabelle 20: ${leBueroSumEarly} LE (EG/OG/SG) → ÷ 6`,
-        detail: 'Summe Büroflächen aus Tabelle 20.',
+        source: `Konzept ${leBueroSumEarly} LE ÷ ${lePerDevice} LE/Gerät`,
+        detail: `LE-Bedarf Büro ${leBueroSumEarly} LE → Stück = ceil(${leBueroSumEarly}/${lePerDevice}).`,
       }),
     )
   }
@@ -339,18 +352,19 @@ export function extractRequiredFromConcept(konzeptText: string): {
     items.push(
       item({
         id: 'req-fl-einbau',
-        label: 'Feuerlöscher Einbau (Bedarf)',
+        label: 'Feuerlöscher Einbau (Stück aus LE)',
         value: `ca. ${devices(leEinbau)} Stück`,
         numeric: devices(leEinbau),
         unit: 'Stück',
         evidence: 'heuristik',
-        source: `Konzept Tabelle 20: ${leEinbau} LE → ÷ 6`,
+        source: `Konzept ${leEinbau} LE ÷ ${lePerDevice} LE/Gerät`,
+        detail: `LE-Bedarf Einbau ${leEinbau} LE → Stück = ceil(${leEinbau}/${lePerDevice}).`,
       }),
     )
   }
 
   const extinguisherEstimate =
-    leTotal != null ? Math.ceil(leTotal / 6) : null
+    leTotal != null ? devicesFromLe(leTotal, lePerDevice) : null
 
   // ASR-Laufweg nur als Konzeptregel merken — Hinweise dazu erst nach Video
   const asrMaxWalkM = /maximal\s*20\s*m erreicht werden kann/i.test(t) ? 20 : 20
@@ -738,21 +752,24 @@ function buildCompareRows(
   // Feuerlöscher
   {
     const sollTxt = byArea
-      ? `Halle ca. ${byArea.halleDevices} / Büro ca. ${byArea.bueroDevices}` +
-        (byArea.einbauDevices ? ` / Einbau ca. ${byArea.einbauDevices}` : '')
+      ? `Halle ${byArea.halleLe} LE→${byArea.halleDevices} Stk / Büro ${byArea.bueroLe} LE→${byArea.bueroDevices} Stk` +
+        (byArea.einbauLe
+          ? ` / Einbau ${byArea.einbauLe} LE→${byArea.einbauDevices} Stk`
+          : '') +
+        ` (à ${byArea.lePerDevice} LE)`
       : '—'
     rows.push({
       id: 'cmp-fl',
-      label: 'Feuerlöscher',
+      label: 'Feuerlöscher (LE → Stück)',
       konzept: sollTxt,
-      konzeptSource: 'Konzept · Tabelle 20 (LE→Geräte, Heuristik)',
+      konzeptSource: `Konzept Tabelle 20 · ÷ ${DEFAULT_LE_PER_DEVICE} LE/Gerät`,
       plan: planFl?.value ?? 'nicht erkannt',
       planSource: planFl?.source ?? 'Plan EG/OG',
       abnahme: 'keine Löscher-Positionen erkannt',
       abnahmeSource: 'Abnahme',
       status: 'fehlt',
       gapNote:
-        'Ist-Stückzahl nicht aus Plan/Abnahme lesbar — Abgleich erst mit Begehungsvideo (ASR A2.2).',
+        'Konzept gibt LE vor; Stück = ceil(LE ÷ LE/Gerät). Ist-Stückzahl nicht aus Plan/Abnahme — Video/ASR.',
     })
   }
 
@@ -791,15 +808,18 @@ export function buildQuantitySnapshot(
   const fromAbnahme = extractFromAbnahme(abnahme)
   const existing = [...fromPlans, ...fromAbnahme]
 
+  const lePerDevice = DEFAULT_LE_PER_DEVICE
   const byArea: ExtinguisherByArea | null =
     req.leHalle != null
       ? {
           halleLe: req.leHalle,
-          halleDevices: Math.ceil(req.leHalle / 6),
+          halleDevices: devicesFromLe(req.leHalle, lePerDevice),
           bueroLe: req.leBueroSum,
-          bueroDevices: Math.ceil(req.leBueroSum / 6) || 0,
+          bueroDevices: devicesFromLe(req.leBueroSum, lePerDevice) || 0,
           einbauLe: req.leEinbau ?? 0,
-          einbauDevices: req.leEinbau != null ? Math.ceil(req.leEinbau / 6) : 0,
+          einbauDevices:
+            req.leEinbau != null ? devicesFromLe(req.leEinbau, lePerDevice) : 0,
+          lePerDevice,
         }
       : null
 
@@ -808,11 +828,14 @@ export function buildQuantitySnapshot(
   const summaryLines: string[] = []
   if (byArea) {
     summaryLines.push(
-      `Laut Konzept brauchst du ca. ${byArea.halleDevices} Feuerlöscher in der Halle (${byArea.halleLe} LE) und ca. ${byArea.bueroDevices} Feuerlöscher im Büro (${byArea.bueroLe} LE)` +
-        (byArea.einbauDevices
-          ? `, plus ca. ${byArea.einbauDevices} im Einbau (${byArea.einbauLe} LE)`
-          : '') +
-        '.',
+      `Konzept-LE: Halle ${byArea.halleLe} LE, Büro ${byArea.bueroLe} LE` +
+        (byArea.einbauLe ? `, Einbau ${byArea.einbauLe} LE` : '') +
+        ` (Tabelle 20).`,
+    )
+    summaryLines.push(
+      `Stückzahl bei ${byArea.lePerDevice} LE/Gerät (z. B. Jockel S6 Green 2.0): Halle ca. ${byArea.halleDevices}, Büro ca. ${byArea.bueroDevices}` +
+        (byArea.einbauDevices ? `, Einbau ca. ${byArea.einbauDevices}` : '') +
+        ` (Stück = ceil(LE ÷ ${byArea.lePerDevice})).`,
     )
   }
   const gaps = compareRows.filter((r) => r.status === 'abweichung' || r.status === 'fehlt')
@@ -837,6 +860,7 @@ export function buildQuantitySnapshot(
     extinguisherLeTotal: req.leTotal,
     extinguisherEstimateCount: req.extinguisherEstimate,
     extinguisherByArea: byArea,
+    lePerDevice,
   }
 }
 
