@@ -3477,6 +3477,68 @@ video {
   color: var(--accent-hot);
 }
 
+.vsd-finding__refs {
+  margin: 6px 0 0 !important;
+  font-size: 0.75rem !important;
+  color: var(--accent) !important;
+  font-weight: 650;
+}
+
+.vsd__kb {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-soft);
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.vsd__empty {
+  margin: 0 0 10px;
+  font-size: 0.88rem;
+  color: var(--text-dim);
+}
+
+.vsd__subhead {
+  margin: 16px 0 8px !important;
+}
+
+.vsd__norms {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.vsd__norms-head {
+  margin-bottom: 10px;
+}
+
+.vsd__norms-head h3 {
+  margin: 0 0 4px;
+  font-size: 1rem;
+  color: var(--accent);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.vsd__norms-head p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.vsd__findings--norms {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 720px) {
+  .vsd__findings--norms {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media print {
   body {
     background: #fff !important;

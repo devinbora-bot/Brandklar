@@ -1,8 +1,12 @@
 import { useState } from 'react'
 import {
-  MOCK_SPEECH_FINDINGS,
+  KNOWLEDGE_HINT,
+  MOCK_NORMEN_CHECK,
   MOCK_SPEECH_LINES,
   SPEECH_VIDEO_KLARTEXT,
+  kiExtraFindings,
+  spokenFindings,
+  type NormenCheckItem,
   type SpeechFinding,
 } from './speechVideoMock'
 
@@ -14,16 +18,36 @@ type VideoSpeechDemoProps = {
 
 type Phase = 'idle' | 'running' | 'done'
 
-function statusClass(status: SpeechFinding['status']) {
+function statusClass(status: SpeechFinding['status'] | NormenCheckItem['status']) {
   if (status === 'ok') return 'vsd-finding vsd-finding--ok'
   if (status === 'hinweis') return 'vsd-finding vsd-finding--hinweis'
   return 'vsd-finding vsd-finding--mangel'
 }
 
-function statusLabel(status: SpeechFinding['status']) {
+function statusLabel(status: SpeechFinding['status'] | NormenCheckItem['status']) {
   if (status === 'ok') return 'ok'
   if (status === 'hinweis') return 'Hinweis'
   return 'Mangel'
+}
+
+function FindingList({ items, empty }: { items: SpeechFinding[]; empty: string }) {
+  if (!items.length) return <p className="vsd__empty">{empty}</p>
+  return (
+    <ul className="vsd__findings">
+      {items.map((f) => (
+        <li key={f.id} className={statusClass(f.status)}>
+          <div className="vsd-finding__top">
+            <strong>{f.title}</strong>
+            <span>{statusLabel(f.status)}</span>
+          </div>
+          <p>{f.detail}</p>
+          {f.refs.length ? (
+            <p className="vsd-finding__refs">{f.refs.join(' · ')}</p>
+          ) : null}
+        </li>
+      ))}
+    </ul>
+  )
 }
 
 export function VideoSpeechDemo({
@@ -32,6 +56,8 @@ export function VideoSpeechDemo({
   onNeedVideo,
 }: VideoSpeechDemoProps) {
   const [phase, setPhase] = useState<Phase>('idle')
+  const spoken = spokenFindings()
+  const kiExtra = kiExtraFindings()
 
   function run() {
     if (!videoName) {
@@ -52,7 +78,8 @@ export function VideoSpeechDemo({
         <div>
           <h2>Video + Sprache</h2>
           <p className="vsd__lead">
-            KI wertet Bild und gesprochene Funde aus (ASR, Schilder, Notausgänge).
+            KI wertet Bild und Sprache aus — und prüft Normen auch ohne Ansage (Vergessen
+            abfangen).
           </p>
         </div>
         <div className="vsd__actions">
@@ -86,7 +113,7 @@ export function VideoSpeechDemo({
 
       {phase === 'running' ? (
         <p className="vsd__hint vsd__hint--run" role="status">
-          Bildframes und Sprache werden zusammengeführt…
+          Bild, Sprache und Wissensbasis (Normen-Check) werden zusammengeführt…
         </p>
       ) : null}
 
@@ -94,6 +121,9 @@ export function VideoSpeechDemo({
         <div className="vsd__result">
           <p className="vsd__klartext" role="status">
             {SPEECH_VIDEO_KLARTEXT}
+          </p>
+          <p className="vsd__kb" role="note">
+            {KNOWLEDGE_HINT}
           </p>
 
           <div className="vsd__grid">
@@ -118,21 +148,38 @@ export function VideoSpeechDemo({
               </ul>
             </div>
 
-            <div className="vsd__col vsd__col--card">
-              <h3>Ergebnis</h3>
-              <ul className="vsd__findings">
-                {MOCK_SPEECH_FINDINGS.map((f) => (
-                  <li key={f.id} className={statusClass(f.status)}>
-                    <div className="vsd-finding__top">
-                      <strong>{f.title}</strong>
-                      <span>{statusLabel(f.status)}</span>
-                    </div>
-                    <p>{f.detail}</p>
-                  </li>
-                ))}
-              </ul>
+            <div className="vsd__col">
+              <h3>Nur gesprochen</h3>
+              <FindingList items={spoken} empty="Keine reinen Sprachfunde." />
+              <h3 className="vsd__subhead">KI zusätzlich gefunden</h3>
+              <FindingList items={kiExtra} empty="Keine KI-Zusatzfunde." />
             </div>
           </div>
+
+          <section className="vsd__norms" aria-label="Normen-Check auch ohne Ansage">
+            <header className="vsd__norms-head">
+              <h3>Normen-Check (auch ohne Ansage)</h3>
+              <p>
+                Vergessen abfangen: Löscherzahl ASR, Schilder über Notausgängen, Prüffristen,
+                RWA — aus hinterlegter Wissensbasis.
+              </p>
+            </header>
+            <ul className="vsd__findings vsd__findings--norms">
+              {MOCK_NORMEN_CHECK.map((n) => (
+                <li key={n.id} className={statusClass(n.status)}>
+                  <div className="vsd-finding__top">
+                    <strong>{n.title}</strong>
+                    <span>{statusLabel(n.status)}</span>
+                  </div>
+                  <p>{n.detail}</p>
+                  <p className="vsd-finding__refs">
+                    {n.refs.join(' · ')}
+                    {n.ruleIds.length ? ` · Regeln: ${n.ruleIds.join(', ')}` : ''}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
       ) : null}
     </section>
