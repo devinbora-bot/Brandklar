@@ -23,9 +23,28 @@ export type ExtinguisherByArea = {
   einbauDevices: number
 }
 
+export type CompareStatus = 'ok' | 'abweichung' | 'fehlt' | 'info'
+
+export type CompareRow = {
+  id: string
+  label: string
+  konzept: string
+  konzeptSource: string
+  plan: string
+  planSource: string
+  abnahme: string
+  abnahmeSource: string
+  status: CompareStatus
+  /** Kurzgrund für Mangel */
+  gapNote?: string
+}
+
 export type QuantitySnapshot = {
   required: QuantityItem[]
   existing: QuantityItem[]
+  fromPlans: QuantityItem[]
+  fromAbnahme: QuantityItem[]
+  compareRows: CompareRow[]
   summaryLines: string[]
   hallLengthM: number | null
   hallWidthM: number | null
@@ -326,8 +345,7 @@ export function extractRequiredFromConcept(konzeptText: string): {
   }
 }
 
-/** Pläne + Abnahme → vorhandene Mengen */
-export function extractExistingFromPlans(planEg: string, planOg: string, abnahme: string): QuantityItem[] {
+export function extractFromPlans(planEg: string, planOg: string): QuantityItem[] {
   const items: QuantityItem[] = []
 
   const outerTors = new Set(
@@ -340,13 +358,13 @@ export function extractExistingFromPlans(planEg: string, planOg: string, abnahme
     items.push(
       item({
         id: 'ist-tore',
-        label: 'Außentore im EG-Grundriss',
+        label: 'Außentore',
         value: `${outerTors.size} Stück (Tor ${[...outerTors].sort((a, b) => +a - +b).join(', ')})`,
         numeric: outerTors.size,
         unit: 'Stück',
         evidence: 'dokumenttext',
         source: 'Plan EG · CAD-Text',
-        detail: 'Tore ≠ RWA/Wärmeabzug; Brandschutztore trennen Abschnitte.',
+        detail: 'Tore ≠ RWA; Brandschutztore trennen Abschnitte.',
       }),
     )
   }
@@ -354,7 +372,7 @@ export function extractExistingFromPlans(planEg: string, planOg: string, abnahme
     items.push(
       item({
         id: 'ist-innentore',
-        label: 'Innentore im EG-Grundriss',
+        label: 'Innentore',
         value: `${innerTors.size} Stück`,
         numeric: innerTors.size,
         unit: 'Stück',
@@ -369,7 +387,7 @@ export function extractExistingFromPlans(planEg: string, planOg: string, abnahme
     items.push(
       item({
         id: 'ist-rwa-plan',
-        label: 'Oberlichter mit RWA (OG-Plan)',
+        label: 'RWA (Oberlichter)',
         value: `${rwaRoof} Stück`,
         numeric: rwaRoof,
         unit: 'Stück',
@@ -384,7 +402,7 @@ export function extractExistingFromPlans(planEg: string, planOg: string, abnahme
     items.push(
       item({
         id: 'ist-bsv',
-        label: 'Brandschutzverglasung (OG-Plan)',
+        label: 'Brandschutzverglasung',
         value: `${bsv}× beschriftet`,
         numeric: bsv,
         unit: 'Beschriftungen',
@@ -394,13 +412,31 @@ export function extractExistingFromPlans(planEg: string, planOg: string, abnahme
     )
   }
 
-  // Abnahme OCR: RWA-Klappen
+  const flPlan = [...(planEg + '\n' + planOg).matchAll(/Feuerlöscher/gi)].length
+  items.push(
+    item({
+      id: 'ist-feuerloescher',
+      label: 'Feuerlöscher',
+      value: flPlan > 0 ? `${flPlan}× Textstelle(n), keine Stückzahl` : 'nicht aus Plantext lesbar',
+      numeric: null,
+      unit: '—',
+      evidence: 'dokumenttext',
+      source: 'Plan EG/OG',
+      detail: 'Stückzahl nicht im CAD-Text — Abgleich über Video/ASR.',
+    }),
+  )
+
+  return items
+}
+
+export function extractFromAbnahme(abnahme: string): QuantityItem[] {
+  const items: QuantityItem[] = []
   const rwaAb = abnahme.match(/(\d+)\s*x\s*RwA[^\n]*/i) || abnahme.match(/(\d+)\s*x\s*RWA[^\n]*/i)
   if (rwaAb) {
     items.push(
       item({
         id: 'ist-rwa-abnahme',
-        label: 'RWA-Lüftungsklappen (Abnahme)',
+        label: 'RWA-Lüftungsklappen',
         value: `${rwaAb[1]} Stück`,
         numeric: Number(rwaAb[1]),
         unit: 'Stück',
@@ -411,13 +447,12 @@ export function extractExistingFromPlans(planEg: string, planOg: string, abnahme
     )
   }
 
-  // Lichtbänder / LB aus Abnahme
   const lb = abnahme.match(/(\d+)\s*LB\s/i)
   if (lb) {
     items.push(
       item({
         id: 'ist-lb',
-        label: 'Lichtbänder LB (Abnahme)',
+        label: 'Lichtbänder LB',
         value: `${lb[1]} Stück`,
         numeric: Number(lb[1]),
         unit: 'Stück',
@@ -427,23 +462,170 @@ export function extractExistingFromPlans(planEg: string, planOg: string, abnahme
     )
   }
 
-  // Feuerlöscher auf Plänen? meist nur „exemplarisch“ im Konzept — Plans oft ohne Stückzahl
-  if (!/Feuerlöscher/i.test(planEg + planOg)) {
+  if (!rwaAb && !lb && abnahme.trim()) {
     items.push(
       item({
-        id: 'ist-feuerloescher',
-        label: 'Feuerlöscher in Grundrissen',
-        value: 'nicht aus Plantext lesbar',
+        id: 'ist-abnahme-meta',
+        label: 'Abnahme gelesen',
+        value: 'Positionen unklar',
         numeric: null,
         unit: '—',
-        evidence: 'dokumenttext',
-        source: 'Plan EG/OG',
-        detail: 'Keine Stückzahl im CAD-Text — Abgleich über LE/ASR und Video.',
+        evidence: 'ocr',
+        source: 'Abnahmeunterlagen',
       }),
     )
   }
 
   return items
+}
+
+/** @deprecated use extractFromPlans + extractFromAbnahme */
+export function extractExistingFromPlans(
+  planEg: string,
+  planOg: string,
+  abnahme: string,
+): QuantityItem[] {
+  return [...extractFromPlans(planEg, planOg), ...extractFromAbnahme(abnahme)]
+}
+
+function buildCompareRows(
+  required: QuantityItem[],
+  fromPlans: QuantityItem[],
+  fromAbnahme: QuantityItem[],
+  byArea: ExtinguisherByArea | null,
+): CompareRow[] {
+  const planRwa = fromPlans.find((i) => i.id === 'ist-rwa-plan')
+  const abRwa = fromAbnahme.find((i) => i.id === 'ist-rwa-abnahme')
+  const reqRwa = required.find((i) => i.id === 'req-rwa')
+  const planTore = fromPlans.find((i) => i.id === 'ist-tore')
+  const planInnen = fromPlans.find((i) => i.id === 'ist-innentore')
+  const planBsv = fromPlans.find((i) => i.id === 'ist-bsv')
+  const reqBst = required.find((i) => i.id === 'req-brandschutztuer')
+  const planFl = fromPlans.find((i) => i.id === 'ist-feuerloescher')
+  const abLb = fromAbnahme.find((i) => i.id === 'ist-lb')
+
+  const rows: CompareRow[] = []
+
+  // RWA
+  {
+    const soll = reqRwa?.numeric ?? null
+    const p = planRwa?.numeric ?? null
+    const a = abRwa?.numeric ?? null
+    const ist = a ?? p
+    let status: CompareStatus = 'info'
+    let gapNote: string | undefined
+    if (soll != null && ist != null && ist < soll) {
+      status = 'abweichung'
+      gapNote = `Konzept ${soll} · Plan ${p ?? '—'} · Abnahme ${a ?? '—'} → Unterdeckung`
+    } else if (soll != null && ist == null) {
+      status = 'fehlt'
+      gapNote = 'Ist in Plänen/Abnahme nicht belegt'
+    } else if (soll != null && ist != null && ist >= soll) {
+      status = 'ok'
+    }
+    rows.push({
+      id: 'cmp-rwa',
+      label: 'RWA-Geräte',
+      konzept: reqRwa?.value ?? '—',
+      konzeptSource: reqRwa?.source ?? 'Konzept',
+      plan: planRwa?.value ?? 'nicht erkannt',
+      planSource: planRwa?.source ?? 'Plan OG',
+      abnahme: abRwa?.value ?? 'nicht erkannt',
+      abnahmeSource: abRwa?.source ?? 'Abnahme',
+      status,
+      gapNote,
+    })
+  }
+
+  // Tore (kein RWA)
+  rows.push({
+    id: 'cmp-tore',
+    label: 'Außentore (nicht RWA)',
+    konzept: 'nicht als RWA-Soll geführt',
+    konzeptSource: 'Konzept · Abschottung/Erschließung',
+    plan: planTore?.value ?? 'nicht erkannt',
+    planSource: planTore?.source ?? 'Plan EG',
+    abnahme: '—',
+    abnahmeSource: 'Abnahme (keine Tor-Stückliste)',
+    status: planTore ? 'info' : 'fehlt',
+    gapNote: planTore
+      ? 'Tore separat von RWA prüfen (Brandabschnitt/Erschließung).'
+      : 'Keine Außentore im Plantext erkannt.',
+  })
+
+  if (planInnen) {
+    rows.push({
+      id: 'cmp-innentore',
+      label: 'Innentore',
+      konzept: '—',
+      konzeptSource: 'Konzept',
+      plan: planInnen.value,
+      planSource: planInnen.source,
+      abnahme: '—',
+      abnahmeSource: 'Abnahme',
+      status: 'info',
+    })
+  }
+
+  // Brandschutztüren / Verglasung
+  {
+    const status: CompareStatus =
+      reqBst && !planBsv ? 'fehlt' : reqBst || planBsv ? 'info' : 'info'
+    rows.push({
+      id: 'cmp-bst',
+      label: 'Brandschutztüren / -verglasung',
+      konzept: reqBst?.value ?? '—',
+      konzeptSource: reqBst?.source ?? 'Konzept',
+      plan: planBsv?.value ?? 'keine Beschriftung erkannt',
+      planSource: planBsv?.source ?? 'Plan OG',
+      abnahme: '—',
+      abnahmeSource: 'Abnahme',
+      status,
+      gapNote:
+        status === 'fehlt'
+          ? 'Konzept nennt Feuerschutzabschlüsse; im Plan keine klare Brandschutzverglasung/-tür-Stückzahl.'
+          : 'Separat von RWA; Funktion vor Ort prüfen.',
+    })
+  }
+
+  // Feuerlöscher
+  {
+    const sollTxt = byArea
+      ? `Halle ca. ${byArea.halleDevices} / Büro ca. ${byArea.bueroDevices}` +
+        (byArea.einbauDevices ? ` / Einbau ca. ${byArea.einbauDevices}` : '')
+      : '—'
+    rows.push({
+      id: 'cmp-fl',
+      label: 'Feuerlöscher',
+      konzept: sollTxt,
+      konzeptSource: 'Konzept · Tabelle 20 (LE→Geräte, Heuristik)',
+      plan: planFl?.value ?? 'nicht erkannt',
+      planSource: planFl?.source ?? 'Plan EG/OG',
+      abnahme: 'keine Löscher-Positionen erkannt',
+      abnahmeSource: 'Abnahme',
+      status: 'fehlt',
+      gapNote:
+        'Ist-Stückzahl nicht aus Plan/Abnahme lesbar — Abgleich erst mit Begehungsvideo (ASR A2.2).',
+    })
+  }
+
+  // Lichtbänder Abnahme (Zusatz)
+  if (abLb) {
+    rows.push({
+      id: 'cmp-lb',
+      label: 'Lichtbänder (Abnahme)',
+      konzept: 'kein RWA-Ersatz',
+      konzeptSource: 'Konzept',
+      plan: '—',
+      planSource: 'Plan',
+      abnahme: abLb.value,
+      abnahmeSource: abLb.source,
+      status: 'info',
+      gapNote: 'Montagepositionen aus Abnahme — nicht mit RWA-Soll verrechnen.',
+    })
+  }
+
+  return rows
 }
 
 export function buildQuantitySnapshot(
@@ -453,7 +635,9 @@ export function buildQuantitySnapshot(
   abnahme: string,
 ): QuantitySnapshot {
   const req = extractRequiredFromConcept(konzept)
-  const existing = extractExistingFromPlans(planEg, planOg, abnahme)
+  const fromPlans = extractFromPlans(planEg, planOg)
+  const fromAbnahme = extractFromAbnahme(abnahme)
+  const existing = [...fromPlans, ...fromAbnahme]
 
   const byArea: ExtinguisherByArea | null =
     req.leHalle != null
@@ -467,6 +651,8 @@ export function buildQuantitySnapshot(
         }
       : null
 
+  const compareRows = buildCompareRows(req.items, fromPlans, fromAbnahme, byArea)
+
   const summaryLines: string[] = []
   if (byArea) {
     summaryLines.push(
@@ -477,24 +663,21 @@ export function buildQuantitySnapshot(
         '.',
     )
   }
-  const rwa = req.items.find((i) => i.id === 'req-rwa')
-  if (rwa?.numeric != null) {
+  const gaps = compareRows.filter((r) => r.status === 'abweichung' || r.status === 'fehlt')
+  if (gaps.length) {
     summaryLines.push(
-      `Laut Konzept: ${rwa.numeric} RWA-Geräte` +
-        (rwa.detail ? ` (${rwa.detail})` : '') +
-        '.',
+      `Abgleich Konzept ↔ Pläne ↔ Abnahme: ${gaps.length} Abweichung(en)/Lücke(n) — Details in der Gegenüberstellung.`,
     )
-  }
-  const bst = req.items.find((i) => i.id === 'req-brandschutztuer')
-  if (bst) {
-    summaryLines.push(
-      `Brandschutztüren/Feuerschutzabschlüsse laut Konzept separat ausgewiesen (nicht als RWA).`,
-    )
+  } else {
+    summaryLines.push('Abgleich Konzept ↔ Pläne ↔ Abnahme ohne kritische Mengendifferenz in den lesbaren Feldern.')
   }
 
   return {
     required: req.items,
     existing,
+    fromPlans,
+    fromAbnahme,
+    compareRows,
     summaryLines,
     hallLengthM: req.hallLengthM,
     hallWidthM: req.hallWidthM,

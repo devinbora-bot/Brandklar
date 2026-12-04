@@ -1,5 +1,5 @@
 import type { Finding, Severity } from '../types'
-import type { QuantitySnapshot } from '../quantityExtract'
+import type { CompareRow, QuantitySnapshot } from '../quantityExtract'
 import { BRANDSCHUTZ_REGELN, getRule, KNOWLEDGE_META } from './regeln'
 import type { KnowledgeRule } from './types'
 
@@ -115,6 +115,35 @@ export function findingFeuerloescherBedarf(
     detail: `${detail} ${getRule('fl-le-bedarf')?.rule ?? ''}`,
     evidence: 'ocr',
     ruleId: 'fl-le-bedarf',
+    source: 'konzept',
+  })
+}
+
+/** Abweichung/Lücke aus Gegenüberstellung Konzept · Pläne · Abnahme */
+export function findingFromCompareRow(hall: string, row: CompareRow): ExpertFinding | null {
+  if (row.status !== 'abweichung' && row.status !== 'fehlt') return null
+  const sources = `Quellen: Konzept — ${row.konzeptSource}; Pläne — ${row.planSource}; Abnahme — ${row.abnahmeSource}.`
+  const table = `Gegenüberstellung: Konzept „${row.konzept}“ · Pläne „${row.plan}“ · Abnahme „${row.abnahme}“.`
+  const severity: Severity = row.id === 'cmp-rwa' || row.id === 'cmp-fl' ? 'kritisch' : 'hinweis'
+  const ruleId =
+    row.id === 'cmp-rwa'
+      ? 'rwa-soll-ist'
+      : row.id === 'cmp-fl'
+        ? 'fl-le-bedarf'
+        : row.id === 'cmp-bst'
+          ? 'bst-selbstschliessend'
+          : 'beg-konzept-abgleich'
+  return enrich({
+    id: `doc-gap-${row.id}`,
+    title:
+      row.status === 'abweichung'
+        ? `Abweichung: ${row.label}`
+        : `Lücke im Dokumentenabgleich: ${row.label}`,
+    severity,
+    location: hall,
+    detail: `${row.gapNote ?? ''} ${table} ${sources}`,
+    evidence: 'dokumenttext',
+    ruleId,
     source: 'konzept',
   })
 }

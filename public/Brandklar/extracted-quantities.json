@@ -108,17 +108,17 @@
   "existing": [
     {
       "id": "ist-tore",
-      "label": "Außentore im EG-Grundriss",
+      "label": "Außentore",
       "value": "6 Stück (Tor 1, 2, 3, 4, 5, 6)",
       "numeric": 6,
       "unit": "Stück",
       "evidence": "dokumenttext",
       "source": "Plan EG · CAD-Text",
-      "detail": "Tore ≠ RWA/Wärmeabzug; Brandschutztore trennen Abschnitte."
+      "detail": "Tore ≠ RWA; Brandschutztore trennen Abschnitte."
     },
     {
       "id": "ist-innentore",
-      "label": "Innentore im EG-Grundriss",
+      "label": "Innentore",
       "value": "5 Stück",
       "numeric": 5,
       "unit": "Stück",
@@ -127,7 +127,7 @@
     },
     {
       "id": "ist-rwa-plan",
-      "label": "Oberlichter mit RWA (OG-Plan)",
+      "label": "RWA (Oberlichter)",
       "value": "3 Stück",
       "numeric": 3,
       "unit": "Stück",
@@ -136,7 +136,7 @@
     },
     {
       "id": "ist-bsv",
-      "label": "Brandschutzverglasung (OG-Plan)",
+      "label": "Brandschutzverglasung",
       "value": "2× beschriftet",
       "numeric": 2,
       "unit": "Beschriftungen",
@@ -144,8 +144,18 @@
       "source": "Plan OG · CAD-Text"
     },
     {
+      "id": "ist-feuerloescher",
+      "label": "Feuerlöscher",
+      "value": "nicht aus Plantext lesbar",
+      "numeric": null,
+      "unit": "—",
+      "evidence": "dokumenttext",
+      "source": "Plan EG/OG",
+      "detail": "Stückzahl nicht im CAD-Text — Abgleich über Video/ASR."
+    },
+    {
       "id": "ist-rwa-abnahme",
-      "label": "RWA-Lüftungsklappen (Abnahme)",
+      "label": "RWA-Lüftungsklappen",
       "value": "3 Stück",
       "numeric": 3,
       "unit": "Stück",
@@ -155,28 +165,160 @@
     },
     {
       "id": "ist-lb",
-      "label": "Lichtbänder LB (Abnahme)",
+      "label": "Lichtbänder LB",
       "value": "17 Stück",
       "numeric": 17,
       "unit": "Stück",
       "evidence": "ocr",
       "source": "Abnahmeunterlagen · Positionszeile"
+    }
+  ],
+  "fromPlans": [
+    {
+      "id": "ist-tore",
+      "label": "Außentore",
+      "value": "6 Stück (Tor 1, 2, 3, 4, 5, 6)",
+      "numeric": 6,
+      "unit": "Stück",
+      "evidence": "dokumenttext",
+      "source": "Plan EG · CAD-Text",
+      "detail": "Tore ≠ RWA; Brandschutztore trennen Abschnitte."
+    },
+    {
+      "id": "ist-innentore",
+      "label": "Innentore",
+      "value": "5 Stück",
+      "numeric": 5,
+      "unit": "Stück",
+      "evidence": "dokumenttext",
+      "source": "Plan EG · CAD-Text"
+    },
+    {
+      "id": "ist-rwa-plan",
+      "label": "RWA (Oberlichter)",
+      "value": "3 Stück",
+      "numeric": 3,
+      "unit": "Stück",
+      "evidence": "dokumenttext",
+      "source": "Plan OG · CAD-Text"
+    },
+    {
+      "id": "ist-bsv",
+      "label": "Brandschutzverglasung",
+      "value": "2× beschriftet",
+      "numeric": 2,
+      "unit": "Beschriftungen",
+      "evidence": "dokumenttext",
+      "source": "Plan OG · CAD-Text"
     },
     {
       "id": "ist-feuerloescher",
-      "label": "Feuerlöscher in Grundrissen",
+      "label": "Feuerlöscher",
       "value": "nicht aus Plantext lesbar",
       "numeric": null,
       "unit": "—",
       "evidence": "dokumenttext",
       "source": "Plan EG/OG",
-      "detail": "Keine Stückzahl im CAD-Text — Abgleich über LE/ASR und Video."
+      "detail": "Stückzahl nicht im CAD-Text — Abgleich über Video/ASR."
+    }
+  ],
+  "fromAbnahme": [
+    {
+      "id": "ist-rwa-abnahme",
+      "label": "RWA-Lüftungsklappen",
+      "value": "3 Stück",
+      "numeric": 3,
+      "unit": "Stück",
+      "evidence": "ocr",
+      "source": "Abnahmeunterlagen · Positionszeile",
+      "detail": "3x RwA- Lüftungsklp 200/100 VK"
+    },
+    {
+      "id": "ist-lb",
+      "label": "Lichtbänder LB",
+      "value": "17 Stück",
+      "numeric": 17,
+      "unit": "Stück",
+      "evidence": "ocr",
+      "source": "Abnahmeunterlagen · Positionszeile"
+    }
+  ],
+  "compareRows": [
+    {
+      "id": "cmp-rwa",
+      "label": "RWA-Geräte",
+      "konzept": "4 Stück",
+      "konzeptSource": "Brandschutzkonzept · Tabelle 17 (Auslösegruppen / Zonen)",
+      "plan": "3 Stück",
+      "planSource": "Plan OG · CAD-Text",
+      "abnahme": "3 Stück",
+      "abnahmeSource": "Abnahmeunterlagen · Positionszeile",
+      "status": "abweichung",
+      "gapNote": "Konzept 4 · Plan 3 · Abnahme 3 → Unterdeckung"
+    },
+    {
+      "id": "cmp-tore",
+      "label": "Außentore (nicht RWA)",
+      "konzept": "nicht als RWA-Soll geführt",
+      "konzeptSource": "Konzept · Abschottung/Erschließung",
+      "plan": "6 Stück (Tor 1, 2, 3, 4, 5, 6)",
+      "planSource": "Plan EG · CAD-Text",
+      "abnahme": "—",
+      "abnahmeSource": "Abnahme (keine Tor-Stückliste)",
+      "status": "info",
+      "gapNote": "Tore separat von RWA prüfen (Brandabschnitt/Erschließung)."
+    },
+    {
+      "id": "cmp-innentore",
+      "label": "Innentore",
+      "konzept": "—",
+      "konzeptSource": "Konzept",
+      "plan": "5 Stück",
+      "planSource": "Plan EG · CAD-Text",
+      "abnahme": "—",
+      "abnahmeSource": "Abnahme",
+      "status": "info"
+    },
+    {
+      "id": "cmp-bst",
+      "label": "Brandschutztüren / -verglasung",
+      "konzept": "2× Feuerschutztür genannt",
+      "konzeptSource": "Brandschutzkonzept · Abschottung / Konzeptpläne",
+      "plan": "2× beschriftet",
+      "planSource": "Plan OG · CAD-Text",
+      "abnahme": "—",
+      "abnahmeSource": "Abnahme",
+      "status": "info",
+      "gapNote": "Separat von RWA; Funktion vor Ort prüfen."
+    },
+    {
+      "id": "cmp-fl",
+      "label": "Feuerlöscher",
+      "konzept": "Halle ca. 9 / Büro ca. 9 / Einbau ca. 2",
+      "konzeptSource": "Konzept · Tabelle 20 (LE→Geräte, Heuristik)",
+      "plan": "nicht aus Plantext lesbar",
+      "planSource": "Plan EG/OG",
+      "abnahme": "keine Löscher-Positionen erkannt",
+      "abnahmeSource": "Abnahme",
+      "status": "fehlt",
+      "gapNote": "Ist-Stückzahl nicht aus Plan/Abnahme lesbar — Abgleich erst mit Begehungsvideo (ASR A2.2)."
+    },
+    {
+      "id": "cmp-lb",
+      "label": "Lichtbänder (Abnahme)",
+      "konzept": "kein RWA-Ersatz",
+      "konzeptSource": "Konzept",
+      "plan": "—",
+      "planSource": "Plan",
+      "abnahme": "17 Stück",
+      "abnahmeSource": "Abnahmeunterlagen · Positionszeile",
+      "status": "info",
+      "gapNote": "Montagepositionen aus Abnahme — nicht mit RWA-Soll verrechnen."
     }
   ],
   "summaryLines": [
     "Laut Konzept brauchst du ca. 9 Feuerlöscher in der Halle (54 LE) und ca. 9 Feuerlöscher im Büro (51 LE), plus ca. 2 im Einbau (9 LE).",
-    "Laut Konzept: 4 RWA-Geräte (4 Auslösegruppen à 1 RWA-Gerät (Tabelle 17)).",
-    "Brandschutztüren/Feuerschutzabschlüsse laut Konzept separat ausgewiesen (nicht als RWA)."
+    "Abgleich Konzept ↔ Pläne ↔ Abnahme: 2 Abweichung(en)/Lücke(n) — Details in der Gegenüberstellung."
   ],
   "hallLengthM": 86.5,
   "hallWidthM": 24,

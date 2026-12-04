@@ -5,6 +5,7 @@ export {
   findingBrandschutztuer,
   findingFeuerloescherBedarf,
   findingFluchtBlockiert,
+  findingFromCompareRow,
   findingMetaQuellen,
   findingRwaGap,
   findingSchilderGemischt,
