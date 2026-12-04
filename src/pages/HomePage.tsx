@@ -443,9 +443,16 @@ export function HomePage() {
       </section>
 
       <section className="akten-panel" aria-label="Protokolle">
-        <h2>Protokolle</h2>
+        <div className="akten-panel__head">
+          <h2>Protokolle</h2>
+          <button type="button" className="btn btn--primary" onClick={() => navigate('/protokoll')}>
+            Begehungsprotokoll öffnen
+          </button>
+        </div>
         {protokolle.length === 0 ? (
-          <p className="akten-empty">Nach der Analyse speicherst du hier den Mängelbericht.</p>
+          <p className="akten-empty">
+            Vorlage-Ansicht unter /protokoll · Nach der Analyse speicherst du hier den Mängelbericht.
+          </p>
         ) : (
           <ul className="akten-list">
             {protokolle.map((p) => {
@@ -453,13 +460,17 @@ export function HomePage() {
               const openMaengel = p.maengel.filter((m) => m.status !== 'erledigt').length
               return (
                 <li key={p.id} className="akten-list__item">
-                  <div className="akten-list__main">
+                  <button
+                    type="button"
+                    className="akten-list__main"
+                    onClick={() => navigate('/protokoll')}
+                  >
                     <strong>{p.title}</strong>
                     <span>
                       {c?.name ?? 'Akte'} · {p.analyzedAt} · {p.scoreLabel}
                       {openMaengel ? ` · ${openMaengel} offen` : ' · Mängel erledigt'}
                     </span>
-                  </div>
+                  </button>
                 </li>
               )
             })}
