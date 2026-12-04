@@ -9,8 +9,10 @@ type IsoSafetySymbolProps = {
 /** Echte Schilder-/Produkt-Assets (Store → public). Weitere Typen folgen per Upload. */
 export const ISO_SIGN_ASSETS: Partial<Record<PlanSymbolKind, string>> = {
   feuerloescher: '/Brandklar/iso-schilder/feuerloescher-f001.png',
+  feuerloescher_fahrbar: '/Brandklar/iso-schilder/feuerloescher-fahrbar-f009.png',
   rwa_geraet: '/Brandklar/iso-schilder/rwa-rauchabzugsgeraet.png',
   rwa_notausloeser: '/Brandklar/iso-schilder/rwa-notausloesestation.jpg',
+  notausgang: '/Brandklar/iso-schilder/notausgang-e002.png',
 }
 
 /**
@@ -30,26 +32,6 @@ export function IsoSafetySymbol({ symbol, size = 40, className }: IsoSafetySymbo
         title={`${isoCodeHint(symbol)} · ${isoSignLabel(symbol)}`}
         draggable={false}
       />
-    )
-  }
-
-  if (symbol === 'notausgang') {
-    return (
-      <svg
-        className={className}
-        width={size}
-        height={size}
-        viewBox="0 0 100 100"
-        role="img"
-        aria-label="ISO 7010 E002 Notausgang"
-      >
-        <title>ISO 7010 E002 · Notausgang</title>
-        <rect width="100" height="100" rx="4" fill="#007A33" />
-        <path fill="#fff" d="M12 18h22v64H12V18zm5 5v54h12V23H17z" />
-        <circle cx="48" cy="30" r="7" fill="#fff" />
-        <path fill="#fff" d="M42 38h12l3 14 10 5-3 6-9-4-3 12h-8l3-14-8-6 3-13z" />
-        <path fill="#fff" d="M58 68h22v7H70l10 9-6 5-16-15 6-6z" />
-      </svg>
     )
   }
 
@@ -77,6 +59,7 @@ export function IsoSafetySymbol({ symbol, size = 40, className }: IsoSafetySymbo
 
 export function isoSignLabel(symbol: PlanSymbolKind): string {
   if (symbol === 'feuerloescher') return 'Feuerlöscher'
+  if (symbol === 'feuerloescher_fahrbar') return 'Fahrbarer Feuerlöscher'
   if (symbol === 'rwa_geraet') return 'RWA-Rauchabzugsgerät'
   if (symbol === 'rwa_notausloeser') return 'RWA-Notauslöser'
   if (symbol === 'notausgang') return 'Notausgang'
@@ -85,6 +68,7 @@ export function isoSignLabel(symbol: PlanSymbolKind): string {
 
 export function isoCodeHint(symbol: PlanSymbolKind): string {
   if (symbol === 'feuerloescher') return 'DIN EN ISO 7010 F001 · marahrens SKN255.02.202'
+  if (symbol === 'feuerloescher_fahrbar') return 'DIN EN ISO 7010 F009'
   if (symbol === 'rwa_geraet') return 'Rauch- und Wärmeabzugseinrichtung · Dreifke'
   if (symbol === 'rwa_notausloeser') return 'RWA-Notauslösestation · Schnürle'
   if (symbol === 'notausgang') return 'DIN EN ISO 7010 E002'

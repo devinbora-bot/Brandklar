@@ -4,6 +4,7 @@ export type PlanFindKind = 'gefunden' | 'vergessen' | 'prueffrist'
 
 export type PlanSymbolKind =
   | 'feuerloescher'
+  | 'feuerloescher_fahrbar'
   | 'rwa_geraet'
   | 'rwa_notausloeser'
   | 'notausgang'
@@ -114,6 +115,24 @@ export const PLAN2D_SPOTS: PlanFindSpot[] = [
     },
   },
   {
+    id: 'fl-fahrbar',
+    label: 'Fahrbarer Feuerlöscher',
+    kind: 'gefunden',
+    symbol: 'feuerloescher_fahrbar',
+    x: 35,
+    y: 78,
+    detail: 'Frei im Raum · fahrbar F009',
+    plaque: 'CO₂ fahrbar · F009',
+    due: '08.2026',
+    video: {
+      seen: true,
+      typeLabel: 'Fahrbarer Feuerlöscher (ISO F009)',
+      plaque: 'WHEELED EXTINGUISHER · NEXT: AUG 2026',
+      due: '08.2026',
+      note: 'Fahrgerät im Video erkannt · Schild F009',
+    },
+  },
+  {
     id: 'rwa-notausloeser',
     label: 'RWA-Notauslösestation',
     kind: 'gefunden',
@@ -182,6 +201,7 @@ export function findKindColor(kind: PlanFindKind): string {
 
 export function symbolShort(symbol: PlanSymbolKind): string {
   if (symbol === 'feuerloescher') return 'FL'
+  if (symbol === 'feuerloescher_fahrbar') return 'F009'
   if (symbol === 'rwa_geraet') return 'RWA'
   if (symbol === 'rwa_notausloeser') return 'NAU'
   if (symbol === 'notausgang') return 'NA'
@@ -190,6 +210,7 @@ export function symbolShort(symbol: PlanSymbolKind): string {
 
 export function symbolTitle(symbol: PlanSymbolKind): string {
   if (symbol === 'feuerloescher') return 'Feuerlöscher'
+  if (symbol === 'feuerloescher_fahrbar') return 'Fahrbarer Feuerlöscher'
   if (symbol === 'rwa_geraet') return 'RWA-Rauchabzugsgerät'
   if (symbol === 'rwa_notausloeser') return 'RWA-Notauslöser'
   if (symbol === 'notausgang') return 'Notausgang'

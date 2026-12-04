@@ -21,6 +21,7 @@ type FloorPlan2DProps = {
 
 const LEGEND_SYMBOLS: PlanSymbolKind[] = [
   'feuerloescher',
+  'feuerloescher_fahrbar',
   'rwa_geraet',
   'rwa_notausloeser',
   'notausgang',
