@@ -1,4 +1,16 @@
-/** Kundenakte — Guepardo-Strukturmuster (ohne echte Kundendaten) */
+/** Adressen nach Guepardo-Schema (ohne echte Kundendaten) */
+
+export type AddressTypeCode = 'C' | 'S' | 'O' | 'I' | 'M'
+
+export type AddressTypeLabel = 'Kunde' | 'Lieferant' | 'Objekt' | 'Intern' | 'Sonstige'
+
+export const ADDRESS_TYPES: { code: AddressTypeCode; label: AddressTypeLabel }[] = [
+  { code: 'C', label: 'Kunde' },
+  { code: 'S', label: 'Lieferant' },
+  { code: 'O', label: 'Objekt' },
+  { code: 'I', label: 'Intern' },
+  { code: 'M', label: 'Sonstige' },
+]
 
 export type AkteAddress = {
   id: string
@@ -6,18 +18,25 @@ export type AkteAddress = {
   street: string
   zip: string
   city: string
+  country?: string
   /** optional externe ID (Schema-Platzhalter) */
   externalId?: string
   objectNr?: string
+  customerNo?: string
 }
 
+/** Adresse = zentrale Entität (Guepardo Addresses); Typ Kunde/Objekt/… */
 export type AkteCustomer = {
   id: string
   name: string
+  shortName?: string
+  addressType: AddressTypeCode
   contactNote?: string
   addresses: AkteAddress[]
   externalId?: string
   phone?: string
+  mobile?: string
+  active?: boolean
   updatedAt: string
   createdAt: string
   /** Demo-Kennzeichnung — nie echte FileMaker-Personen */
@@ -88,29 +107,43 @@ export type AktenStoreState = {
   historie: HistorieEntry[]
 }
 
-/** Nur Feldstruktur — keine Personen/Firmen aus FileMaker */
 export type GuepardoSchemaPattern = {
-  source: 'guepardo-structure-only'
+  source: string
   note: string
+  addressTypes: { code: AddressTypeCode; label: AddressTypeLabel }[]
   addressFields: string[]
+  listColumns: string[]
   objectFields: string[]
   appointmentFields: string[]
+  workflow?: { open: string; create: string }
 }
 
 export const GUEPARDO_SCHEMA: GuepardoSchemaPattern = {
-  source: 'guepardo-structure-only',
-  note: 'Nur Cacheln-/Listen-Muster aus Guepardo (Adressen-Felder). Keine echten Kundendaten.',
+  source: 'filemaker-guepardo',
+  note: 'Nur Struktur — keine echten Kundendaten.',
+  addressTypes: ADDRESS_TYPES,
   addressFields: [
-    'Kunde',
-    'Kunde Nr.',
+    'Name',
+    'Name kurz',
+    'Adr.Typ',
     'Straße',
     'PLZ',
     'Ort',
+    'Land',
+    'Kunde Nr.',
     'Objekt Nr.',
     'Telefon',
     'Mobil',
-    'Name kurz',
   ],
+  listColumns: ['Name', 'Adr.Typ', 'Straße', 'Land', 'PLZ', 'Ort', 'Telefon', 'Kunde Nr.'],
   objectFields: ['Objekt', 'Objekt Nr.', 'Adresse', 'Anlage'],
   appointmentFields: ['Termin', 'Datum', 'Kunde', 'Objekt', 'Prüftermin', 'Status'],
+  workflow: {
+    open: 'Hauptmenü → Adressen → Filter/Liste → Detail',
+    create: 'Adressen → Plus (+) → Typ setzen → speichern',
+  },
+}
+
+export function addressTypeLabel(code: AddressTypeCode): AddressTypeLabel {
+  return ADDRESS_TYPES.find((t) => t.code === code)?.label ?? 'Sonstige'
 }

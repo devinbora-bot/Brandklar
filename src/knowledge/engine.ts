@@ -285,15 +285,12 @@ export function checklistHints(
 }
 
 export function toAnalysisFindings(list: ExpertFinding[]): Finding[] {
+  // detail unverändert — Bezug/Evidenz liegen in normRefs/evidence (UI zeigt Badges)
   return list.map(({ evidence, normRefs, ruleId, ...f }) => ({
     ...f,
-    detail:
-      f.detail +
-      (normRefs.length
-        ? ` [Bezug: ${normRefs.join(', ')} · Evidenz: ${evidence}` +
-          (ruleId ? ` · Regel ${ruleId}` : '') +
-          ']'
-        : ` [Evidenz: ${evidence}]`),
+    evidence,
+    normRefs,
+    detail: ruleId && !f.detail.includes(ruleId) ? `${f.detail} (Regel ${ruleId})` : f.detail,
   }))
 }
 

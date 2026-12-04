@@ -1,6 +1,8 @@
 import { useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
+  ADDRESS_TYPES,
+  addressTypeLabel,
   createTermin,
   deleteCustomer,
   formatAddressLine,
@@ -10,6 +12,7 @@ import {
   upsertCustomer,
   upsertFromObjectFolder,
   ensureBegehung,
+  type AddressTypeCode,
   type AkteCustomer,
   type AktenStoreState,
 } from '../akten'
@@ -27,8 +30,11 @@ export function HomePage() {
   const [akten, setAkten] = useState<AktenStoreState>(() => loadAkten())
   const [showForm, setShowForm] = useState(false)
   const [showTermin, setShowTermin] = useState(false)
+  const [typeFilter, setTypeFilter] = useState<AddressTypeCode | 'all'>('all')
   const [form, setForm] = useState({
     name: '',
+    shortName: '',
+    addressType: 'C' as AddressTypeCode,
     street: '',
     zip: '',
     city: '',
@@ -43,13 +49,13 @@ export function HomePage() {
 
   const schema = guepardoSchemaForUi()
   const due = useMemo(() => upcomingDue(akten, 90), [akten])
-  const sortedCustomers = useMemo(
-    () =>
-      [...akten.customers].sort(
-        (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
-      ),
-    [akten.customers],
-  )
+  const sortedCustomers = useMemo(() => {
+    const list = [...akten.customers]
+      .filter((c) => (typeFilter === 'all' ? true : c.addressType === typeFilter))
+      .filter((c) => c.active !== false)
+      .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
+    return list
+  }, [akten.customers, typeFilter])
   const termineSorted = useMemo(
     () => [...akten.termine].sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 8),
     [akten.termine],
@@ -81,19 +87,30 @@ export function HomePage() {
 
   function saveNewCustomer() {
     if (!form.name.trim()) {
-      setError('Kundenname fehlt.')
+      setError('Name fehlt.')
       return
     }
     const { state } = upsertCustomer(akten, {
       name: form.name.startsWith('Demo') ? form.name : `Demo · ${form.name}`,
+      shortName: form.shortName || undefined,
+      addressType: form.addressType,
       street: form.street || 'Musterstraße 1',
       zip: form.zip || '00000',
       city: form.city || 'Musterstadt',
-      contactNote: form.contactNote || 'Demo-Akte',
+      country: 'DE',
+      contactNote: form.contactNote || 'Demo-Adresse (Schema only)',
     })
     setAkten(state)
     setShowForm(false)
-    setForm({ name: '', street: '', zip: '', city: '', contactNote: '' })
+    setForm({
+      name: '',
+      shortName: '',
+      addressType: 'C',
+      street: '',
+      zip: '',
+      city: '',
+      contactNote: '',
+    })
     setError(null)
   }
 
@@ -289,22 +306,65 @@ export function HomePage() {
         ) : null}
       </section>
 
-      <section className="akten-panel" aria-label="Kundenakten">
+      <section className="akten-panel" aria-label="Adressen">
         <div className="akten-panel__head">
-          <h2>Kundenakten</h2>
+          <h2>Adressen</h2>
           <button type="button" className="btn btn--primary btn--small" onClick={() => setShowForm(true)}>
-            Neue Akte
+            Neu (+)
           </button>
+        </div>
+        <div className="helper-row" role="group" aria-label="Adresstyp filtern">
+          <button
+            type="button"
+            className={`chip ${typeFilter === 'all' ? 'chip--on' : ''}`}
+            onClick={() => setTypeFilter('all')}
+          >
+            Alle
+          </button>
+          {ADDRESS_TYPES.map((t) => (
+            <button
+              key={t.code}
+              type="button"
+              className={`chip ${typeFilter === t.code ? 'chip--on' : ''}`}
+              onClick={() => setTypeFilter(t.code)}
+            >
+              {t.label}
+            </button>
+          ))}
         </div>
         {showForm ? (
           <div className="akten-form">
             <div className="field">
-              <label htmlFor="kunde-name">Kunde / Objekt (Demo)</label>
+              <label htmlFor="adr-type">Adr.Typ</label>
+              <select
+                id="adr-type"
+                value={form.addressType}
+                onChange={(e) =>
+                  setForm({ ...form, addressType: e.target.value as AddressTypeCode })
+                }
+              >
+                {ADDRESS_TYPES.map((t) => (
+                  <option key={t.code} value={t.code}>
+                    {t.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="field">
+              <label htmlFor="kunde-name">Name (Demo)</label>
               <input
                 id="kunde-name"
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 placeholder="Demo-Name"
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="kunde-short">Name kurz</label>
+              <input
+                id="kunde-short"
+                value={form.shortName}
+                onChange={(e) => setForm({ ...form, shortName: e.target.value })}
               />
             </div>
             <div className="field">
@@ -353,15 +413,19 @@ export function HomePage() {
                 <button type="button" className="akten-list__main" onClick={() => openBegehung(c)}>
                   <strong>
                     {c.name}
+                    <span className="akten-type"> · {addressTypeLabel(c.addressType)}</span>
                     {c.isDemo !== false ? ' · Demo' : ''}
                   </strong>
-                  <span>{adr ? formatAddressLine(adr) : 'Keine Adresse'}</span>
+                  <span>
+                    {adr ? formatAddressLine(adr) : 'Keine Anschrift'}
+                    {adr?.customerNo ? ` · Nr. ${adr.customerNo}` : ''}
+                  </span>
                   {hist.length ? (
                     <span className="akten-list__meta">
                       Historie: {hist.map((h) => h.title).join(' · ')}
                     </span>
                   ) : (
-                    <span className="akten-list__meta">Akte öffnen → Begehung</span>
+                    <span className="akten-list__meta">Öffnen → Begehung / Termin</span>
                   )}
                 </button>
                 <button
@@ -442,8 +506,8 @@ export function HomePage() {
         />
         {error ? <p className="form-error">{error}</p> : null}
         <p className="demo-note">
-          Guepardo-Struktur: {schema.addressFields.slice(0, 5).join(', ')}… — keine echten
-          Kundendaten.
+          Schema: Adresstypen {schema.addressTypes.map((t) => t.label).join(' · ')}. Workflow:{' '}
+          {schema.workflow?.open ?? 'Adressen'}. Keine echten Kundendaten.
         </p>
       </section>
     </Shell>

@@ -3,7 +3,7 @@ import type { AktenStoreState } from './types'
 
 /**
  * Kein Import echter FileMaker-/Guepardo-Personen oder Firmen.
- * Liefert nur das Struktur-/Cacheln-Muster für die UI.
+ * Schema aus public/filemaker-guepardo/schema-only.json (Struktur only).
  */
 export async function tryImportFileMakerGuepardo(
   current: AktenStoreState,
@@ -13,13 +13,36 @@ export async function tryImportFileMakerGuepardo(
   message: string
   schema: GuepardoSchemaPattern
 }> {
-  // Bewusst kein Fetch von Kundendaten — auch wenn export.json existiert.
+  let schema = GUEPARDO_SCHEMA
+  try {
+    const res = await fetch('/filemaker-guepardo/schema-only.json', { cache: 'no-store' })
+    if (res.ok) {
+      const data = (await res.json()) as {
+        note?: string
+        addressTypes?: GuepardoSchemaPattern['addressTypes']
+        fieldLabels?: { listColumns?: string[]; listFilters?: string[] }
+        workflow?: GuepardoSchemaPattern['workflow']
+      }
+      schema = {
+        ...GUEPARDO_SCHEMA,
+        note: data.note ?? GUEPARDO_SCHEMA.note,
+        addressTypes: data.addressTypes?.length
+          ? (data.addressTypes as GuepardoSchemaPattern['addressTypes'])
+          : GUEPARDO_SCHEMA.addressTypes,
+        listColumns: data.fieldLabels?.listColumns ?? GUEPARDO_SCHEMA.listColumns,
+        addressFields: data.fieldLabels?.listFilters?.slice(0, 12) ?? GUEPARDO_SCHEMA.addressFields,
+        workflow: data.workflow ?? GUEPARDO_SCHEMA.workflow,
+      }
+    }
+  } catch {
+    /* Schema-Fallback */
+  }
   return {
     state: current,
     imported: 0,
     message:
-      'Guepardo: nur Feldstruktur aktiv (Adressen/Objekt/Termin). Keine echten Kundendaten importiert.',
-    schema: GUEPARDO_SCHEMA,
+      'Guepardo-Schema geladen (Adresstypen Kunde/Lieferant/Objekt/Intern/Sonstige). Keine Kundendaten.',
+    schema,
   }
 }
 

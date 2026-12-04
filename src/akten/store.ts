@@ -1,4 +1,5 @@
 import type {
+  AddressTypeCode,
   AkteAddress,
   AkteCustomer,
   AkteTermin,
@@ -56,7 +57,12 @@ function migrateLegacy(): AktenStoreState | null {
     }))
     return {
       version: 2,
-      customers: parsed.customers.map((c) => ({ ...c, isDemo: c.isDemo ?? true })),
+      customers: parsed.customers.map((c) => ({
+        ...c,
+        addressType: (c as AkteCustomer).addressType ?? 'C',
+        isDemo: c.isDemo ?? true,
+        active: c.active ?? true,
+      })),
       termine,
       protokolle: [],
       historie: [],
@@ -72,16 +78,22 @@ export function demoSeed(): AktenStoreState {
   const customer: AkteCustomer = {
     id: 'kunde_demo_oknal',
     name: 'Demo · Fertigungshalle (Muster)',
+    shortName: 'Demo-Halle',
+    addressType: 'O',
     contactNote: 'Nur Demodaten — kein echter FileMaker-Kunde',
     isDemo: true,
+    active: true,
+    phone: '',
     addresses: [
       {
         id: 'adr_demo_1',
-        label: 'Objekt',
+        label: 'Standort',
         street: 'Musterstraße 1',
         zip: '00000',
         city: 'Musterstadt',
+        country: 'DE',
         objectNr: 'OBJ-DEMO',
+        customerNo: 'DEMO-001',
       },
     ],
     createdAt: ts,
@@ -133,7 +145,12 @@ export function loadAkten(): AktenStoreState {
       if (parsed?.version === 2 && Array.isArray(parsed.customers)) {
         return {
           version: 2,
-          customers: parsed.customers,
+          customers: parsed.customers.map((c) => ({
+            ...c,
+            addressType: c.addressType ?? 'C',
+            active: c.active ?? true,
+            isDemo: c.isDemo ?? true,
+          })),
           termine: Array.isArray(parsed.termine) ? parsed.termine : [],
           protokolle: Array.isArray(parsed.protokolle) ? parsed.protokolle : [],
           historie: Array.isArray(parsed.historie) ? parsed.historie : [],
@@ -162,13 +179,18 @@ export function upsertCustomer(
   input: {
     id?: string
     name: string
+    shortName?: string
+    addressType?: AddressTypeCode
     contactNote?: string
     street: string
     zip: string
     city: string
+    country?: string
     addressLabel?: string
     phone?: string
+    mobile?: string
     objectNr?: string
+    customerNo?: string
   },
 ): { state: AktenStoreState; customer: AkteCustomer; address: AkteAddress } {
   const ts = nowIso()
@@ -179,13 +201,19 @@ export function upsertCustomer(
     street: input.street.trim(),
     zip: input.zip.trim(),
     city: input.city.trim(),
+    country: input.country ?? existing?.addresses[0]?.country ?? 'DE',
     objectNr: input.objectNr ?? existing?.addresses[0]?.objectNr,
+    customerNo: input.customerNo ?? existing?.addresses[0]?.customerNo,
   }
   const customer: AkteCustomer = {
-    id: existing?.id ?? uid('kunde'),
+    id: existing?.id ?? uid('adr'),
     name: input.name.trim(),
+    shortName: input.shortName?.trim() || existing?.shortName,
+    addressType: input.addressType ?? existing?.addressType ?? 'C',
     contactNote: input.contactNote?.trim() || undefined,
     phone: input.phone?.trim() || existing?.phone,
+    mobile: input.mobile?.trim() || existing?.mobile,
+    active: existing?.active ?? true,
     addresses: [address, ...(existing?.addresses.slice(1) ?? [])],
     createdAt: existing?.createdAt ?? ts,
     updatedAt: ts,
@@ -427,13 +455,18 @@ export function upsertFromObjectFolder(
     name: objectName.includes('Oknal')
       ? 'Demo · Fertigungshalle (Muster)'
       : `Demo · ${objectName || 'Objekt'}`,
+    shortName: 'Demo-Objekt',
+    addressType: 'O',
     street: street.includes('Bleicherei') ? 'Musterstraße 1' : street || 'Musterstraße 1',
     zip: zipMatch?.[1] && !address.includes('Bleicherei') ? zipMatch[1] : '00000',
     city:
       zipMatch?.[2] && !address.includes('Steinfurt') && !address.includes('Bleicherei')
         ? zipMatch[2]
         : 'Musterstadt',
-    addressLabel: 'Objekt',
+    country: 'DE',
+    addressLabel: 'Standort',
+    objectNr: 'OBJ-DEMO',
+    customerNo: 'DEMO-001',
     contactNote: 'Demo aus Ordneranalyse — keine FileMaker-Personen',
   })
 }

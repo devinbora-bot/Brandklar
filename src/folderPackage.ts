@@ -12,6 +12,7 @@ import {
 } from './knowledge'
 import type { AnalysisResult, AreaData, ConceptData, VignetteEntry } from './types'
 import { demoVignettes, formatFileSize } from './mockAnalysis'
+import { displayFileName } from './akten/display'
 import {
   buildQuantitySnapshot,
   type QuantitySnapshot,
@@ -189,7 +190,7 @@ export function conceptFromFolder(loaded: LoadedFolder): ConceptData {
     conceptText:
       snippet ||
       `Brandschutzkonzept geladen aus ${loaded.manifest.files.konzeptPdf}.`,
-    sourceLabel: `${loaded.manifest.files.konzeptPdf} · ${loaded.manifest.desktopPath}`,
+    sourceLabel: `${displayFileName(loaded.manifest.files.konzeptPdf)} · ${loaded.manifest.desktopPath}`,
   }
 }
 

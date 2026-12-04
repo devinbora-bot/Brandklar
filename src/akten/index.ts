@@ -1,4 +1,6 @@
 export type {
+  AddressTypeCode,
+  AddressTypeLabel,
   AkteAddress,
   AkteCustomer,
   AkteTermin,
@@ -9,7 +11,7 @@ export type {
   StoredMangel,
   StoredProtokoll,
 } from './types'
-export { GUEPARDO_SCHEMA } from './types'
+export { ADDRESS_TYPES, GUEPARDO_SCHEMA, addressTypeLabel } from './types'
 export {
   attachMediaToTermin,
   createTermin,
@@ -30,3 +32,4 @@ export {
 } from './store'
 export { guepardoSchemaForUi, tryImportFileMakerGuepardo } from './filemakerImport'
 export { clearActiveAkte, getActiveAkte, setActiveAkte, type ActiveAkteSession } from './session'
+export { displayFileName } from './display'
