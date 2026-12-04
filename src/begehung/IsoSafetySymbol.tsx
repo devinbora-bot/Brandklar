@@ -6,46 +6,28 @@ type IsoSafetySymbolProps = {
   className?: string
 }
 
+/** Echte Schilder-Assets (Store → public). Weitere Typen folgen per Upload. */
+export const ISO_SIGN_ASSETS: Partial<Record<PlanSymbolKind, string>> = {
+  feuerloescher: '/Brandklar/iso-schilder/feuerloescher-f001.png',
+}
+
 /**
- * DIN EN ISO 7010 / ASR A1.3 Sicherheitszeichen (Piktogramme als SVG).
- * Formen: F001 Feuerlöscher, E002 Notausgang, F010 Brandschutztür zuhalten,
- * RWA als Brandschutz-Funktionszeichen mit Text „RWA“.
+ * DIN EN ISO 7010 / ASR A1.3 — echte Schilder-PNG wo vorhanden,
+ * sonst Platzhalter-SVG bis Upload (E002/F010/RWA).
  */
 export function IsoSafetySymbol({ symbol, size = 40, className }: IsoSafetySymbolProps) {
-  if (symbol === 'feuerloescher') {
-    // ISO 7010 F001 — rotes Quadrat, weißer Feuerlöscher
+  const asset = ISO_SIGN_ASSETS[symbol]
+  if (asset) {
     return (
-      <svg
+      <img
         className={className}
+        src={asset}
         width={size}
         height={size}
-        viewBox="0 0 100 100"
-        role="img"
-        aria-label="ISO 7010 F001 Feuerlöscher"
-      >
-        <title>ISO 7010 F001 · Feuerlöscher</title>
-        <rect width="100" height="100" rx="4" fill="#C8102E" />
-        {/* Behälter */}
-        <path
-          fill="#fff"
-          d="M38 30h20c4.4 0 8 3.6 8 8v42c0 4.4-3.6 8-8 8H38c-4.4 0-8-3.6-8-8V38c0-4.4 3.6-8 8-8z"
-        />
-        {/* Hals / Ventil */}
-        <rect x="44" y="22" width="12" height="10" rx="1.5" fill="#fff" />
-        <rect x="46" y="16" width="8" height="7" rx="1" fill="#fff" />
-        {/* Griff */}
-        <path
-          fill="#fff"
-          d="M42 18h16v4H54v3h-8v-3h-4V18zM54 14c0-3 2.2-5.5 5.5-5.5h3v4h-3c-.8 0-1.5.7-1.5 1.5V18H54v-4z"
-        />
-        {/* Schlauch */}
-        <path
-          fill="#fff"
-          d="M58 26c10 0 16-6 18-12l5 2c-2.5 8-10 14-23 14v-4z"
-        />
-        {/* Düse */}
-        <path fill="#fff" d="M74 12l10-6v5l-6 4-4-3z" />
-      </svg>
+        alt={isoSignLabel(symbol)}
+        title={`${isoCodeHint(symbol)} · ${isoSignLabel(symbol)}`}
+        draggable={false}
+      />
     )
   }
 
@@ -143,7 +125,7 @@ export function isoSignLabel(symbol: PlanSymbolKind): string {
 }
 
 export function isoCodeHint(symbol: PlanSymbolKind): string {
-  if (symbol === 'feuerloescher') return 'DIN EN ISO 7010 F001'
+  if (symbol === 'feuerloescher') return 'DIN EN ISO 7010 F001 · marahrens SKN255.02.202'
   if (symbol === 'notausgang') return 'DIN EN ISO 7010 E002'
   if (symbol === 'rwa') return 'Brandschutz-Funktionszeichen · RWA'
   return 'DIN EN ISO 7010 F010'

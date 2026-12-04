@@ -1529,9 +1529,15 @@ video {
   filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.25));
 }
 
-.plan2d__pin--iso .plan2d__iso svg {
+.plan2d__pin--iso .plan2d__iso svg,
+.plan2d__pin--iso .plan2d__iso img,
+.plan2d__row-iso img,
+.plan2d__iso-legend img,
+.plan2d__panel-head img {
   display: block;
   border-radius: 2px;
+  object-fit: contain;
+  background: #fff;
 }
 
 .plan2d__iso-status {
