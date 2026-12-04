@@ -3215,6 +3215,148 @@ video {
   color: #999;
 }
 
+.proto-foto-fig {
+  margin: 0;
+  max-width: 120px;
+}
+
+.proto-foto-fig img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+}
+
+.proto-foto-fig figcaption {
+  margin-top: 4px;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.proto-fest p {
+  margin: 0 0 6px;
+}
+
+.proto-fest__meta {
+  margin: 2px 0 0 !important;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.proto-pill {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.proto-pill--mangel {
+  background: rgba(192, 57, 43, 0.12);
+  color: var(--accent-hot);
+}
+
+.proto-pill--hinweis {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.proto-pill--ok {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.proto-next {
+  margin: 18px 0 8px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.proto-next p {
+  margin: 0;
+  color: var(--accent);
+  font-weight: 650;
+}
+
+.gbu-lead {
+  margin: 0 0 8px;
+  font-weight: 650;
+  color: var(--text);
+}
+
+.gbu-prio {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.gbu-prio--hoch {
+  background: rgba(192, 57, 43, 0.12);
+  color: var(--accent-hot);
+}
+
+.gbu-prio--mittel {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.gbu-prio--niedrig {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.gbu-frist {
+  margin-top: 6px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-weight: 650;
+}
+
+.gbu-row__title {
+  margin: 0 0 6px;
+  font-weight: 650;
+}
+
+.scan-cta-proto {
+  margin: 0 0 16px;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
+  background: linear-gradient(180deg, #fff 0%, var(--bg-soft) 100%);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.scan-cta-proto p {
+  margin: 0;
+  color: var(--text);
+  max-width: 36rem;
+  font-size: 0.92rem;
+}
+
+.scan-cta-proto strong {
+  color: var(--accent);
+}
+
 .proto-pruefungen {
   list-style: none;
   margin: 0;

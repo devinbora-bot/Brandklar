@@ -1,12 +1,21 @@
-import { useNavigate } from 'react-router-dom'
+import { useMemo } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { buildProtokollFromBegehung } from '../begehung/buildProtokollFromBegehung'
 import { Shell } from '../components/Shell'
 import { DEMO_BEGEHUNGSPROTOKOLL } from '../demoProtokoll'
 
 export function ProtokollPage() {
   const navigate = useNavigate()
-  const p = DEMO_BEGEHUNGSPROTOKOLL
+  const [params] = useSearchParams()
+  const fromBegehung = params.get('from') === 'begehung' || params.get('source') === 'begehung'
+
+  const p = useMemo(
+    () => (fromBegehung ? buildProtokollFromBegehung() : DEMO_BEGEHUNGSPROTOKOLL),
+    [fromBegehung],
+  )
   const erfuellt = p.checkpoints.filter((c) => c.status === 'erfuellt').length
   const maengelCount = p.checkpoints.filter((c) => c.status === 'mangel').length
+  const festCount = p.maengel.length
 
   return (
     <Shell step="report">
@@ -16,26 +25,45 @@ export function ProtokollPage() {
             Begehungsprotokoll
           </h1>
           <p className="section-lead" style={{ margin: 0 }}>
-            Vorlage-Struktur · Demo-Objekt Oknal · keine Kundendaten aus der PDF-Vorlage
+            {fromBegehung
+              ? 'Aus Begehung erzeugt · Video + Sprache + Normen · Demo Oknal'
+              : 'Vorlage-Struktur · Demo-Objekt Oknal · keine Kundendaten aus der PDF-Vorlage'}
           </p>
         </div>
         <div className="proto-toolbar__actions">
           <button type="button" className="btn btn--primary" onClick={() => window.print()}>
             Drucken / PDF
           </button>
+          <button
+            type="button"
+            className="btn btn--primary"
+            onClick={() =>
+              navigate(
+                fromBegehung
+                  ? '/gefaehrdungsbeurteilung?from=begehung'
+                  : '/gefaehrdungsbeurteilung',
+              )
+            }
+          >
+            Gefährdungsbeurteilung
+          </button>
+          <button type="button" className="btn btn--ghost" onClick={() => navigate('/begehung')}>
+            Zur Begehung
+          </button>
           <button type="button" className="btn btn--ghost" onClick={() => navigate('/kundenportal')}>
             Kundenportal
-          </button>
-          <button type="button" className="btn btn--ghost" onClick={() => navigate('/')}>
-            Zur Startseite
           </button>
         </div>
       </div>
 
       <div className="proto-meta-bar no-print" aria-label="Kurzstatus">
         <span className="badge badge--ok">{erfuellt} erfüllt</span>
-        <span className="badge badge--kritisch">{maengelCount} Mangel</span>
+        <span className="badge badge--kritisch">{maengelCount} Check-Mangel</span>
+        <span className="badge badge--hinweis">{festCount} Feststellungen</span>
         <span className="proto-meta-bar__date">{p.datum}</span>
+        {fromBegehung ? (
+          <span className="badge badge--ok">Quelle: Begehung</span>
+        ) : null}
       </div>
 
       <article className="proto-doc" aria-label="Begehungsprotokoll Brandschutz">
@@ -136,10 +164,13 @@ export function ProtokollPage() {
           </ul>
         </section>
 
-        <section className="proto-doc__section">
+        <section className="proto-doc__section" id="maengel">
           <h2>Mängel / Feststellungen</h2>
+          <p className="proto-doc__hint">
+            Mit Ort/Halle, Normbezug, Bewertung und Demo-Foto (ISO-Schild / Frame) — keine Kundendaten.
+          </p>
           <div className="proto-table-wrap">
-            <table className="proto-table">
+            <table className="proto-table proto-table--begehung">
               <thead>
                 <tr>
                   <th>Mängel / Feststellungen</th>
@@ -151,9 +182,41 @@ export function ProtokollPage() {
               <tbody>
                 {p.maengel.map((row) => (
                   <tr key={row.id}>
-                    <td>{row.feststellung}</td>
                     <td>
-                      {row.fotoLabel ? (
+                      <div className="proto-fest">
+                        {row.bewertung ? (
+                          <span
+                            className={
+                              row.bewertung === 'Mangel'
+                                ? 'proto-pill proto-pill--mangel'
+                                : row.bewertung === 'Hinweis'
+                                  ? 'proto-pill proto-pill--hinweis'
+                                  : 'proto-pill proto-pill--ok'
+                            }
+                          >
+                            {row.bewertung}
+                          </span>
+                        ) : null}
+                        <p>{row.feststellung}</p>
+                        {row.ort ? (
+                          <p className="proto-fest__meta">
+                            <strong>Ort:</strong> {row.ort}
+                          </p>
+                        ) : null}
+                        {row.norm ? (
+                          <p className="proto-fest__meta">
+                            <strong>Norm:</strong> {row.norm}
+                          </p>
+                        ) : null}
+                      </div>
+                    </td>
+                    <td>
+                      {row.fotoSrc ? (
+                        <figure className="proto-foto-fig">
+                          <img src={row.fotoSrc} alt={row.fotoLabel ?? 'Mangel-Foto'} />
+                          {row.fotoLabel ? <figcaption>{row.fotoLabel}</figcaption> : null}
+                        </figure>
+                      ) : row.fotoLabel ? (
                         <div className="proto-foto" aria-hidden>
                           {row.fotoLabel}
                         </div>
@@ -193,8 +256,26 @@ export function ProtokollPage() {
 
         <footer className="proto-doc__footer">
           Brandklar Demo · Begehungsprotokoll · Seite 1
+          {fromBegehung ? ' · aus Begehung' : ''}
         </footer>
       </article>
+
+      <div className="proto-next no-print">
+        <p>Nächster Schritt: aus diesen Mängeln eine Gefährdungsbeurteilung ableiten.</p>
+        <button
+          type="button"
+          className="btn btn--primary"
+          onClick={() =>
+            navigate(
+              fromBegehung
+                ? '/gefaehrdungsbeurteilung?from=begehung'
+                : '/gefaehrdungsbeurteilung',
+            )
+          }
+        >
+          Gefährdungsbeurteilung öffnen
+        </button>
+      </div>
     </Shell>
   )
 }
