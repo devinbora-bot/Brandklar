@@ -1,5 +1,6 @@
-import { useMemo, useRef, useState, type CSSProperties, type ChangeEvent } from 'react'
+import { useMemo, useRef, useState, type ChangeEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { HallModel3D } from '../begehung/HallModel3D'
 import { DEMO_PINS, PIN_KIND_META, type BegehungPin } from '../begehung/pins'
 import { Shell } from '../components/Shell'
 
@@ -162,7 +163,7 @@ export function BegehungPage() {
       setSelectedId(next[0]?.id ?? null)
       setPhase('ready')
       setMergeNote(
-        `Probelauf-Merge fertig: ${next.length} Pins aus Video „${video.name}“ und Plan „${plan.name}“ (Mock).`,
+        `Modell aus Video+Grundriss erstellt (Probelauf) — ${next.length} Pins aus „${video.name}“ + „${plan.name}“.`,
       )
     }
     window.setTimeout(tick, 350)
@@ -303,67 +304,34 @@ export function BegehungPage() {
             </span>
           </div>
 
-          <div className={phase === 'ready' ? 'scan-stage' : 'scan-stage is-dimmed'}>
-            <div className="scan-world" aria-hidden>
-              <div className="scan-world__floor" />
-              <div className="scan-world__wall scan-world__wall--back" />
-              <div className="scan-world__wall scan-world__wall--left" />
-              <div className="scan-world__wall scan-world__wall--right" />
-              <div className="scan-world__ceiling" />
-              <div className="scan-world__box scan-world__box--a" />
-              <div className="scan-world__box scan-world__box--b" />
-            </div>
-
-            {phase === 'ready'
-              ? pins.map((pin) => {
-                  const meta = PIN_KIND_META[pin.kind]
-                  const active = pin.id === selectedId
-                  return (
-                    <button
-                      key={pin.id}
-                      type="button"
-                      className={active ? 'scan-pin is-active' : 'scan-pin'}
-                      style={
-                        {
-                          left: `${pin.x}%`,
-                          top: `${pin.y}%`,
-                          '--pin': meta.color,
-                          '--pin-accent': meta.accent,
-                          zIndex: 10 + pin.z + (active ? 20 : 0),
-                        } as CSSProperties
-                      }
-                      onClick={() => setSelectedId(pin.id)}
-                      aria-pressed={active}
-                      aria-label={`${pin.label} auswählen`}
-                    >
-                      <span className="scan-pin__dot">
-                        <span className="scan-pin__code">{meta.short}</span>
-                      </span>
-                      <span className="scan-pin__label">{pin.label}</span>
-                    </button>
-                  )
-                })
-              : null}
-
-            {phase !== 'ready' ? (
+          {phase === 'ready' ? (
+            <HallModel3D
+              pins={pins}
+              selectedId={selectedId}
+              onSelect={setSelectedId}
+              statusText="Modell aus Video+Grundriss erstellt (Probelauf)"
+            />
+          ) : (
+            <div className="scan-stage is-dimmed">
+              <div className="scan-world" aria-hidden>
+                <div className="scan-world__floor" />
+                <div className="scan-world__wall scan-world__wall--back" />
+                <div className="scan-world__wall scan-world__wall--left" />
+                <div className="scan-world__wall scan-world__wall--right" />
+                <div className="scan-world__ceiling" />
+                <div className="scan-world__box scan-world__box--a" />
+                <div className="scan-world__box scan-world__box--b" />
+              </div>
               <div className="scan-empty">
-                <strong>
-                  {phase === 'merging' ? 'Zusammenführen…' : 'Noch kein Merge'}
-                </strong>
+                <strong>{phase === 'merging' ? '3D-Modell wird gebaut…' : 'Noch kein 3D-Modell'}</strong>
                 <span>
                   {phase === 'merging'
-                    ? 'Pins werden aus Video und Plan abgeleitet (Mock).'
-                    : 'Video + Plan wählen und „Zusammenführen“ tippen.'}
+                    ? 'Hallen-Volumen + Pins aus Video und Plan (Probelauf).'
+                    : 'Demo-Video laden und „Zusammenführen“ — dann erscheint das drehbare Hallenmodell.'}
                 </span>
               </div>
-            ) : null}
-
-            <div className="scan-tools" aria-hidden>
-              <span />
-              <span />
-              <span />
             </div>
-          </div>
+          )}
 
           <ul className="scan-legend" aria-label="Bauteil-Typen">
             {(phase === 'ready' ? pins : DEMO_PINS).map((pin) => (

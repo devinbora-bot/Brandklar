@@ -1454,6 +1454,225 @@ video {
     linear-gradient(180deg, #0a1018 0%, #05080e 100%);
 }
 
+/* —— Echtes Hallen-Volumen (CSS 3D, drehbar) —— */
+.hall3d {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: min(68vh, 560px);
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(61, 224, 208, 0.16), transparent 55%),
+    linear-gradient(180deg, #071018 0%, #03060a 100%);
+}
+
+.hall3d__status {
+  margin: 10px 12px 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(61, 224, 208, 0.45);
+  background: rgba(61, 224, 208, 0.1);
+  color: #7ef0e4;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.hall3d__stage {
+  position: relative;
+  height: min(62vh, 520px);
+  min-height: 400px;
+  overflow: hidden;
+  perspective: 1100px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.hall3d__stage:active {
+  cursor: grabbing;
+}
+
+.hall3d__scene {
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  width: 420px;
+  height: 280px;
+  margin-left: -210px;
+  margin-top: -140px;
+  transform-style: preserve-3d;
+  transform-origin: center center;
+  transition: transform 0.05s linear;
+}
+
+.hall3d__room {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.hall3d__face {
+  position: absolute;
+  border: 1.5px solid rgba(61, 224, 208, 0.55);
+  background-color: rgba(8, 28, 36, 0.35);
+  background-image:
+    linear-gradient(rgba(61, 224, 208, 0.28) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(61, 224, 208, 0.28) 1px, transparent 1px);
+  background-size: 28px 28px;
+  box-shadow:
+    inset 0 0 40px rgba(61, 224, 208, 0.08),
+    0 0 18px rgba(61, 224, 208, 0.12);
+  backface-visibility: visible;
+}
+
+.hall3d__face--floor {
+  width: 420px;
+  height: 280px;
+  left: 0;
+  top: 0;
+  transform: rotateX(90deg) translateZ(0);
+  border-color: rgba(61, 224, 208, 0.75);
+  background-color: rgba(10, 40, 48, 0.55);
+}
+
+.hall3d__face--ceiling {
+  width: 420px;
+  height: 280px;
+  left: 0;
+  top: 0;
+  transform: rotateX(90deg) translateZ(160px);
+  opacity: 0.55;
+}
+
+.hall3d__face--back {
+  width: 420px;
+  height: 160px;
+  left: 0;
+  top: 0;
+  transform: translateZ(-140px) translateY(-160px);
+}
+
+.hall3d__face--front {
+  width: 420px;
+  height: 160px;
+  left: 0;
+  top: 0;
+  transform: translateZ(140px) translateY(-160px);
+  opacity: 0.35;
+  border-style: dashed;
+}
+
+.hall3d__face--left {
+  width: 280px;
+  height: 160px;
+  left: 0;
+  top: 0;
+  transform: rotateY(90deg) translateZ(0) translateX(-140px) translateY(-160px);
+}
+
+.hall3d__face--right {
+  width: 280px;
+  height: 160px;
+  left: 0;
+  top: 0;
+  transform: rotateY(-90deg) translateZ(-420px) translateX(140px) translateY(-160px);
+}
+
+.hall3d__rack {
+  position: absolute;
+  width: 70px;
+  height: 90px;
+  border: 1.5px solid rgba(240, 162, 2, 0.7);
+  background: rgba(240, 162, 2, 0.12);
+  transform-style: preserve-3d;
+}
+
+.hall3d__rack--a {
+  transform: translate3d(80px, -90px, -40px) rotateY(8deg);
+}
+
+.hall3d__rack--b {
+  transform: translate3d(220px, -70px, 30px) rotateY(-12deg);
+  height: 70px;
+}
+
+.hall-pin {
+  position: absolute;
+  left: 210px;
+  top: 140px;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  color: #fff;
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.55));
+}
+
+.hall-pin__stem {
+  position: absolute;
+  left: -1px;
+  top: -28px;
+  width: 2px;
+  height: 28px;
+  background: var(--pin-accent, #fff);
+  opacity: 0.85;
+}
+
+.hall-pin__dot {
+  position: absolute;
+  left: -16px;
+  top: -56px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  display: grid;
+  place-items: center;
+  background: var(--pin, #e23d2d);
+  border: 2px solid #fff;
+}
+
+.hall-pin__code {
+  transform: rotate(45deg);
+  font-size: 0.55rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.hall-pin__label {
+  position: absolute;
+  left: 50%;
+  top: -78px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(6, 12, 20, 0.88);
+  border: 1px solid color-mix(in srgb, var(--pin-accent, #fff) 55%, transparent);
+  font-size: 0.62rem;
+  font-weight: 700;
+}
+
+.hall-pin.is-active .hall-pin__dot {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pin-accent) 70%, transparent);
+}
+
+.hall3d__hint {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  margin: 0;
+  color: #7a8fa3;
+  font-size: 0.75rem;
+  pointer-events: none;
+}
+
 .scan-world {
   position: absolute;
   inset: 8% 6% 4%;
