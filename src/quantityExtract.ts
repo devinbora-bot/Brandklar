@@ -539,12 +539,13 @@ export function extractFromAbnahme(abnahme: string): QuantityItem[] {
     items.push(
       item({
         id: 'ist-lb',
-        label: 'Lichtbänder LB',
+        label: 'Lichtbänder LB (nur Abnahme)',
         value: `${lb[1]} Stück`,
         numeric: Number(lb[1]),
         unit: 'Stück',
         evidence: 'ocr',
         source: 'Abnahmeunterlagen · Positionszeile',
+        detail: 'Nur in Abnahme belegt — keine Konzept-Forderung, solange im Konzept nicht genannt.',
       }),
     )
   }
@@ -580,6 +581,7 @@ function buildCompareRows(
   fromPlans: QuantityItem[],
   fromAbnahme: QuantityItem[],
   byArea: ExtinguisherByArea | null,
+  konzeptText = '',
 ): CompareRow[] {
   const planRwa = fromPlans.find((i) => i.id === 'ist-rwa-plan')
   const planGruppen = fromPlans.find((i) => i.id === 'ist-rwa-gruppenplan')
@@ -754,19 +756,25 @@ function buildCompareRows(
     })
   }
 
-  if (abLb) {
-    rows.push({
-      id: 'cmp-lb',
-      label: 'Lichtbänder (Abnahme)',
-      konzept: 'kein RWA-Ersatz',
-      konzeptSource: 'Konzept',
-      plan: '—',
-      planSource: 'Plan',
-      abnahme: abLb.value,
-      abnahmeSource: abLb.source,
-      status: 'info',
-      gapNote: 'Montagepositionen aus Abnahme — nicht mit RWA-Soll verrechnen.',
-    })
+  // Lichtbänder nur in der Gegenüberstellung, wenn das Konzept sie fordert.
+  // Reine Abnahme-Positionen erscheinen nur unter „Abnahme (Ist)“ — kein erfundenes Konzept-Soll.
+  {
+    const reqLbExplicit = required.find((r) => /lichtband|lichtbänder/i.test(`${r.id} ${r.label}`))
+    const konzeptMentionsLb = /Lichtb(?:and|änder)/i.test(konzeptText)
+    if (reqLbExplicit || konzeptMentionsLb) {
+      rows.push({
+        id: 'cmp-lb',
+        label: 'Lichtbänder',
+        konzept: reqLbExplicit?.value ?? 'im Konzept genannt',
+        konzeptSource: reqLbExplicit?.source ?? 'Brandschutzkonzept',
+        plan: '—',
+        planSource: 'Plan',
+        abnahme: abLb?.value ?? 'nicht erkannt',
+        abnahmeSource: abLb?.source ?? 'Abnahme',
+        status: 'info',
+        gapNote: 'Konzept nennt Lichtbänder — Ist aus Plan/Abnahme prüfen.',
+      })
+    }
   }
 
   return rows
@@ -795,7 +803,7 @@ export function buildQuantitySnapshot(
         }
       : null
 
-  const compareRows = buildCompareRows(req.items, fromPlans, fromAbnahme, byArea)
+  const compareRows = buildCompareRows(req.items, fromPlans, fromAbnahme, byArea, konzept)
 
   const summaryLines: string[] = []
   if (byArea) {

@@ -206,12 +206,13 @@
     },
     {
       "id": "ist-lb",
-      "label": "Lichtbänder LB",
+      "label": "Lichtbänder LB (nur Abnahme)",
       "value": "17 Stück",
       "numeric": 17,
       "unit": "Stück",
       "evidence": "ocr",
-      "source": "Abnahmeunterlagen · Positionszeile"
+      "source": "Abnahmeunterlagen · Positionszeile",
+      "detail": "Nur in Abnahme belegt — keine Konzept-Forderung, solange im Konzept nicht genannt."
     }
   ],
   "fromPlans": [
@@ -287,12 +288,13 @@
     },
     {
       "id": "ist-lb",
-      "label": "Lichtbänder LB",
+      "label": "Lichtbänder LB (nur Abnahme)",
       "value": "17 Stück",
       "numeric": 17,
       "unit": "Stück",
       "evidence": "ocr",
-      "source": "Abnahmeunterlagen · Positionszeile"
+      "source": "Abnahmeunterlagen · Positionszeile",
+      "detail": "Nur in Abnahme belegt — keine Konzept-Forderung, solange im Konzept nicht genannt."
     }
   ],
   "compareRows": [
@@ -367,18 +369,6 @@
       "abnahmeSource": "Abnahme",
       "status": "fehlt",
       "gapNote": "Ist-Stückzahl nicht aus Plan/Abnahme lesbar — Abgleich erst mit Begehungsvideo (ASR A2.2)."
-    },
-    {
-      "id": "cmp-lb",
-      "label": "Lichtbänder (Abnahme)",
-      "konzept": "kein RWA-Ersatz",
-      "konzeptSource": "Konzept",
-      "plan": "—",
-      "planSource": "Plan",
-      "abnahme": "17 Stück",
-      "abnahmeSource": "Abnahmeunterlagen · Positionszeile",
-      "status": "info",
-      "gapNote": "Montagepositionen aus Abnahme — nicht mit RWA-Soll verrechnen."
     }
   ],
   "summaryLines": [
