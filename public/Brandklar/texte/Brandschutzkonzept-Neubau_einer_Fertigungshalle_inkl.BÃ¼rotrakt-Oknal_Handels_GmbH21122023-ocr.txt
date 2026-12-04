@@ -1,0 +1,1795 @@
+
+
+===== PAGE 1 =====
+
+Projektnummer: 2019-016
+Datum:
+Index:
+Bauvorhaben:
+Bauherr:
+Planung:
+Aufsteller:
+19.07.2023
+A, 23.10.2023
+Neubau einer Fertigungshalle inkl. Bürotrakt
+Oknal Handels GmbH
+Bleichereistraße 9
+48565 Steinfurt
+Bauaufsichtlich geprüft
+Gehöri zum Bescheid
+Nr. 202-23 vom heutigen Tag
+Seyyit Ates
+Altenberger Straße 51
+48566 Steinfurt
+18565 Steiniurt, den. 19.12.23.
+Kreisstadt Steingurt
+Die Bürgermeisterin
+FD Stadtplanung d. Badopinumg
+Baş Architekten
+InAnes plaes
+Baş Group Ingenieure & Architekten
+Herforder Str. 205
+33609 Bielefeld
+IKER LANVERS INGENIEURE GmbH & Co. KG
+Grevener Damm 188, 48282 Emsdetten
+Fon: 02572 / 94398-0
+Mail: mail@iker-lanvers.de
+
+===== PAGE 2 =====
+
+(
+1.4
+Begründung der angewendeten Gesetze und Richtlinien
+1.5 Planungsunterlagen
+1.6 Konzeptpläne
+2
+Gebäudetechnische Daten und Nutzungen
+2.1
+Konstruktion und bauliche Merkmale
+2.2
+Darstellung der Flächen und Nutzungen
+2.3
+Gefahrenanalyse
+2.4 Einordnung des Gebäudes
+3
+Brandschutzkonzept gem. § 9 BauPrüfVO
+3.1
+Zuwegung und Flächen für die Feuerwehr
+3.2
+Löschwasserversorgung
+3.3 Löschwasserrückhaltung
+3.4 System der äußeren und inneren Abschottung
+3.4.1
+Gebäudeabschlusswände
+3.4.2
+Brandabschnitte
+3.4.3
+Lagerabschnitte
+3.4.4
+Einbauten
+3.4.5
+Tragende und aussteifende Bauteile
+3.4.6
+Vertikale Abschottungen
+3.4.7
+Öffnungen in vertikalen Abschottungen
+3.4.8
+Horizontale Abschottungen
+3.4.9
+Nichttragende Außenwände, Bekleidungen, Dämmungen, Oberflächen
+3.4.10 Wand-und Deckenbekleidungen
+3.4.11 Dachflächen
+3.5 Rettungswege
+3.5.1
+Rettungswege innerhalb des Gebäudes
+3.5.2
+Treppen
+IKER LANVERS INGENIEURE
+Brandschutzkonzept 2019-019
+6
+7
+8
+8
+9
+9
+10
+10
+11
+12
+12
+12
+12
+14
+14
+15
+16
+18
+19
+20
+21
+22
+22
+22
+24
+Stand 19.07.2023
+..:
+
+===== PAGE 3 =====
+
+(
+3.7.2
+Elektrische Betriebsräume
+3.7.3
+Aufzüge
+3.7.4
+Leitungsanlagen
+3.8 Lüftungsanlagen
+3.9
+Rauch- und Wärmeableitung
+3.9.1
+Notwendige Treppenräume
+3.9.2
+Aufzug
+3.9.3
+Nutzungseinheiten Büro
+3.9.4
+Produktions- und Lagerhalle
+3.10 Brandmeldeanlage
+3.11 Steuerungstechnische Zusammenhänge
+3.12 Alarmierungsanlagen
+3.13 Sicherheitsstromversorgung
+3.14 Brandbekämpfungseinrichtungen
+3.14.1 Gebäudefunkanlage
+3.14.2 Feuerlöschanlage
+3.14.3 Wandhydranten
+3.14.4 Tragbare Feuerlöscher
+3.15 Feuerwehrpläne
+3.16 Betriebliche Maßnahmen
+3.16.1 Brandschutzbeauftragter
+3.16.2 Brandschutzordnung
+3.16.3 Brandbekämpfung
+3.17 Abweichungen / Erleichterungen
+3.18 Rechenverfahren zur Ermittlung der Brandschutzklasse
+4
+Prüfung technischer Anlagen und Einrichtungen
+Zusammenfassung und abschließende Bemerkungen
+28
+28
+29
+29
+30
+30
+30
+30
+30
+32
+33
+33
+33
+33
+33
+33
+33
+34
+34
+35
+35
+35
+35
+36
+36
+36
+37
+IKER LANVERS INGENIEURE
+Brandschutzkonzept 2019-019
+Stand 19.07.2023
+
+===== PAGE 4 =====
+
+Bei dem Gebäude handelt es sich um eine Produktions- und Lagerhalle mit Büro- und
+Sozialräumen. Die Grundfläche des betrachteten Gebäudes beträgt im Erdgeschoss
+ca. 2.050 m2.
+Für das Objekt als großer Sonderbau im Sinne des § 50 BauO NRW 2018 ist mit den Bau-
+vorlagen nach § 70 ein Brandschutzkonzept einzureichen. Das Brandschutzkonzept ist eine
+zielorientierte Gesamtbewertung des baulichen und abwehrenden Brandschutzes bei Son-
+derbauten. Dieses Konzept ist nach § 9 (2) BauPrüfVO gegliedert.
+Dieses Brandschutzkonzept soll dem Bauherrn als Planungshilfe dienen und im Rahmen der
+Entscheidungsfindung der Genehmigungsbehörde eine Unterstützung darstellen, wie z.B.
+bei der Bewertung von Abweichungen und Erleichterungen.
+Erst nach Prüfung und Bestätigung durch das Bauaufsichtsamt kann dieses Brandschutz-
+konzept für die Ausschreibung bzw. die Ausführungsplanung herangezogen
+Im Rahmen der Erstellung dieses Brandschutzkonzeptes werden die baurechtlichen
+Anforderungen an das Gebäude betrachtet. Anforderungen aus dem Arbeitsschutz so-
+wie versicherungstechnische Belange, die von den baurechtlichen Anforderungen ab-
+weichen können, bleiben unberücksichtigt. Die frühzeitige Kontaktaufnahme mit dem
+Sachversicherer wird empfohlen.
+1.2 Gesetzliche Grundlagen / Regelwerke
+Für die Beurteilung des Bauvorhabens gilt die Bauordnung für das Land Nordrhein-Westfa-
+len - Landesbauordnung (BauO NRW 2018) sowie die Muster-Industriebau-Richtlinie (MInd-
+BauRL).
+TKER LANVERS INGENIEURE
+Brandschutzkonzept 2019-019
+Stand 19.07.2023
+
+===== PAGE 5 =====
+
+NRW 2018).
+Ferner müssen Anlagen so angeordnet, errichtet, geändert und instand gehalten
+werden, dass der Entstehung eines Brandes und der Ausbreitung von Feuer und
+Rauch (Brandausbreitung) vorgebeugt wird und bei einem Brand die Rettung von
+Menschen und Tieren sowie wirksame Löscharbeiten möglich sind (§ 14 BauO
+NRW 2018):
+1.3 Planungsgrundlagen
+1.3.1 Bauvorschriften
+[1]
+Bauordnung für das Land Nordrhein-Westfalen - Landesbauordnung - (BauO NRW 2018), in
+der aktuellen Fassung
+121
+BauO NRW 2018: Handlungsempfehlung auf der Grundlage der Dienstbesprechungen mit den
+Bauaufsichtsbehörden im Oktober / November 2018, erstellt durch das Ministerium für Heimat,
+Kommunales, Bau und Gleichstellung des Landes Nordrhein-Westfalen, Stand Januar 2019
+[3]
+Muster-Richtlinie über den baulichen Brandschutz im Industriebau - Muster-Industriebau-Richt-
+linie - (MindBauRL), 2019-05
+14]
+Muster-Richtlinien über Flächen für die Feuerwehr, 2009-10
+15]
+DVGW. - Arbeitsblatt W 405: Bereitstellung von Löschwasser durch die öffentliche Trinkwasser-
+versorgung, in der aktuellen Fassung
+16]
+Gesetz über den Brandschutz, die Hilfeleistung und den Katastrophenschutz (BHKG) vom
+17.12.2015 (GV. NRW. S: 886)
+17]
+Verordnung über Anlagen zum Umgang mit wassergefährdenden Stoffen (AwSV) vom 18. April
+2017 (BGBI. I S. 905), in der aktuellen Fassung
+[8] Richtlinie zur Bemessung von Löschwasser-Rückhalteanlagen beim Lagern wassergefährden-
+der Stoffe (LöRüRL), vom Oktober 1992
+19]
+Feuerungsverordnung - (FeuVO NRW) vom 10.12.2018, in der aktuellen Fassung
+IKER LANVERS INGENIEURE
+Brandschutzkonzept 2019-019
+Stand 19.07.2023
+
+===== PAGE 6 =====
+
+(
+L']
+MHKBG, in der aktuellen Fassung
+[16]
+Verordnung über die Prüfung technischer Anlagen und wiederkehrende Prüfungen von Sonder-
+bauten - Prüfverordnung - (PrüfVO) vom 24.11.2009 (GV. NRW. S. 723)
+[17] Gesetz über den Brandschutz, die Hilfeleistung und den Katastrophenschutz (BHKG), Fassung
+12/2015, zuletzt geändert 05/2018
+[Auszug, keine vollständige Auflistung]
+1.3.2 Literatur
+[18] Mayr J. (Hrsg): „Brandschutzatlas - Band 1 bis 6", Verlag für Brandschutzpublikationen Feuer-
+TRUTZ GmbH, Wolfratshausen (aktuelle Fassung)
+[Auszug, keine vollständige Auflistung]
+1.4 Begründung der angewendeten Gesetze und Richtlinien
+Das Gesamtgebäude wird auf der Grundlage der Bauordnung (BauO NRW 2018) beurteilt.
+Die Grundfläche beträgt mehr als 1.600 m?. Damit handelt es sich um einen großen Sonder-
+bau gemäß § 50 (2) BauO NRW 2018.
+Der Gebäudeteil (Halle) mit den Lager- und Produktionsbereichen fällt durch die Produktion
+(Herstellung, Behandlung, Verwertung, Verteilung) und Lagerung von Produkten und Gütern
+in den Anwendungsbereich der Muster-Industriebau-Richtlinie (MindBauRL). Die Halle wird
+nach der Muster-Industriebaurichtlinie beurteilt. In der Halle beträgt die Lagerhöhe weniger
+als 7,5 m.
+Der Gebäudeteil mit der Büronutzung wird durch eine innere Brandwand von der Halle abge-
+trennt.
+IKER LANVERS INGENIEURE
+Brandschutzkonzept 2019-019
+Stand 19.07.2023
+
+===== PAGE 7 =====
+
+(
+Tabelle 1 Planunterlagen
+1.6 Konzeptpläne
+Die folgenden Visualisierungen mit den Eintragungen für dieses Brandschutzkonzept befin-
+den sich in der Anlage.
+• Brandschutzkonzept - Brandschutzplan Lageplan
+• Brandschutzkonzept - Brandschutzplan Erdgeschoss
+• Brandschutzkonzept - Brandschutzplan Obergeschoss
+• Brandschutzkonzept - Brandschutzplan Staffelgeschoss
+Die Konzeptpläne dienen der Visualisierung des textlichen Teils des Brandschutzkonzeptes
+und sind ausschließlich zusammen mit dem Textteil des Brandschutzkonzeptes gültig. Bei
+Unstimmigkeiten zwischen dem Textteil und den Visualisierungen gilt der Textteil des Brand-
+schutzkonzeptes.
+IKER LANVERS INGENIEURE
+Brandschutzkonzept 2019-019
+Stand 19.07.2023
+
+===== PAGE 8 =====
+
+Abbildung 1: Luftbild (Quelle: www.google.com)
+Das Grundstück befindet sich an den öffentlichen Straßen „Färbereistraße" und „Blei-
+chereistraße". Es ist eine Zufahrt von der „Färbereistraße" auf das Grundstück vorgesehen.
+Das Gesamtgebäude verfügt über Abmessungen von ca. 86,5 m × 24 m und verfügt über
+zwei Gebäudeteile. Der Gebäudeteil mit Büronutzung verfügt über drei Geschosse und Ab-
+messungen von ca. 14,7 m x 24 m. Es ist ein Tragwerk in Massivbauweise aus Stahlbeton
+und Mauerwerk geplant. Die erdgeschossige Halle bildet einen eigenen Gebäudeteil in Stahl-
+bauweise. In einem Teilbereich ist ein Einbau oberhalb des Erdgeschosses geplant. Die Ab-
+messungen betragen ungefähr 71,8 m x 24 m.
+IKER LANVERS INGENIEURE
+Brandschutzkonzept 2019-019
+Stand 19.07.2023
+
+===== PAGE 9 =====
+
+Einbau Halle,
+Flächen oberhalb EG
+Gebäudeteil Büro
+Erdgeschoss
+Gebäudeteil Büro
+Obergeschoss
+Büroflächen
+Büroflächen
+Büroflächen
+Gebäudeteil Büro
+Büroflächen
+Staffelgeschoss
+Tabelle 2 Brutto-Grundflächen (inklusive Flächen der Bauteile)
+100
+320
+320
+220
+2.3 Gefahrenanalyse
+Die Produktions- und Lagerflächen dienen zur Produktion und Lagerung von Trockeneis. Es
+sind CO2-Lagertanks geplant. Die Tanks werden durch feuerbeständige Trennwände vom
+Gebäude abgetrennt. Hinsichtlich des Brandschutzes ist keine besondere Gefährdung durch
+die Produktion und das Lagergut zu erwarten. In den Produktions- und Lagerbereichen hal-
+ten sich im Allgemeinen keine betriebsfremden Personen auf.
+2.4 Einordnung des Gebäudes
+Bei dem Gesamtgebäude liegt die Fußbodenoberkante des höchstgelegenen möglichen Auf-
+enthaltsraumes weniger als 7,0 m über der Geländeoberfläche im Mittel. Damit handelt es
+sich gemäß § 2 BauO NRW 2018 bei diesem Gebäude um ein
+Gebäude der Gebäudeklasse 3.
+Das Gebäude verfügt über eine Bruttogrundfläche von mehr als 1.600 m?. Dadurch handelt
+es sich nach § 50 BauO NRW um einen
+IKER LANVERS INGENIEURE
+großen Sonderbau.
+Brandschutzkonzept 2019-019
+Stand 19.07.2023
+
+===== PAGE 10 =====
+
+(
+3 Brandschutzkonzept gem. § 9 BauPrüfVO
+3.1 Zuwegung und Flächen für die Feuerwehr
+Das Grundstück liegt südlich von Steinfurt und wird über die öffentliche Straße „Färbe-
+reistraße" erreicht. Das Gebäude liegt in Teilen mehr als 50 m von der öffentlichen Verkehrs-
+fläche entfernt. Es ist eine Zufahrt gemäß § 5 BauO NRW 2018 in Verbindung mit Ab-
+schnitt 2 Muster-Richtlinie über Flächen für die Feuerwehr von der öffentlichen Straße zum
+Grundstück vorgesehen. Das Gebäude weist eine Bruttogrundfläche von weniger als
+5.000 m? auf. Somit ist eine Feuerwehrumfahrt nach Abschnitt 5.2.2 MIndBauRL für das Ge-
+bäude nicht erforderlich.
+Jeder Brandabschnitt ist von mindestens einer Seite über Zugänge in der Außenwand von
+der Feuerwehr erreichbar. Als Angriffswege für die Feuerwehr stehen Ausgänge aus der
+Halle direkt ins Freie zur Verfügung.
+Bewegungsflächen für die Feuerwehr sind auf der öffentlichen Verkehrsfläche und auf den
+befestigten Flächen des Grundstücks mit den Mindestabmessungen von 7 m x 12 m nach
+den Anforderungen der Muster-Richtlinie Flächen für die Feuerwehr vorgesehen. Aufstellflä-
+chen für das Rettungsgerät der Feuerwehr (Drehleiterwagen) sind für das betrachtete Ge-
+bäude der Gebäudeklasse 3 mit anleiterbaren Stellen mit einer Höhe von nicht höher als
+8,0 m über der Geländeoberfläche nicht erforderlich. Es werden befestigte Flächen für die
+vierteilige Steckleiter geplant. Vor den anleiterbaren Stellen befindet sich in einem Abstand
+von 1,5 m zum Gebäude eine Fläche von mindestens 3,0 m x 3,0 m.
+Die neuen Flächen für die Feuerwehr werden nach den Anforderungen der Muster-Richtlinie
+über Flächen für die Feuerwehr hergestellt.
+IKER LANVERS INGENIEURE
+Brandschutzkonzept 2019-019
+Stand 19.07.2023
+
+===== PAGE 11 =====
+
+(
+(
+an der Altenberger Straße 300 in Steinfurt-Borghorst ist ca. 500 m entfernt.
+Die für die Feuerwehr erforderlichen Zufahrten und Bewegungsflächen sind nach Abschnitt
+5.2.2 MindBauRL ständig freizuhalten. Hierauf ist dauerhaft und leicht erkennbar hinzuwei-
+sen (Kennzeichnung).
+3.2 Löschwasserversorgung
+Die erforderliche Löschwassermenge nach DVGW Arbeitsblatt W405 beträgt für Gewerbege-
+biete mit mehr als einem Vollgeschoss und geringer Gefahr der Brandausbreitung 96 m/h
+.(1.600 l/min). Die Löschwasserversorgung (Grundschutz) ist gemäß § 3 (2) BHKG durch die
+zuständige Kommune herzustellen.
+Für Industriebauten ist der Löschwasserbedarf im Benehmen mit der Brandschutzdienst-
+stelle unter Berücksichtigung der Flächen der Brandabschnitte sowie der Brandlasten festzu-
+legen. Hierbei ist nach Abschnitt 5.1 MindBauRL auszugehen von einem Löschwasserbedarf
+über einen Zeitraum von zwei Stunden von mindestens 96 m/h bei Abschnittsflächen bis zu
+2.500 m?.
+Für das bestehende Gewerbe- bzw. Industriegebiet wird die Löschwasserversorgung als ge-
+geben vorausgesetzt. An der Färbereistraße sind zwei Unterflurhydranten in der Nähe des
+Grundstücks vorhanden.
+Ein zusätzlicher Objektschutz ist nach den Mindestanforderungen der BauO NRW 2018 und
+der MIndBauRL für das Objekt nicht erforderlich.
+IKER LANVERS INGENIEURE
+Brandschutzkonzept 2019-019
+Stand 19.07.2023
+
+===== PAGE 12 =====
+
+1 + We des erispich o rag in die Me en rizin 511
+Tabelle 3 Zulässige Lagermengen wassergefährdender Stoffe ohne Löschwasserrückhaltung (Auszug LöRüRL)
+Eine Löschwasserrückhaltung nach der Löschwasser-Rückhalte-Richtlinie ist für das Ge-
+bäude nicht erforderlich.
+3.4 System der äußeren und inneren Abschottung
+Zusätzlich zu den im Folgenden beschriebenen Anforderungen an die Feuerwiderstands-
+klasse sind gemäß § 26 BauO NRW 2018 die Anforderungen an das Brandverhalten der
+Baustoffe einzuhalten. Demnach müssen Bauteile, die feuerbeständig sein müssen, mindes-
+tens tragende und aussteifende Teile aus nichtbrennbaren Baustoffen aufweisen. Raumab-
+schließende Bauteile müssen zusätzlich eine in Bauteilebene durchgehende Schicht aus
+nichtbrennbaren Baustoffen haben.
+3.4.1 Gebäudeabschlusswände
+Die erforderlichen Abstände von mindestens 2,5 m des Gebäudes zur Nachbargrenze wer-
+den eingehalten. Somit sind Gebäudeabschlusswände nach § 30 BauO NRW 2018 nicht er-
+forderlich.
+3.4.2 Brandabschnitte
+Gemäß § 30 BauO NRW 2018 sind innere Brandwände zur Unterteilung ausgedehnter Ge-
+bäude in Abstände von nicht mehr als 40 m erforderlich. Größere Abstände können gestattet
+werden, wenn die Nutzung des Gebäudes es erfordert und wenn Bedenken wegen des
+Brandschutzes nicht bestehen.
+IKER LANVERS INGENIEURE
+Brandschutzkonzept 2019-019
+Stand 19.07.2023
+
+===== PAGE 13 =====
+
+(
+Sicherheits-
+kategorie
+erdgeschossig
+Anzahl der Geschosse des Gebäudes
+2-geschossig
+3-geschossig
+Feuerwiderstandsdauer der tragenden und aussteifenden Bauteile
+4 gesch.
+nicht-
+brennbare
+Baustoffe
+feuer-
+hem-
+mend
+feuer-
+hem-
+mend
+hochfeuer-
+hemmend
+feuer-be-
+ständig
+hochfeuer-
+hemmend
+feuer-be-
+ständig
+feuer-be-
+ständig
+K1
+K2
+K 3.1
+K 3.2
+K 3.3
+K 3.4
+K4
+1.8001
+3.000
+800 2) 3)
+1.600 2)
+2.400
+2.700 124)
+4.5004)
+1.200 2)3)
+2.4002)
+3.600
+3.200 1).
+5.400
+1.400 2)3)
+2.900 2)
+4.300
+3.6001)
+6.000
+1.600 2)
+3.200 2)
+4.800
+4.2001)
+7.000
+1.800 2)
+3.600 2)
+5.500
+4.5001)
+7.500
+2.0002)
+4.000 2)
+6.000
+10.000
+10.000
+8.500
+8.500
+8.500
+1.200 293)
+1.800 2)
+2.100 2)
+2.400 2)
+2.800 2)
+3.0002)
+6.500
+1.800
+2.700
+3.200
+3.600
+4.100
+4.500
+6.500
+1.500
+2.300
+2.700
+3.000
+3.500
+3.800
+5.000
+Breite des Industriebaus ≤ 40 m und Wärmeabzugsfläche ≥ 5 % (siehe Anhang 2)
+2) Wärmeabzugsfläche (nach DIN 18 230-1) > 5 % (siehe Anhang 2)
+3)
+Für Gebäude der Gebäudeklasse 3 ergibt sich nach § 29 Tabelle Zeile 1a i. V. m. § 32 Absatz 1 Landesbauordnung eine
+zulässige Größe von 1.600 m?.
+4) Die zulässige Größe darf um 10 % überschritten werden, wenn in dem Brandabschnitt die Produktions- und Lagerräume
+Rauchabzugsanlagen haben, bei denen
+a) je höchstens 200 m? der Grundfläche ein oder mehrere Rauchabzugsgeräte mit insgesamt mindestens 1,5 m2
+aerodynamisch wirksamer Fläche im Dach angeordnet wird,
+b) je höchstens 1 600 m2 Grundfläche mindestens eine Auslösegruppe für die Rauchabzugsgeräte gebildet wird,
+c) Zuluftflächen mit einem freien Querschnitt von mindestens 36 m? im unteren Raumdrittel vorhanden sind sowie
+d) die Anforderungen der Abschnitte 5.7.4.3 und 5.7.4.4 erfüllt sind.
+5) Anstelle von Konstruktionen aus nicht brennbaren Baustoffen sind Holzkonstruktionen zulässig, wenn
+a) die Konstruktion nach DIN EN 1995-1-1 bemessen ist,
+b) die und analen anfae falten ein integrenzlaitesing im 12 cms 12hcm aleseng von 10 cmx 1o
+c) die tens zweischnige sal-Hor Verbindungen nir bingeriten Blechen venendet werden: 19951-2 oder min-
+belle 4 Brandschutztechnische Anforderungen Tragwerk, Brandabschnittsgrößen, Geschossigkı
+bschnitt 6 MindBauR
+Für die Halle als erdgeschossiger Industriebau der Sicherheitskategorie K1 ist ein Tragwerk
+einschließlich Haupttragwerk des Daches aus nichtbrennbaren Baustoffen ohne Feuerwider-
+stand geplant in Form einer Stahlkonstruktion. Nach MindBauRL ist eine Brandabschnittsflä-
+che von 1.800 m? zulässig. Die Halle bildet einen Brandabschnitt mit einer
+5 gesch.
+feuer-be-
+ständig
+1.200
+1.800
+2.200
+2.400
+2.800
+3.000
+4.000
+IKER LANVERS INGENIEURE
+Brandschutzkonzept 2019-019
+Stand 19.07.2023
+
+===== PAGE 14 =====
+
+Zwischen der Halle und dem Gebäudeteil mit Büronutzung wird eine innere Brandwand neu
+errichtet. Die Ausführung der inneren Brandwand ist unter Abschnitt 3.4.6 beschrieben.
+3.4.3 Lagerabschnitte
+Bei Lagergebäuden und bei Gebäuden mit Lagerbereichen ohne selbsttätige Feuerlöschan-
+lage ist nach Abschnitt 6.4.1 MIndBauRL in jedem Geschoss die Fläche jedes Brandab-
+schnitts oder Lagerbereichs durch Freiflächen in Lagerabschnitte von höchstens 1.200 m? zu
+unterteilen.
+Die Lagerflächen in der Halle verfügen über Flächen von weniger als 1.200 m?.
+Die Anforderungen der MindBauRL hinsichtlich der Lagerabschnitte wird eingehalten.
+3.4.4 Einbauten
+An Einbauten werden gemäß Abschnitt 5.5 IndBauRL nachfolgenden Anforderungen an die
+Größe in Abhängigkeit der Sicherheitskategorie gestellt.
+Sicherheitskategorie
+K1
+K 2
+K 3.1
+K 3.2
+K 3.3
+K 3.4
+K 4
+Grundfläche
+400
+600
+720
+800
+920
+1.000
+1.400
+Die Summe der Grundflächen der Einbauten darf nicht mehr als 25 % der Grundfläche des jeweiligen Ge-
+schosses betragen; Einbauten dürfen mehrfach nebeneinander angeordnet werden, wenn sie durch
+brandlastfreie Zonen von mindestens 5 m Breite (Freistreifen) getrennt sind
+inbauten müssen so angeordnet sein, dass die Feuerwehr geeignete Löschmaßnahmen von einem s
+cheren Standort aus vortragen kant
+Tabelle 6 Anforderungen Einbauten gemäß Abschnitt 5.5 MIndBauRL
+Die Flächen oberhalb des Erdgeschosses in der Halle werden als Einbau bewertet. Auf dem
+Einbau befinden sich Büro- und Sanitärräume.
+TKER LANVERS INGENIEURE
+Brandschutzkonzept 2019-019
+Stand 19.07.2023
+
+===== PAGE 15 =====
+
+Einbau
+Grundfläche Geschoss
+m1
+Kat.
+Einbau
+Fläche oberhalb EG
+1.700
+K1
+Zulässige Fläche
+[m]
+Einzeln: 400
+Summe: 425
+Fläche vorhanden
+(m]
+100
+Tabelle 7 Einbauten inkl. Flächenangaben
+Der Einbau mit einer Fläche von ca. 100 m? unterschreitet die zulässige Fläche von 400 m2
+gemäß MIndBauRL.
+Die Tragkonstruktion des Einbaus besteht aus einer Stahlkonstruktion mit massiven Decken
+ohne klassifiziertem Feuerwiderstand geplant. Der Einbau verfügt über einen notwendigen
+Treppenraum als Fluchtweg für Personen und als Angriffsweg für die Feuerwehr. Zusätzlich
+befindet sich der Einbau an einer Außenwand und verfügt über Fenster. Dadurch wird ein
+Löschangriff ermöglicht.
+3.4.5 Tragende und aussteifende Bauteile
+Gebäudeteil Büro nach BauO NRW
+Die allgemeinen Anforderungen an die tragenden und aussteifenden Bauteile sind in der fol-
+genden Tabelle aufgeführt.
+Bauteile
+Tragende und ausstei-
+Anforderung Bau0 NRW (Gebäudeklasse 3)
+oberirdische Geschosse
+feuerhemmend
+fende Wände, Pfeiler,
+Stützen und Decken")
+Ausführung
+Massivbauweise
+aus Stahlbeton
+feuerhemmend
+Bewertung
+Anforderung
+erfüllt
+nach
+§ 27 BauO NRW 2018
+1) Teile baulicher Anlagen, die Lasten abtragen (aufnehmen) oder Teile baulicher Anlagen aussteifen, müssen gem. Abschnitt
+A 2.1.4 VV TB unter dieser Belastung. bei Brandeinwirkung über die oben definierte Zeitdauer standsicher sein. Ein Bauteil, das
+nur der Aussteifung dient, darf auch ein anderes Brandverhalten aufweisen als das feuerwiderstandsfähige Bauteil, das es
+aussteift, wenn das Gesamtsystem eine ausreichende Feuerwiderstandsfähigkeit hat.
+Tabelle 8 Brandschutztechnische Anforderungen an tragende und aussteifende Bauteile
+IKER LANVERS INGENIEURE
+Brandschutzkonzept 2019-019
+Stand 19.07.2023
+
+===== PAGE 16 =====
+
+(
+(
+das Haupttragwerk des
+Daches 1) nach
+Abschnitt 6 MIndBauRL
+bar ohne Feuer-
+widerstand
+1) Teile baulicher Anlagen, die Lasten abtragen (aufnehmen) oder Teile baulicher Anlagen aussteifen, müssen gem. Abschnitt
+A 2.1.4 VV TB unter dieser Belastung bei Brandeinwirkung über die oben definierte Zeitdauer standsicher sein. Ein Bauteil, das
+nur der Aussteifung dient, darf auch ein anderes Brandverhalten aufweisen als das feuerwiderstandsfähige Bauteil, das es
+aussteift, wenn das Gesamtsystem eine ausreichende Feuerwiderstandsfähigkeit hat.
+Tabelle 9 Brandschutztechnische Anforderungen an tragende und aussteifende Bauteile
+Die Halle als erdgeschossiger Industriebau der Sicherheitskategorie K1 ist mit einem Stahl-
+tragwerk ohne Feuerwiderstand geplant.
+Nach Abschnitt 5.14.9 MindBauRL muss der Industriebau mit einem Tragwerk ohne klassifi-
+ziertem Feuerwiderstand statisch konstruktiv so errichtet werden, dass bei Versagen von
+Bauteilen bei lokal begrenzten Bränden nicht ein plötzlicher Einsturz des Haupttragwerkes
+außerhalb des betroffenen Brandbereichs durch z.B. Bildung einer kinematischen Kette an-
+genommen werden muss.
+3.4.6 Vertikale Abschottungen
+Die allgemeinen Anforderungen an die vertikalen Abschottungen sind in der folgenden Ta-
+belle aufgeführt.
+Bauteile
+Ausführung
+Bewertung
+Innere Brandwände
+nach
+§ 30 BauO NRW 2018
+5.10.1 MindBauRL
+Anforderung gem. BauO NRW 2018
+(Gebäudeklasse 3) bzw. MindBauRL
+allgemein
+Brandwand (unter
+zusätzlicher me-
+chanischer Bean-
+spruchung feuer-
+beständig)
+Feuerbeständig
+unter mechani-
+scher Beanspru-
+chung in Mas-
+sivbauweise aus
+Stahlbeton und
+Mauerwerk
+Anforderung
+erfüllt
+IKER LANVERS INGENIEURE
+Brandschutzkonzept 2019-019
+Stand 19.07.2023
+
+===== PAGE 17 =====
+
+(
+Treppenraumwände
+nach
+5.6.10 MIndBauRL
+Oberirdische Ge-
+schosse
+Bauart von
+Brandwänden
+(feuerbeständig
+unter mechani-
+scher Beanspru-
+chung)
+feuerhemmend
+Mauerwerk,
+Stahlbeton in
+der Bauart. von
+Brandwänden
+Anforderung
+erfüllt
+Fahrschachtwände von
+Aufzügen nach
+Oberirdische Ge-
+schosse
+§ 39 BauO NRW 2018
+Tabelle 10 Brandschutztechnische Anforderungen an vertikale Abschottungen
+nicht vorhanden
+Die Anforderungen an die vertikalen Abschottungen der Technikräume (Technikzentrale,
+Heizungsraum, elektrische Betriebsräume, etc.) werden in den entsprechenden Kapiteln
+beschrieben.
+Zwischen dem Gebäudeteil mit Büronutzung und der Halle wird eine innere Brandwand in
+Massivbauweise aus Stahlbeton und Mauerwerk hergestellt. Die innere Brandwand wird
+unter zusätzlicher mechanischer Beanspruchung feuerbeständig errichtet und führt durch-
+gängig von der Sohle bis 0,5 m über die Bedachung. Über die Brandwand werden keine
+brennbaren Teile hinweggeführt.
+Im Bereich der Außenwände ist entsprechend Abschnitt 5.10.3 MindBauRL durch geeig-
+nete Maßnahmen eine Brandübertragung auf andere Brandabschnitte zu behindern. Im
+Bereich der Brandwand wird ein Außenwandabschnitt mit einer Breite von mindestens
+1,0 m einschließlich Wärmedämmung, Unterkonstruktion und Bekleidungen aus nicht-
+brennbaren Baustoffen hergestellt.
+Der notwendige Treppenraum TR A befindet sich im Gebäudeteil Büro. Die Treppenraum-
+wände werden in Massivbauweise aus Stahlbeton und Mauerwerk mindestens feuerhem-
+mend errichtet. Die Treppenraumwände führen von der Sohle bis zur Dachdecke aus
+Stahlbeton. Der obere Abschluss des notwendigen Treppenraums ist das Dach.
+IKER LANVERS INGENIEURE
+Brandschutzkonzept 2019-019
+Stand 19.07:2023
+
+===== PAGE 18 =====
+
+sivbauweise von den angrenzenden Gebäudebereichen abgetrennt.
+3.4.7 Öffnungen in vertikalen Abschottungen
+Die allgemeinen Anforderungen an die Öffnungen in vertikalen Abschottungen sind in der fol-
+genden Tabelle aufgeführt.
+Bauteil
+Öffnung
+Innere Brandwände
+nach
+§ 30 Bauo NRW 2018
+5.10.5 MIndBauRL
+Trennwände nach
+§ 29 BauO NRW 2018
+Allgemein
+Allgemein
+Treppenraumwände
+nach
+§ 35 BauO NRW 2018
+Anforderungen
+Ausführung
+BauO NRW
+2018
+feuerbeständig,
+Tür feuerbestän-
+dicht- und
+dig, rauchdicht-
+selbstschließend
+und selbstschlie-
+Bend
+nicht geplant
+Bewertung
+Anforderung
+erfüllt
+feuerhemmend,
+dicht- und
+selbstschließend
+feuerhemmend,
+Türen feuerhem-
+rauchdicht und
+mend, rauch-
+selbstschließend
+dicht und selbst-
+schließend
+zu Werkstätten, Lager- und
+ähnlichen Räumen sowie
+zu sonstigen Räumen und
+Nutzungseinheiten mit
+mehr als 200 m' Grundflä-
+che
+zu notwendigen Fluren
+Anforderung
+erfüllt
+rauchdicht und
+selbstschließend
+dicht- und
+selbstschließend
+nicht vorhanden
+zu sonstigen Räumen und
+nicht vorhanden
+Nutzungseinheiten (≤ 200
+m=)
+Fahrschachtwände von
+Fahrschachttüren, eine Brandausbreitung in
+nicht vorhanden
+Aufzügen nach
+andere Geschosse ausreichend lang vorbeu-
+§ 39 BauO NRW 2018
+gen
+Tabelle 11 Brandschutztechnische Anforderungen an Öffnungen in Wänden, die als vertikale Abschottungen dienen
+In der inneren Brandwand sind Öffnungen zulässig, wenn diese auf die Nutzung erforderliche
+Zahl und Größe beschränkt sind. Es ist eine neue feuerbeständige, rauchdichte- und selbst-
+schließende Tür in der inneren Brandwand zum notwendigen Treppenraum geplant. Der
+Feuerschutzabschluss wird zusätzlich mit Rauchschutzfunktion ausgebildet.
+IKER LANVERS INGENIEURE
+Brandschutzkonzept 2019-019
+Stand 19.07.2023
+
+===== PAGE 19 =====
+
+(
+3.4.8 Horizontale Abschottungen
+Gebäudeteil Büro nach BauO NRW
+Die allgemeinen Anforderungen an die horizontalen Abschottungen sind in der folgenden Ta-
+belle aufgeführt.
+Bauteile
+Decken nach
+§ 31 BauO NRW
+Anforderung BauO NRW (Gebäudeklasse 3)
+feuerhemmend
+Allgemein
+(oberirdische Geschosse)
+Ausführung
+Stahlbeton
+mindestens feu-
+erhemmend
+nicht vorhanden
+Bewertung
+Anforderung
+erfüllt
+unter und über Räumen mit
+Explosions- oder erhöhter
+feuerbeständig
+Brandgefahr
+Tabelle 12 Brandschutztechnische Anforderungen an horizontale Abschottungen
+-
+In dem Gebäudeteil Büro werden mindestens feuerhemmende Geschossdecken aus Stahl-
+beton ausgeführt.
+Produktions- und Lagerhalle nach MindBauRL
+In dem erdgeschossigen Industriebau sind keine raumabschließenden Geschossdecken vor-
+handen.
+Für den Einbau innerhalb des Industriebaus sind keine raumabschließenden Decken erfor-
+derlich. Das Tragwerk des Einbaus wird in Kapitel 3.4.5 beschrieben.
+Die bauordnungsrechtlichen Anforderungen an die Dächer werden in Kapitel 3.4.11 be-
+schrieben.
+TKER LANVERS INGENIEURE
+Brandschutzkonzept 2019-019
+Stand 19.07.2023
+
+===== PAGE 20 =====
+
+gender huisenwande
+Oberflächen von Außenwän-
+den, Außenwandbekleidungen
+und Dämmstoffe in den Au-
+Benwänden
+Tabelle 13 Brandschutztechnische Anforderungen Außenwände
+normalent-
+flammbar
+Keine besonderen
+Anforderungen
+Die Außenwände werden mindestens aus normalentflammbaren Baustoffen hergestellt. Im
+Bereich der inneren Brandwand werden die Außenwände aus nichtbrennbaren Baustoffen
+vorgesehen.
+Produktions- und Lagerhalle nach MindBauRL
+Die allgemeinen Anforderungen an die Außenwände sind in folgender Tabelle aufgeführt.
+Bauteile
+Anforderung gem. Bauo NRW 2018
+Ausführung
+Bewertung
+(Gebäudeklasse 3) bzw. MindBauRL
+Außenwände nach
+5.12 MIndBauRL
+nichttragende Außenwände
+schwerentflamm-
+erdgeschossiger Industriebau-
+bare Baustoffe
+ten
+zusätzlich nicht
+Außenwände
+schwerent-
+flammbar
+Anforderung
+erfüllt
+brennend abtrop-
+fend 1)
+Außenwände nach
+Abstand Außenwand zur
+5.12 MindBauRL
+Nachbargrenzen < 5,0m
+nichtbrennbare
+nicht geplant
+Baustoffe
+1) Die Anforderungen Abschnitt 5.12 MindBauRL gelten nicht für planmäßig als Wärmeabzugsflächen eingesetzte Bauteile
+Tabelle 14 Brandschutztechnische Anforderungen Außenwände
+Die Außenwände der Halle werden mindestens aus schwerentflammbaren Baustoffen herge-
+stellt. Um eine Brandübertragung über die Außenwände auf angrenzende Brandabschnitte
+vorzubeugen, wird nach Abschnitt 5.10.3 MIndBauRL ein im Bereich der Brandwand ange-
+ordneter Außenwandabschnitt mit einer Breite von mindestens 1,0 m in allen Teilen ein-
+schließlich seiner Bekleidung aus nichtbrennbaren Baustoffen hergestellt.
+Lagerung brennbarer Baustoffe vor den Außenwänden
+Um im Brandfall eine Übertragung von Feuer ins Gebäude, entlang der Außenwände oder
+über eine Brandwand hinweg in den benachbarten Abschnitt hinreichend lang zu verhindern,
+IKER LANVERS INGENIEURE
+Brandschutzkonzept 2019-019
+Stand 19.07.2023
+
+===== PAGE 21 =====
+
+hen. Das Abstellen von PKW oder LKW in einem Abstand von weniger als 3,0 m vor der
+Fassade ist über einen Zeitraum von mehr als 24 Stunden (z.B. am Wochenende) unzuläs-
+sig.
+3.4.10 Wand- und Deckenbekleidungen
+Notwendige Treppenräume
+In den notwendigen Treppenräumen sind Bekleidungen, Putze, Dämmstoffe, Unterdecken
+und Einbauten entsprechend § 35 (5) BauO NRW 2018 aus nichtbrennbaren Baustoffen er-
+forderlich. Bodenbeläge, ausgenommen Gleitschutzprofile, sind aus mindestens schwerent-
+flammbaren Baustoffen auszuführen.
+In dem notwendigen Treppenraum TR A und dem notwendigen Treppenraum TR B sind
+Putze aus nichtbrennbaren Baustoffen und Bodenbeläge aus mindestens schwerentflamm-
+baren Baustoffen vorgesehen.
+Notwendige Flure
+Notwendige Flure sind im Gebäudeteil Büro und in der Halle nicht geplant.
+Flächen Industriebau
+In der Halle sind Unterdecken einschließlich ihrer Aufhängungen sowie Deckenbekleidungen
+einschließlich ihrer Dämmstoffe und Unterkonstruktionen nach Abschnitt 6.3.2 MIndBauRL
+aus nichtbrennbaren Baustoffen erforderlich.
+In den Räumen der Halle einschließlich der Büroräume auf dem Einbau sind in der Planung
+keine Unterdecken vorgesehen.
+IKER LANVERS INGENIEURE
+Brandschutzkonzept 2019-019
+Stand 19.07.2023
+
+===== PAGE 22 =====
+
+DIN 18234-2
+Die Anforderung nach § 32 BauO NRW 2018 (harte Bedachung) gilt gemäß Abschnitt 5.13 MindBauRL nicht
+für erforderliche Rauch- und Wärmeabzugsflächen.
+Tabelle 15 Brandschutztechnische Anforderungen Dächer
+Die Dachflächen verfügen über Flächen von weniger als 2.500 m?. Es ist jeweils ein Dach-
+aufbau mit brennbarer Wärmedämmung mindestens aus normalentflammbaren Baustoffen,
+brennbaren Folien und einem Foliendach als harte Bedachung geplant. Für die Dachabdich-
+tung ist der Nachweis einer harten Bedachung zu führen.
+Die Anforderungen an eine harte Bedachung gilt nach Abschnitt 5.13.4 MIndBauRL nicht für
+erforderliche Rauch- und Wärmeabzugsflächen von Industriebauten. Die erforderlichen Flä-
+chen für die Rauchableitung werden mit brennbaren Rauchabzugsgeräten hergestellt.
+Nach Abschnitt 2.1.9 VV TB NRW ist durch lichtdurchlässige Teilflächen in der Bedachung
+eine Beeinträchtigung nicht zu erwarten, wenn insbesondere folgende Bedingungen einge-
+halten werden.
+• die Summe der Teilflächen beträgt höchstens 30 % der Dachfläche,
+• die Teilflächen einen Abstand von mindestens 5,0 m zur inneren Brandwand haben,
+• die Teilflächen als Lichtkuppeln eine Fläche von nicht mehr als je 6,0 m?, untereinan-
+der und von den Dachrändern einen Abstand von mindestens 1,0 m haben.
+3.5 Rettungswege
+3.5.1 Rettungswege innerhalb des Gebäudes
+Gebäudeteil Büro nach BauO NRW
+Im Erdgeschoss steht ein Ausgang direkt ins Freie und in den Obergeschossen steht ein not-
+wendiger Treppenraum als erster baulicher Rettungsweg für die Nutzungseinheiten zur Ver-
+fügung.
+IKER LANVERS INGENIEURE
+Brandschutzkonzept 2019-019
+Stand 19.07.2023
+
+===== PAGE 23 =====
+
+(
+In dem Industriebau sind folgende Anforderungen gemäß Abschnitt 5.6 MIndBauRL zu be-
+achten.
+• Jeder Raum mit einer Fläche von mehr als 200 m2 muss mindestens zwei Aus-
+gänge haben.
+• Für den Industriebau mit einer Grundfläche von mehr als 1.600 m2 müssen in je-
+dem Geschoss mindestens zwei möglichst entgegengesetzt liegende bauliche
+Rettungswege vorhanden sein.
+• Einer der Rettungswege darf zu anderen Brandabschnitten führen.
+• Die Rettungswege aus in Produktions- oder Lagerräumen eingestellten Räumen
+dürfen über den gleichen Produktions- oder Lagerraum führen. Diese Räume sind
+offen auszuführen oder die Wände benötigen eine ausreichende Sichtverbindung.
+Bei geschlossenen Räumen mit mehr als 20 m? Grundfläche ist zusätzlich sicher-
+zustellen, dass die dort anwesenden Personen im Brandfall rechtzeitig in geeigne-
+ter Weise gewarnt werden.
+Aus den Räumen der Halle führen die Rettungswege über Ausgänge direkt ins Freie oder
+über Zugänge zu notwendigen Treppenräumen zu Ausgängen ins Freie. Die Räume mit
+mehr als 200 m? verfügen über mindestens 2 Ausgänge. In Teilbereichen führen Ret-
+tungswege über Schlupftüren in Toren.
+Für den Einbau gelten folgende Anforderungen nach Abschnitt 5.6 MIndBauRL.
+• Einbauten mit einer Grundfläche von mehr als 200 m2 benötigen zwei möglichst
+entgegengesetzt liegende bauliche Rettungswege.
+• Bei Einbauten mit einer maximalen Grundfläche von 400 mż dürfen die Rettungs-
+wege über notwendige Treppen ohne notwendigen Treppenraum geführt werden,
+wenn diese in das unmittelbar darunterliegende Geschoss führen und von dort
+Ausgänge in mindestens zwei sichere Bereiche zur Verfügung stehen.
+IKER LANVERS INGENIEURE
+Brandschutzkonzept 2019-019
+Stand 19.07.2023
+
+===== PAGE 24 =====
+
+sonen auf dem Einbau gewarnt werden.
+3.5.2 Treppen
+Die tragenden Teile notwendiger Treppen müssen gemäß § 34 (4) BauO NRW 2018 in den
+Gebäuden der Gebäudeklasse 3 aus nichtbrennbaren Baustoffen bestehen oder feuerhem-
+mend hergestellt werden. Nach Abschnitt 5.6.10 MIndBauRL genügen notwendige Treppen
+aus nichtbrennbaren Baustoffen.
+Die notwendigen Treppen in den notwendigen Treppenräumen TR A und TR B werden in
+Massivbauweise aus nichtbrennbaren Baustoffen errichtet. Die notwendigen Treppen auf
+dem Grundstück zur Erschließung der Halle aufgrund der Geländetopographie werden nicht-
+brennbar aus Stahl hergestellt.
+Die Anforderungen bzw. Schutzziele der BauO NRW und der MindBauRL werden erfüllt.
+3.5.3 Notwendige Treppenräume
+Im Gebäudeteil Büro wird der notwendige Treppenraum TR A errichtet, der durchgängig vom
+Erdgeschoss bis in das Staffelgeschoss führt. Der Treppenraum verfügt über Fenster in der
+Außenwand. Der Ausgang ins Freie befindet sich im Erdgeschoss.
+Der notwendige Treppenraum TR B innerhalb der Halle erschließt den Einbau und führt vom
+Erdgeschoss bis auf die Fläche oberhalb des Erdgeschosses. Der Ausgang ins Freie befin-
+det sich im Erdgeschoss.
+Die Bauteile der notwendigen Treppenräume sind in Kapitel 3.4 beschrieben.
+3.5.4 Notwendige Flure
+Notwendige Flure sind Flure über die Rettungswege aus Aufenthaltsräumen oder aus Nut-
+zungseinheiten mit Aufenthaltsräumen zu Ausgängen ins Freie oder zu notwendigen
+IKER LANVERS INGENIEURE
+Brandschutzkonzept 2019-019
+Stand 19.07.2023
+
+===== PAGE 25 =====
+
+3.5.5 Bemessung der Rettungswege
+Rettungsweglänge Gebäudeteil Büro
+Die Rettungsweglänge von höchstens 35 m nach § 35 BauO NRW 2018 wird von jeder
+Stelle der Nutzungseinheiten bis zum Erreichen des notwendigen Treppenraums eingehal-
+ten.
+Rettungsweglänge Produktions- und Lagerhalle
+Von jeder Stelle eines Produktions- oder Lagerraumes soll mindestens ein Hauptgang nach
+höchstens 15 m Lauflänge erreichbar sein. Die Hauptgänge in den Produktions- und Lager-
+bereichen werden betrieblich-organisatorisch so geplant, dass diese von jeder Stelle in
+höchstens 15 m erreicht werden können…
+Die zulässige Länge der Rettungswege für die Lager- und Produktionsbereiche nach Ab-
+schnitt 5.6.5 MIndBauRL beträgt höchstens 35 m Luftlinie und 52,5 m Lauflinie bei der Be-
+rücksichtigung einer lichten Raumhöhe von 5,0 m. Bei einer lichten Raumhöhe von mehr als
+5,0 m ist eine Verlängerung der Rettungsweglänge möglich. Diese Verlängerung der Ret-
+tungswege wird nicht in Anspruch genommen. Die genannten Rettungsweglängen werden
+eingehalten.
+Die Rettungsweglänge als Lauflänge auf dem Einbau bis zu einer Treppe darf höchstens
+25 m betragen. Die Rettungsweglängen auf dem Einbau bis zum Erreichen des notwendigen
+Treppenraums betragen weniger 25 m.
+Die Längen der Rettungswege werden in nachfolgender Tabelle angegeben.
+IKER LANVERS INGENIEURE
+Brandschutzkonzept 2019-019
+Stand 19.07.2023
+
+===== PAGE 26 =====
+
+(
+)
+Tabelle 16 Retungsweglängen
+Die Führung der Rettungswege einschließlich der Rettungsweglängen ist exemplarisch in
+den Brandschutzplänen dargestellt.
+Rettungswegbreite Gebäudeteil Büro
+Die nutzbare Breite der Treppenläufe notwendiger Treppen muss gemäß § 34 (5) BauO
+NRW 2018 für den größten zu erwartendem Verkehr ausreichen.
+Die nutzbare Breite der Treppenläufe beträgt nach DIN 18065 mindestens 1,0 m. In der Pla-
+nung sind die notwendigen Treppen mit einer nutzbaren Breite von mindestens 1,0 m vorge-
+sehen. Somit sind die Anforderungen erfüllt.
+Die Türen zum notwendigen Treppenraum werden mit einer lichten Breite von mindestens
+0,9 m geplant.
+Die Vorgaben weiterer Richtlinien und Vorschriften wie z.B. die ASR sind beim Betrieb des
+Objektes zu berücksichtigen.
+Rettungswegbreite Produktions- und Lagerhalle
+Die Hauptgänge müssen nach Abschnitt 5.6.4 MIndBauRL mindestens 2,0 m breit sein. Die
+: Anforderung wird beim Betrieb der Halle durch betrieblich organisatorische Maßnahmen be-
+rücksichtigt.
+Die nutzbare Breite der Treppenläufe notwendiger Treppen wird mindestens 1,0 m entspre-
+chend der DIN 18065 hergestellt.
+Die Vorgaben weiterer Richtlinien und Vorschriften wie z.B. die ASR sind beim Betrieb des
+Objektes zu berücksichtigen.
+IKER LANVERS INGENIEURE
+Brandschutzkonzept 2019-019
+Stand 19.07.2023
+
+===== PAGE 27 =====
+
+Elektrische Verriegelungssysteme von Türen in Rettungswegen und automatische Schiebe-
+türen in Rettungswegen sind in dem Gebäude nicht geplant.
+Weitere Vorgaben durch Richtlinien und Vorschriften wie z.B. die Arbeitsstättenrichtlinie ASR
+sind ggf. zu berücksichtigen.
+3.5.7 Kennzeichnung der Rettungswege
+Die Rettungswege des Gebäudeteils Büro werden nach den Mindestanforderungen der
+BauO NRW 2018 mit mindestens langnachleuchtenden Schildern gemäß DIN EN ISO 7010
+ausgestattet.
+Nach den Mindestanforderungen der MIndBauRL genügen zur Kennzeichnung der Rettungs-
+wege mindestens langnachleuchtende Schilder. In der Planung und Ausführung werden
+langnachleuchtende Rettungswegkennzeichnungen nach DIN EN ISO 7010 vorgesehen.
+Die Vorgaben weiterer Richtlinien und Vorschriften wie z.B. die ASR sind ggf. zu berücksich-
+tigen.
+In den Konzeptplänen werden die Fluchtrichtungen durch Pfeile dargestellt. Die Lage der
+Pfeile entspricht nicht den tatsächlichen Montagepunkten der Rettungswegkennzeichen. Die
+genaue Lage wird durch den Fachplaner bzw. den Fachunternehmer mit Rücksicht auf die
+baulichen Gegebenheiten vor Ort festgelegt.
+3.5.8 Sicherheitsbeleuchtung
+Nach den Mindestanforderungen der BauO NRW 2018 und der MindBauRL ist in den be-
+trachteten Gebäudeteilen eine Sicherheitsbeleuchtung baurechtlich nicht erforderlich.
+IKER LANVERS INGENIEURE
+Brandschutzkonzept 2019-019
+Stand 19.07.2023
+
+===== PAGE 28 =====
+
+3.7 Haustechnische Anlagen
+3.7.1 Heizungsanlage und Technikräume
+Für die Planung und Ausführung ist die FeuVO NRW zu berücksichtigen.
+In der Planung sind keine Heizungsanlagen mit Heizräumen nach FeuVO NRW vorgesehen.
+3.7.2 Elektrische Betriebsräume
+Die Vorschriften der SBauVO Teil 6 - Betriebsräume für elektrische Anlagen gelten für die
+Aufstellung von
+• Transformatoren und Schaltanlagen für Nennspannungen über 1 kV,
+• ortsfesten Stromerzeugungsaggregaten für bauordnungsrechtlich vorgeschriebene
+sicherheitstechnische Anlagen und Einrichtungen und
+• zentralen Batterieanlagen für bauordnungsrechtlich vorgeschriebene elektrische Be-
+triebsräume.
+In der Planung sind keine elektrischen Betriebsräume vorgesehen. Sofern elektrische Be-
+triebsräume vorgesehen werden, werden die Anforderungen der SBauVO berücksichtigt.
+3.7.3 Aufzüge
+Innerhalb des Treppenraums TR A befindet sich ein Aufzug. Der Aufzug führt vom Erdge-
+schoss bis zum Staffelgeschoss und befindet sich in allen Geschossen innerhalb des not-
+wendigen Treppenraums. Entsprechend § 39 BauO NRW ist der Aufzug ohne eigenen Fahr-
+schacht zulässig, da sich der Aufzug in allen Geschossen innerhalb des notwendigen Trep-
+penraumes TR A befindet.
+Aufzugsanlagen sind nach der Betriebssicherheitsverordnung (BetrSichV) und nach den all-
+gemein anerkannten Regeln der Technik zu errichten und zu betreiben. Im Fahrkorb sowie in
+IKER LANVERS INGENIEURE
+Brandschutzkonzept 2019-019
+Stand 19.07.2023
+
+===== PAGE 29 =====
+
+Feuerwiderstandsfähigkeit vorgeschrieben ist, nur hindurchgeführt werden, wenn eine
+Brandausbreitung ausreichend lang nicht zu befürchten ist oder Vorkehrungen hiergegen
+getroffen sind. In notwendigen Treppenräumen sind Leitungsanlagen nur zulässig, wenn
+eine Nutzung als Rettungsweg im Brandfall ausreichend lang möglich ist.
+Um die genannten Anforderungen zu erfüllen, werden bei der Installation von Leitungsan-
+lagen die aktuellen Vorschriften insbesondere die Anforderungen der Muster-Richtlinie
+über brandschutztechnische Anforderungen an Leitungsanlagen (Muster-Leitungsanla-
+gen-Richtlinie - MLAR) beachtet.
+3.8 Lüftungsanlagen
+Lüftungsanlagen einschließlich Bekleidungen und Dämmstoffe sind nach § 41 BauO NRW
+aus nichtbrennbaren Baustoffen herzustellen. Lüftungsleitungen dürfen durch raumab-
+schließende Bauteile, für die eine Feuerwiderstandsfähigkeit vorgeschrieben ist, nur hin-
+durchgeführt werden, wenn eine Brandausbreitung ausreichend lang nicht zu befürchten
+ist oder Vorkehrungen hiergegen getroffen sind.
+Um die genannten Anforderungen zu erfüllen, werden bei der Installation von Lüftungsan-
+lagen die aktuellen Vorschriften insbesondere die Anforderungen der Muster-Richtlinie
+über brandschutztechnische Anforderungen an Lüftungsanlagen (Muster-Lüftungsanla-
+gen-Richtlinie - MLüAR) beachtet.
+IKER LANVERS INGENIEURE
+Brandschutzkonzept 2019-019
+Stand 19.07.2023
+
+===== PAGE 30 =====
+
+Für den notwendigen Treppenraum TR B der Produktions- und Lagerhalle werden manuell
+zu öffnende Fenster bzw. die Tür im Erdgeschoss mit geometrischen Öffnungsflächen von
+mindestens 0,5 m? geplant.
+3.9.2 Aufzug
+Der Aufzug befindet sich innerhalb des notwendigen Treppenraums und ist ohne Fahr-
+schacht nach BauO NRW 2018 erforderlich. Eine Rauchableitung erfolgt über die beschrie-
+benen Möglichkeiten zur Rauchableitung des notwendigen Treppenraums.
+3.9.3 Nutzungseinheiten Büro
+Die Nutzungseinheiten mit Büro- und Verwaltungsnutzung verfügen über öffenbare Fenster
+zur Rauchableitung. Eine Rauchableitung erfolgt durch Maßnahmen der Feuerwehr über die
+öffenbaren Fenster.
+3.9.4 Produktions- und Lagerhalle
+Rauchableitung
+Innerhalb der Halle befinden sich mehrere Räume, die jeweils eine Fläche von weniger als
+200 mº aufweisen. Nach Abschnitt 5.7 MIndBauRL ist eine eigene Rauchableitung für diese
+Räume nicht erforderlich. Die Räume werden über Maßnahmen der Feuerwehr über die an-
+grenzenden Bereiche bzw. über öffenbare Fenster und öffenbare Türen bzw. Tore entraucht.
+Für die Räume mit mehr als 200 m' wird folgende Rauchableitung entsprechend den Anfor-
+derungen nach Abschnitt 5.7.1 MindBauRL vorgesehen.
+• Natürliche Rauchabzugsanlagen im Dach, mindestens ein Rauchabzugsgerät mit
+1,5 m? aerodynamisch wirksamer Öffnungsfläche je angefangene 400 m' Grundfläche,
+• Auslösegruppen für je höchstens 1.600 m' Grundfläche,
+• Automatische Auslösung über automatische Auslöseelemente,
+IKER LANVERS INGENIEURE
+Brandschutzkonzept 2019-019
+Stand 19.07.2023
+
+===== PAGE 31 =====
+
+den Stellen ist die Betriebsstellung der jeweiligen Anlage erkennbar.
+In der nachfolgenden Tabelle sind die Maßnahmen zur Rauchableitung aufgeführt.
+Produktions- und Lagerhalle
+Natürliche Rauchabzugsanlagen
+Gebäudeteil
+Fläche,
+ca. [m2]
+Materiallager:
+150
+Anzahl natürliche
+Rauchabzugsanlagen
+1 Stück mit je 1,5 m? aerody-
+namisch wirksamer Fläche
+Behälter-Lager:
+320
+1 Stück mit je 1,5 m? aerody-
+namisch wirksamer Fläche
+Produktion
+Fertig 1
+430
+2 Stück mit je 1,5 m' aerody-
+namisch wirksamer Fläche
+Fertig 2
+340
+1 Stück mit je 1,5 m? aerody-
+namisch wirksamer Fläche
+Tabelle 17 Rauchableitung
+Prodaktions- und Lagerhalle
+Zuluftflächen
+Gebäudeteil
+Anzahl
+Bezeichnung, Größe
+Anzahl
+Auslösegruppen
+1 Stück
+1 Stück
+1 Stück
+1 Stück
+Nachweis
+Anforderungen
+erfüllt
+Anforderungen
+erfüllt
+Anforderungen
+erfüllt
+Anforderungen
+erfüllt
+Materiallager
+1 Stück
+Öffnungs- Korrektur-
+fläche [m?]
+faktor ")
+14,0
+0,85
+Behälter-Lager
+Produktion
+Fertig 1
+1 Stück
+1 Stück
+Tor, 4,0m x 3,5m
+Über angrenzenden Raum
+Waschen
+Tor, 4,0m x 3,5m
+Über angrenzenden Raum
+Fertig 1
+Tor, 4,0m x 3,5m
+14,0
+14,0
+0,85
+0,85
+Nachweis
+12 m?
+Anforderungen
+erfüllt
+12 m2
+Anforderungen
+12 m2
+Anforderungen
+erfüllt
+IKER LANVERS INGENIEURE
+Brandschutzkonzept 2019-019
+Stand 19.07.2023
+
+===== PAGE 32 =====
+
+Die Flächen zur Wärmeableitung werden über die geplanten Tore nachgewiesen. Nach An-
+hang 2 MindBauRL dürfen folgende Flächen ohne weiteren Nachweis als Wärmeabzugsflä-
+chen angesetzt werden.
+• Flächen von Rauch- und Wärmeabzugsgeräten nach DIN EN 12101-2
+• Flächen von Toren, Türen und Lüftungseinrichtungen, die ins Freie führen und die von
+außen ohne Gewaltanwendung geöffnet werden können; dazu reichen betriebliche /
+organisatorische Maßnahmen.
+Als Wärmeabzugsfläche gilt nach Anhang 2 MindBauRL jeweils vereinfacht 85 % der Fläche,
+die sich aus den Rohbaumaßen ergibt.
+Halle - Anforderungen Wärmeabzugsflachen
+Gebäudeteil
+Fläche
+erforderliche Wärmeab-
+[m1
+zugsfläche [%]
+erforderliche Wärmeab-
+zugsfläche [m']
+Halle
+1.700
+5 %
+85 m2
+Halle - Ausführung Wärmeabzugsflächen
+Gebäudeteils Anzahl
+Bezeichnung, Größe
+Öffnungs-
+fläche [m']
+112
+Korrektur-
+faktor 1)
+0,85
+Nachweis
+95m > 85 m?
+Anforderungen
+erfüllt
+Halle
+8 Stück
+Tore 4,0 m x 3,5 m
+1) Vereinfacht wird von den Rohbaumaßen 85% der Fläche berücksichtigt
+Tabelle 19: Wärmeabzugsflächen
+Die geplanten Wärmeabzugsflächen erfüllen die Anforderungen der MindBauRL.
+3.10 Brandmeldeanlage
+Eine Brandmeldeanlage ist nach den baurechtlichen Mindestanforderungen der BauO NRW
+2018 und der MIndBauRL für das Gebäude nicht erforderlich.
+IKER LANVERS INGENIEURE
+Brandschutzkonzept 2019-019
+Stand 19.07.2023
+
+===== PAGE 33 =====
+
+3.13 Sicherheitsstromversorgung
+Eine Sicherheitsstromversorgung ist nach den baurechtlichen Mindestanforderungen der
+BauO NRW 2018 und der MindBauRL für das Gebäude nicht erforderlich.
+3.14 Brandbekämpfungseinrichtungen
+3.14.1 Gebäudefunkanlage
+Eine Gebäudefunkanlage ist nach den baurechtlichen Mindestanforderungen der BauO
+NRW 2018 und der MIndBauRL nicht erforderlich.
+3.14.2 Feuerlöschanlage
+Eine Feuerlöschanlage ist nach den baurechtlichen Mindestanforderungen der BauO NRW
+2018 und der MindBauRL nicht erforderlich. In den Lagerbereichen beträgt die Höhe der
+Oberkante des Lagergutes weniger als 7,5 m (vgl. Abschnitt 6.4.2 MindBauRL).
+3.14.3 Wandhydranten
+Abhängig von der Art oder Nutzung des Betriebes müssen nach Abschnitt 5.14.1 MInd-
+BauRL in Industriebauten in Räumen, die einzeln eine Grundfläche von mehr als 1.600 m2
+haben, Wandhydranten für die Feuerwehr (Typ F) in ausreichender Zahl vorhanden sowie
+gut sichtbar und leicht zugänglich angeordnet sein.
+Die Flächen der Räume betragen jeweils weniger als 1.600 m2. Wandhydranten sind somit
+baurechtlich nicht erforderlich.
+IKER LANVERS INGENIEURE
+Brandschutzkonzept 2019-019
+Stand 19.07.2023
+
+===== PAGE 34 =====
+
+(
+Halle
+Einbau
+Büro
+Büro
+Büro
+EG
+Über EG
+EG
+OG
+SG
+1.700
+100
+320
+320
+220
+Tabelle 20 Erforderliche Löschmitteleinheiten der Feuerlöscher
+normal
+normal
+normal
+normal
+normal
+54
+9
+18
+18
+15
+Bei einer erhöhten Brandgefährdung sind gem. Abschnitt 5.2.4 ASR A2.2 zusätzliche be-
+triebs- und tätigkeitsspezifische Maßnahmen erforderlich. Zur Festlegung zusätzlicher Maß-
+nahmen sind ggf. Gefährdungsbeurteilungen durch den Betreiber gem. § 3 Arbeitsstättenver-
+ordnung durchzuführen.
+Die Aufstellung der Feuerlöscher ist mit Schildern gem. ASR A1.3 „Sicherheits- und Gesund-
+heitsschutzkennzeichnung" deutlich sichtbar und dauerhaft zu kennzeichnen. Die Aufstellorte
+werden so gewählt, dass von jeder Stelle der nächstgelegene Feuerlöscher nach maximal
+20 m erreicht werden kann. Die Feuerlöscher werden vorzugsweise in der Nähe von Notaus-
+gängen bzw. Gemeinschaftsräumen befestigt. Ein exemplarischer Vorschlag über die Lage
+der Feuerlöscher ist den Plänen in der Anlage dargestellt.
+3.15 Feuerwehrpläne
+Im Einvernehmen mit der Brandschutzdienststelle sind nach Abschnitt 5.14.2 MindBauRL für
+Industriebauten mit einer Summe der Grundflächen der Geschosse aller Brandabschnitte
+von insgesamt mehr als 2.000 m2 Feuerwehrpläne anzufertigen und fortzuschreiben.
+Die Halle als Brandabschnitt mit Industriebaunutzung verfügt über eine Gesamtgrundfläche
+von weniger als 2.000 m?. Somit sind Feuerwehrpläne nach den baurechtlichen Mindestan-
+forderungen nicht erforderlich.
+IKER LANVERS INGENIEURE
+Brandschutzkonzept 2019-019
+Stand 19.07 2023
+
+===== PAGE 35 =====
+
+(
+einer Summe der Grundflächen der Geschosse aller Brandabschnitte von insgesamt mehr
+als 2.000 -m2, eine Brandschutzordnung aufzustellen.
+Für den Industriebau wird aufgrund der Nutzung durch den Betreiber eine Brandschutzord-
+nung aufgestellt. Die Brandschutzordnung wird nach DIN 14096 mit folgender Gliederung be-
+rücksichtigt.
+• Teil A (Aushang),
+• Teil B (für Personen ohne besondere Aufgaben im Brandschutz).
+Die Brandschutzordnung wird durch den Betreiber der Gebäude unter Berücksichtigung des
+vorliegenden Brandschutzkonzeptes erstellt.
+Insbesondere sind in der Brandschutzordnung auch folgenden Punkte zu berücksichtigen.
+- Maßnahmen zur Warnung von Personen im Bereich des Einbaus.
+• Möglichkeiten zur Öffnung der Tore als Zuluftflächen in Abstimmung mit der örtlichen
+Feuerwehr
+• Organisation und Freihaltung von Hauptgängen in den Räumen der Halle.
+Die Betriebsangehörigen sind bei Beginn des Arbeitsverhältnisses und danach mind. in Ab-
+ständen von höchstens zwei Jahren über die Lage und die Bedienung der Feuerlöschgeräte
+sowie über die Brandschutzordnung zu belehren.
+3.16.3 Brandbekämpfung
+Zur Bekämpfung von Entstehungsbränden werden tragbare Feuerlöscher vorgesehen, vgl.
+Abschnitt 3.11.4.
+IKER LANVERS INGENIEURE
+Brandschutzkonzept 2019-019
+Stand 19.07.2023
+
+===== PAGE 36 =====
+
+eine rennensene ermitung der brandscnutzklasse Ist tur aleses bauvornaben nicnt ertor-
+derlich.
+4 Prüfung technischer Anlagen und Einrichtungen
+Das Gesamtgebäude wird als Hallenbau für gewerbliche oder industrielle Betriebe mit einer
+Geschossfläche von mehr als 2.000 m? eingestuft. Damit fällt das zu beurteilende Gebäude
+in den Anwendungsbereich der Prüfverordnung (PrüfVO). Die technischen Einrichtungen in
+diesem Objekt - sofern vorhanden - unterliegen der Prüfpflicht durch den Prüfsachverständi-
+gen.
+IKER LANVERS INGENIEURE
+Brandschutzkonzept 2019-019
+Stand 19.07.2023
+
+===== PAGE 37 =====
+
+und Gliederung auf die Vorgaben des § 9 der Bau Prüfverordnung (BauPrüfVO) aufbaut.
+Vorbeugender baulicher, betrieblicher und abwehrender Brandschutz bilden ein Gesamtsys-
+tem. Bei bekannt werden von Änderungen der baulichen Anlagen sowie der Nutzungen ist
+das Brandschutzkonzept zu überprüfen und ggf. zu überarbeiten. Eine Übertragung auf an-
+dere Verhältnisse ist ohne vorherige Prüfung durch den Unterzeichner nicht möglich.
+Dieses Brandschutzkonzept wurde nach bestem Wissen und Gewissen unter Zugrundele-
+gung der anerkannten Regeln der Technik sowie der aufgeführten Literatur ohne Ansehen
+der Person des Auftraggebers erstellt.
+Das Bauvorhaben entspricht den Anforderungen an den baulichen und abwehren-
+den Brandschutz gemäß BauO NRW 2018 und der MindBauRL, wenn die in diesem
+Konzept aufgeführten Maßnahmen berücksichtigt werden.
+Das Brandschutzkonzept umfasst 37 Seiten.
+Anlagen:
+Lageplan, Grundriss Erdgeschoss, Grundriss Obergeschoss, Grundriss Staffelgeschoss
+Emsdetten, 19.07.2023, Index A, 23.10.2023
+<316627
+Dipl.-Ing. (FH) Frank Iker
+Sachverständiger für vorbeugenden Brandschutz
+A woll
+Marcel Wolters M.Sc.
+Sachverständiger für vorbeugenden Brandschutz (EIPOS)
+IKER LANVERS INGENIEURE
+Dipl.-Ing. (FH)
+Dietmar Lanvers
+saSV für die Prüfung
+des Brandschutzes
+a
+Wile donummer: 1022
+Dipl.-Ing. (FH) Dietmar Lanvers
+Staatlich anerkannter Sachverständiger für die Prüfung
+des Brandschutzes
+Bos Architekten
+Herforde Straße 205
+33609 Bielefeld
++19 (0)22/38 377 69
+L 749/01521139952.584
+BAS GROU
+Entwürtsverfasser
+Architekten
+Web: www.bos-grbup.eu
+Mail: info@bas-group.eu
+Brandschutzkonzept 2019-019
+Stand 19.07.2023
+
+===== PAGE 38 =====
+
+in westlicher
+Feuerwohr Zufahrt
+353
+771,36
+240
+Büro
+### 6911
+Halle
+125/124|12
+goh
+149|1501
+332
+in östlicher
+102| 101/100|80
+121/120
+118 118
+114/113/112/111 (110)
+Bleichereistraße
+cksarenz
+Legende
+Öffentliche Verkehrsfläche
+Gebäude
+befestigte Fläche
+Unterflur-Hydrant
+Feuerwiderstand
+Gebäudeeingang
+Kreisstadt Steinfurt
+10. Nov. 2023
+FD 61
+Allgemeines: Dieser Plan gilt nur in Verbindung mit dem Textteil des
+Brandechutzkonzentesl
+Die zeichnerischen Angaben stellen im Wesentlichen die
+Anforderungen an den Raumabschluss dar. Maßgeblich
+ür die Anforderungen an die fragenden und aussteifenden
+Bauteile sind die textlichen Angaben.
+BRANDSCHUTZKONZEPT
+Planersteller: IKER LANVERS INGENIEURE GMBH & CO.KG
+Grevener Damm 188
+48282 Emsdetten
+fon 02572/94398-0
+mail@iker-lanvers.de
+www.iker-lanvers-ingenieure.de
+IKER
+Projekt:
+Neubau Fertigungshalle inkl. Bürotrakt - Oknal
+Bleichereistraße 9, 48565 Steinfurt
+Bauherr:
+Seyyit Ates
+Altenberger Straße 51, 48566 Steinfurt
+Planinhalt:
+Lageplan
+Maßstab:
+1:500
+Projekt-Nr.:
+2019-016
+Gezeichnet: MW
+Plan-Nr.:
+BS1
+Stand:
+19.07.2023
+Änderungen:
+LPH |Index Datum
+| Änderungen
+23.10.2023 Aktualisierung Planung
+
+===== PAGE 39 =====
+
+Reparieren
+101200
+i terrost-Boderwar
+Waschen
++1.20g
+Дал
+00o
+Legende:
+Nutzungseinheit Büro
+inausuebal
+feuerbeständig, Bauart von
+notwendiger Treppenraum
+feuerhemmend
+feuerbeständig, rauchdicht,
+selbstschließend
+feuerhemmend, rauchdicht
+Feuerlöscher (exemplarisch)
+86,5
+→
+aral. Schleuse
+Nachen
+, siehe Textteil $ 16 - F90
+Richtungspfeil Rettungsweg
+natürlicher Rauchabzug
+(exemplarisch)
+Zuluftöffnung
+Richtungspfeil Rettungsweg
+notwendige Treppe
+Kreisstadt Steinfurt
+10. Nov. 2023
+Allgemeines:
+Dieser Plan giit nur in Verbindung mit dem Textteil des.
+Brandschutzkonzeptes!
+Die zeichnerischen Angaben stellen im Wesentlichen die
+Antorderungen an den naumabschuss dar. Maisgeblic
+für die Anforderungen an die tragenden und aussteifenden
+Bauteile sind die textlichen Angaben.
+BRANDSCHUTZKONZEPT
+Planersteller: IKER LANVERS INGENIEURE GMBH & CO.KG
+Grevener Damm 188
+48282 Emsdetten
+fon 02572/94398-0
+mal wiker-lanvers.de
+IKER
+www.iker-lanvers-ingenieure.de
+Projekt:
+Neubau Fertigungshalle inkl. Bürotrakt - Oknal
+Bleichereistraße 9, 48565 Steinfurt
+Bauherr:
+Seyyit Ates
+Altenberger Straße 51, 48566 Steinfurt
+Planinhalt:
+Erdgeschoss
+1
+Projekt-Nr.:
+2019-016
+Gezeichnet: MW
+Plan-Nr.:
+BS2
+Stand:
+19.07.2023
+Änderungen:
+LPH Index Datum
+Änderungen
+23.10.2023 Aktualisierter Planstand
+
+===== PAGE 40 =====
+
+G08
+DннO
+Nutu ca 320 miro
+Legende:
+Nutzungseinheit Büro
+Industriebau
+notwendiger Treppenraum
+86,5
+3--
+1--
+71,7
+lichtes of masmas
+BCF ca, 100 mi
+wigi
+• 100212
+a00
+ML
+Luftraum
+, sune Textteil S.18 - F90
+Schächte feuerbeständig,
+branowang
+feuerbeständig, Bauart von
+feuerhemmend
+reuerschuztur
+feuerbeständig, rauchdicht
+selbstschließend
+Feuerschutztür
+feuerhemmend, rauchdicht,
+selbstschließend
+Feuerlöscher (exemplarisch)
+natürlicher Rauchabzug
+Natürlicher Rauchabzug
+Richtungspfeil Rettungsweg
+Luftraum
+Richtungspfeil Rettungsweg
+-Kreisstadt Steinfurt
+1 0. Nov. 2023
+FD 61
+Allgemeines:
+Dieser Plan gilt nur in Verbindung mit dem Textteil des
+Brandschutzkonzeptes!
+Die zeichnerischen Angaben stellen im Wesentlichen die
+Anforderungen an den Raumabschluss dar. Maßgeblich
+für die Anforderungen an die tragenden und aussteifender
+Bauteile sind die textlichen Angaben.
+BRANDSCHUTZKONZEPT
+Planersteller:
+IKER LANVERS INGENIEURE GMBH & CO.KG
+Grevener Damm 18c
+tozoz Emsdeuen
+fon 02572/94398-0
+mail@iker-lanvers.de
+IKER
+www.iker-lanvers-ingenieure.de
+Projekt:
+Neubau Fertigungshalle inkl. Bürotrakt - Oknal
+Bleichereistraße 9, 48565 Steinfurt
+Bauherr:
+Seyyit Ates
+Altenberger Straße 51, 48566 Steinfurt
+Planınhalt:
+Obergeschoss
+Maßstab:
+1:250
+Projekt-Nr.:
+2019-016
+Gezeichnet: MW
+Plan-Nr.:
+BS3
+Stand:
+19.07.2023
+Änderungen:
+LPH Index Datum
+Änderungen
+A
+23.10.2023 Aktualisierte Planunterlagen
+
+===== PAGE 41 =====
+
+СИНО
+ConD
+Legende:
+Nutzungseinheit Büro
+Industriebau
+notwendiger Treppenraum
+1212
+Außenwand 1, 0m aus
+Brandwand
+feuerbestandig, Bauart von
+Brandwänden
+feuerhemmend
+86,5
+71,7
+Luftraum
+/ siche TextteilS. 18 - F90
+Schächte feuerbeständig,
+Feuerschutztür
+feuerbeständig, rauchdicht,
+reuerschutztu
+feuerhemmend, rauchdicht,
+selbstschließend
+Feuerlöscher (exemplarisch)
+NL
+Bedienstelle
+natürlicher Rauchabzug
+Natürlicher Rauchabzug
+(exemplarisch)
+Zuluftöffnung
+Richtungspfeil Rettungsweg
+Richtungspfeil Rettungsweg
+Kreisstadt Steinfurt
+1 0. Nov. 2023
+FD 61
+Allgemeines: Dieser Plan gilt nur in Verbindung mit dem Textteil des
+Brandschutzkonzeptes
+Die zeichnerischen Angaben stellen im Wesentlichen die
+Anforderungen an den Raumabschluss dar. Maßgeblich
+ür die Anforderungen an die tragenden und aussteltender
+Bauteile sind die textlichen Angaben.
+BRANDSCHUTZKONZEPT
+Planersteller: IKER LANVERS INGENIEURE GMBH & CO.KG
+Grevener Damm 188
+4020z Emsdenen
+fon 02572/94398-0
+mail@iker-lanvers.de
+IKER
+www.iker-lanvers-ingenieure.de
+Projekt:
+Neubau Fertigungshalle inkl. Bürotrakt - Oknal
+Bleichereistraße 9, 48565 Steinfurt
+Bauherr:
+Seyyit Ates
+Altenberger Straße 51, 48566 Steinfurt
+Planinhalt:
+Staffelgeschoss
+Maßstab:
+Projekt-Nr.:
+2019-016
+Gezeichnet IM
+Plan-Nr.:
+BS4
+Stand:
+19.07.2023
+Änderungen:
+LPH Index Datum
+Änderungen
+A 23.10.2023 Aktualisierte Planunterlagen

@@ -7,6 +7,13 @@ import {
   type ReactNode,
 } from 'react'
 import {
+  areaFromFolder,
+  buildFolderAnalysis,
+  conceptFromFolder,
+  type LoadedFolder,
+  vignettenFromFolder,
+} from './folderPackage'
+import {
   buildMockResult,
   defaultArea,
   defaultConcept,
@@ -17,6 +24,7 @@ import type {
   AreaData,
   ConceptData,
   DemoScenario,
+  FolderSession,
   VignetteEntry,
 } from './types'
 
@@ -30,6 +38,9 @@ type InspectionContextValue = {
   updateVignette: (kind: VignetteEntry['kind'], patch: Partial<VignetteEntry>) => void
   scenario: DemoScenario
   setScenario: (next: DemoScenario) => void
+  folder: FolderSession | null
+  folderPayload: LoadedFolder | null
+  applyFolder: (loaded: LoadedFolder) => void
   result: AnalysisResult | null
   runAnalysis: () => AnalysisResult
   resetAll: () => void
@@ -42,6 +53,8 @@ export function InspectionProvider({ children }: { children: ReactNode }) {
   const [area, setArea] = useState<AreaData>(defaultArea)
   const [vignetten, setVignetten] = useState<VignetteEntry[]>(emptyVignettes)
   const [scenario, setScenario] = useState<DemoScenario>('maengel')
+  const [folder, setFolder] = useState<FolderSession | null>(null)
+  const [folderPayload, setFolderPayload] = useState<LoadedFolder | null>(null)
   const [result, setResult] = useState<AnalysisResult | null>(null)
 
   const updateVignette = useCallback(
@@ -51,17 +64,48 @@ export function InspectionProvider({ children }: { children: ReactNode }) {
     [],
   )
 
+  const applyFolder = useCallback((loaded: LoadedFolder) => {
+    setFolderPayload(loaded)
+    setFolder({
+      label: loaded.manifest.label,
+      desktopPath: loaded.manifest.desktopPath,
+      fileNames: loaded.fileNames,
+      source: loaded.source,
+    })
+    setConcept(conceptFromFolder(loaded))
+    const areaNext = areaFromFolder(loaded)
+    if (loaded.manifest.files.planOg) {
+      areaNext.planSecondary = {
+        fileName: `${loaded.manifest.areaName} Plan — ${loaded.manifest.files.planOg}`,
+        sizeLabel: 'PDF',
+        kind: 'pdf',
+        previewUrl: loaded.manifest.files.previewOg
+          ? `/Brandklar/${loaded.manifest.files.previewOg}`
+          : undefined,
+      }
+    }
+    areaNext.abnahmeLabel = loaded.manifest.files.abnahmePdf || null
+    setArea(areaNext)
+    setVignetten(vignettenFromFolder(loaded))
+    setScenario('maengel')
+    setResult(null)
+  }, [])
+
   const runAnalysis = useCallback(() => {
-    const next = buildMockResult(concept, area, vignetten, scenario)
+    const next = folderPayload
+      ? buildFolderAnalysis(folderPayload)
+      : buildMockResult(concept, area, vignetten, scenario)
     setResult(next)
     return next
-  }, [concept, area, vignetten, scenario])
+  }, [folderPayload, concept, area, vignetten, scenario])
 
   const resetAll = useCallback(() => {
     setConcept(defaultConcept())
     setArea(defaultArea())
     setVignetten(emptyVignettes())
     setScenario('maengel')
+    setFolder(null)
+    setFolderPayload(null)
     setResult(null)
   }, [])
 
@@ -76,6 +120,9 @@ export function InspectionProvider({ children }: { children: ReactNode }) {
       updateVignette,
       scenario,
       setScenario,
+      folder,
+      folderPayload,
+      applyFolder,
       result,
       runAnalysis,
       resetAll,
@@ -86,6 +133,9 @@ export function InspectionProvider({ children }: { children: ReactNode }) {
       vignetten,
       updateVignette,
       scenario,
+      folder,
+      folderPayload,
+      applyFolder,
       result,
       runAnalysis,
       resetAll,

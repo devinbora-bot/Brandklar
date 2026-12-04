@@ -5,7 +5,7 @@ import { sampleConceptFill } from '../mockAnalysis'
 
 export function ConceptPage() {
   const navigate = useNavigate()
-  const { concept, setConcept } = useInspection()
+  const { concept, setConcept, folder } = useInspection()
 
   const canContinue =
     concept.objectName.trim().length > 1 && concept.conceptText.trim().length > 20
@@ -31,6 +31,15 @@ export function ConceptPage() {
         Hinterlege Objektinfos und das Konzept — als Text oder Datei. Die Analyse nutzt das später
         als Maßstab.
       </p>
+
+      {folder ? (
+        <div className="link-banner" role="status" style={{ marginBottom: 16 }}>
+          <strong>Ordner geladen</strong>
+          <span>
+            {folder.label} · {folder.desktopPath} · {folder.fileNames.length} Dateien
+          </span>
+        </div>
+      ) : null}
 
       <div className="stack">
         <div className="field">
@@ -114,6 +123,16 @@ export function ConceptPage() {
         >
           Weiter zum Bereich
         </button>
+        {folder ? (
+          <button
+            type="button"
+            className="btn btn--secondary"
+            disabled={!canContinue}
+            onClick={() => navigate('/analyse')}
+          >
+            Direkt Analyse starten
+          </button>
+        ) : null}
         <button type="button" className="btn btn--ghost" onClick={() => navigate('/')}>
           Abbrechen
         </button>

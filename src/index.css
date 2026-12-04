@@ -638,6 +638,17 @@ video {
   margin-top: 8px;
 }
 
+.form-error {
+  margin: 8px 0 0;
+  color: #ff8d86;
+  font-size: 0.9rem;
+}
+
+.demo-note code {
+  font-family: var(--font-body);
+  color: var(--text-muted);
+}
+
 .subhead {
   margin: 0 0 10px;
   font-family: var(--font-display);

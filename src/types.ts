@@ -30,6 +30,9 @@ export type AreaData = {
   name: string
   plan: AreaMedia | null
   video: AreaMedia | null
+  /** Zusätzlicher OG-Plan o. Ä. */
+  planSecondary?: AreaMedia | null
+  abnahmeLabel?: string | null
 }
 
 export type VignetteKind = 'feuerloescher' | 'rwa' | 'wandhydrant' | 'brandschutztuer'
@@ -61,3 +64,10 @@ export type AnalysisResult = {
 }
 
 export type DemoScenario = 'maengel' | 'alles_ok'
+
+export type FolderSession = {
+  label: string
+  desktopPath: string
+  fileNames: string[]
+  source: 'desktop-bundle' | 'verzeichnis'
+}

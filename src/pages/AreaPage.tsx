@@ -10,7 +10,7 @@ function revokePreview(media: AreaMedia | null) {
 
 export function AreaPage() {
   const navigate = useNavigate()
-  const { concept, area, setArea } = useInspection()
+  const { concept, area, setArea, folder } = useInspection()
 
   const canContinue =
     area.name.trim().length > 0 && Boolean(area.plan) && Boolean(area.video)
@@ -59,8 +59,19 @@ export function AreaPage() {
       <p className="section-lead">
         Gebäudeplan und Begehungsvideo für{' '}
         <strong style={{ color: 'var(--text)' }}>{concept.objectName || 'dein Objekt'}</strong>{' '}
-        verknüpfen — z.&nbsp;B. „Halle 1 Plan“ mit „Halle 1 Video“.
+        verknüpfen — z.&nbsp;B. „Halle Oknal Plan“ mit Begehung.
       </p>
+
+      {folder ? (
+        <div className="link-banner" role="status" style={{ marginBottom: 16 }}>
+          <strong>Aus Ordner</strong>
+          <span>
+            {area.plan?.fileName}
+            {area.planSecondary ? ` · ${area.planSecondary.fileName}` : ''}
+            {area.abnahmeLabel ? ` · ${area.abnahmeLabel}` : ''}
+          </span>
+        </div>
+      ) : null}
 
       <div className="stack">
         <div className="field">
@@ -93,12 +104,15 @@ export function AreaPage() {
                 <span>
                   {area.plan.sizeLabel} · {area.plan.kind === 'pdf' ? 'PDF' : 'Bild'}
                 </span>
-                {area.plan.previewUrl && area.plan.kind === 'image' ? (
+                {area.plan.previewUrl ? (
                   <img
                     className="plan-thumb"
                     src={area.plan.previewUrl}
                     alt={`Vorschau ${area.plan.fileName}`}
                   />
+                ) : null}
+                {area.planSecondary ? (
+                  <span style={{ marginTop: 8 }}>Zusatz: {area.planSecondary.fileName}</span>
                 ) : null}
               </div>
             ) : null}
@@ -154,10 +168,20 @@ export function AreaPage() {
           type="button"
           className="btn btn--primary"
           disabled={!canContinue}
-          onClick={() => navigate('/vignetten')}
+          onClick={() => navigate(folder ? '/analyse' : '/vignetten')}
         >
-          Weiter zu Prüfvignetten
+          {folder ? 'Analyse starten' : 'Weiter zu Prüfvignetten'}
         </button>
+        {folder ? (
+          <button
+            type="button"
+            className="btn btn--secondary"
+            disabled={!canContinue}
+            onClick={() => navigate('/vignetten')}
+          >
+            Optional: Prüfvignetten
+          </button>
+        ) : null}
         <button type="button" className="btn btn--ghost" onClick={() => navigate('/konzept')}>
           Zurück
         </button>

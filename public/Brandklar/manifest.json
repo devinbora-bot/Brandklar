@@ -1,0 +1,21 @@
+{
+  "id": "oknal-halle",
+  "label": "Brandklar — Oknal Fertigungshalle",
+  "desktopPath": "~/Desktop/Brandklar",
+  "objectName": "Fertigungshalle inkl. Bürotrakt — Oknal Handels GmbH",
+  "address": "Bleichereistraße 9, 48565 Steinfurt",
+  "inspector": "",
+  "areaName": "Halle Oknal",
+  "files": {
+    "konzeptPdf": "Brandschutzkonzept-Neubau einer Fertigungshalle inkl.BÃ¼rotrakt-Oknal Handels GmbH21122023.pdf",
+    "konzeptText": "texte/Brandschutzkonzept-Neubau_einer_Fertigungshalle_inkl.BÃ¼rotrakt-Oknal_Handels_GmbH21122023-ocr.txt",
+    "planEg": "250731_Halle Oknal_Erdgeschoss.pdf",
+    "planOg": "250731_Halle Oknal_Obergeschoss.pdf",
+    "planEgText": "texte/250731_Halle_Oknal_Erdgeschoss.txt",
+    "planOgText": "texte/250731_Halle_Oknal_Obergeschoss.txt",
+    "abnahmePdf": "02. Abnahmeunterlagen.pdf",
+    "abnahmeText": "texte/02._Abnahmeunterlagen-ocr.txt",
+    "previewEg": "vorschau/halle-eg.png",
+    "previewOg": "vorschau/halle-og.png"
+  }
+}
