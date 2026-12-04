@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ChangeEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { HallModel3D } from '../begehung/HallModel3D'
 import {
@@ -14,6 +14,7 @@ import {
   defaultProfileForVideo,
   type BegehungPin,
 } from '../begehung/pins'
+import { VideoSpeechDemo } from '../begehung/VideoSpeechDemo'
 import { Shell } from '../components/Shell'
 
 type UploadSlot = {
@@ -79,16 +80,28 @@ export function BegehungPage() {
   const [widthInput, setWidthInput] = useState(String(DEFAULT_PLAN_DIMS.widthM))
   const [generatedPlanUrl, setGeneratedPlanUrl] = useState<string | null>(null)
   const [roomDims, setRoomDims] = useState<FloorPlanDims | null>(null)
+  const [videoPreviewUrl, setVideoPreviewUrl] = useState<string>(BRANDKLAR_DEMO_VIDEO.url)
 
   const selected = useMemo(
     () => pins.find((p) => p.id === selectedId) ?? null,
     [pins, selectedId],
   )
 
+  useEffect(() => {
+    return () => {
+      if (videoPreviewUrl.startsWith('blob:')) URL.revokeObjectURL(videoPreviewUrl)
+    }
+  }, [videoPreviewUrl])
+
   function onVideo(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
     if (!file) return
     setVideo({ name: file.name, sizeLabel: formatSize(file.size) })
+    const nextUrl = URL.createObjectURL(file)
+    setVideoPreviewUrl((prev) => {
+      if (prev.startsWith('blob:')) URL.revokeObjectURL(prev)
+      return nextUrl
+    })
     setModelReady(false)
     setError(null)
   }
@@ -152,6 +165,10 @@ export function BegehungPage() {
         name: planFile.name,
         sizeLabel: formatSize(planFile.size),
         sourcePath: BRANDKLAR_DEMO_PLAN.desktopPath,
+      })
+      setVideoPreviewUrl((prev) => {
+        if (prev.startsWith('blob:')) URL.revokeObjectURL(prev)
+        return BRANDKLAR_DEMO_VIDEO.url
       })
       setGeneratedPlanUrl(null)
       setRoomDims(null)
@@ -249,43 +266,51 @@ export function BegehungPage() {
         {error ? <p className="form-error">{error}</p> : null}
 
         {step === 1 ? (
-          <section className="scan-card" aria-label="Schritt 1 Video">
-            <h2>1 · Begehungsvideo</h2>
-            <p className="scan-card__lead">Video der Begehung wählen — oder Demo laden.</p>
-            <input
-              ref={videoRef}
-              id="probe-video"
-              type="file"
-              accept="video/*,.mp4,.mov,.webm"
-              hidden
-              onChange={onVideo}
+          <>
+            <section className="scan-card" aria-label="Schritt 1 Video">
+              <h2>1 · Begehungsvideo</h2>
+              <p className="scan-card__lead">Video der Begehung wählen — oder Demo laden.</p>
+              <input
+                ref={videoRef}
+                id="probe-video"
+                type="file"
+                accept="video/*,.mp4,.mov,.webm"
+                hidden
+                onChange={onVideo}
+              />
+              <div className="scan-card__file">
+                {video ? (
+                  <strong>
+                    {video.name} · {video.sizeLabel}
+                  </strong>
+                ) : (
+                  <span>Noch kein Video</span>
+                )}
+              </div>
+              <div className="scan-card__actions">
+                <button type="button" className="btn btn--ghost" onClick={() => videoRef.current?.click()}>
+                  Video wählen…
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--ghost"
+                  disabled={loadingDemo}
+                  onClick={() => void loadDemo()}
+                >
+                  {loadingDemo ? 'Lädt…' : 'Demo laden'}
+                </button>
+                <button type="button" className="btn btn--primary" onClick={goNext}>
+                  Weiter
+                </button>
+              </div>
+            </section>
+
+            <VideoSpeechDemo
+              videoName={video?.name ?? null}
+              videoUrl={videoPreviewUrl}
+              onNeedVideo={() => setError('Bitte zuerst ein Video wählen oder Demo laden.')}
             />
-            <div className="scan-card__file">
-              {video ? (
-                <strong>
-                  {video.name} · {video.sizeLabel}
-                </strong>
-              ) : (
-                <span>Noch kein Video</span>
-              )}
-            </div>
-            <div className="scan-card__actions">
-              <button type="button" className="btn btn--ghost" onClick={() => videoRef.current?.click()}>
-                Video wählen…
-              </button>
-              <button
-                type="button"
-                className="btn btn--ghost"
-                disabled={loadingDemo}
-                onClick={() => void loadDemo()}
-              >
-                {loadingDemo ? 'Lädt…' : 'Demo laden'}
-              </button>
-              <button type="button" className="btn btn--primary" onClick={goNext}>
-                Weiter
-              </button>
-            </div>
-          </section>
+          </>
         ) : null}
 
         {step === 2 ? (
