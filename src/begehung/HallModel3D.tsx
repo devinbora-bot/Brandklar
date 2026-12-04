@@ -1,12 +1,19 @@
 import {
   useCallback,
+  useEffect,
   useMemo,
   useRef,
   useState,
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
 } from 'react'
-import { HALL_METRICS, PIN_KIND_META, type BegehungPin } from './pins'
+import {
+  HALL_METRICS,
+  PIN_KIND_META,
+  ROOM_PROFILES,
+  type BegehungPin,
+  type RoomProfileId,
+} from './pins'
 
 type HallModel3DProps = {
   pins: BegehungPin[]
@@ -15,20 +22,18 @@ type HallModel3DProps = {
   statusText: string
   floorPlanUrl?: string
   videoUrl?: string
+  /** Startprofil: flur bei flur-test, sonst halle */
+  initialProfile?: RoomProfileId
+  videoIsTestClip?: boolean
 }
 
 type AlignState = {
-  /** Extra Z-Drehung in ° (bündig zu Plan/Video) */
   rotation: number
   offsetX: number
   offsetY: number
-  /** Gesamtmaßstab % */
   scale: number
-  /** Länge-Feinjustage % (X-Achse) */
   lengthTune: number
-  /** Breite-Feinjustage % (Z-Achse) */
   widthTune: number
-  /** Transparenz Boden-Plan 0–100 */
   planOpacity: number
 }
 
@@ -42,7 +47,7 @@ const DEFAULT_ALIGN: AlignState = {
   planOpacity: 72,
 }
 
-/** Perspektivisches Hallen-Volumen am Oknal-Grundriss (CSS 3D) + Ausricht-Regler. */
+/** Perspektivisches Volumen + ehrlicher Probelauf-Hinweis + Profil-Umschalter. */
 export function HallModel3D({
   pins,
   selectedId,
@@ -50,24 +55,33 @@ export function HallModel3D({
   statusText,
   floorPlanUrl = HALL_METRICS.floorPlanUrl,
   videoUrl = HALL_METRICS.videoUrl,
+  initialProfile = 'halle',
+  videoIsTestClip = false,
 }: HallModel3DProps) {
   const [yaw, setYaw] = useState(-22)
   const [pitch, setPitch] = useState(68)
   const [align, setAlign] = useState<AlignState>(DEFAULT_ALIGN)
+  const [profile, setProfile] = useState<RoomProfileId>(initialProfile)
   const drag = useRef<{ x: number; y: number; yaw: number; pitch: number } | null>(null)
 
+  useEffect(() => {
+    setProfile(initialProfile)
+  }, [initialProfile])
+
+  const metrics = ROOM_PROFILES[profile]
+
   const size = useMemo(() => {
-    const ratio = HALL_METRICS.lengthM / HALL_METRICS.widthM
-    const baseLength = 560
-    const lengthPx = Math.round((baseLength * align.scale * align.lengthTune) / 10000)
-    const widthPx = Math.round(((baseLength / ratio) * align.scale * align.widthTune) / 10000)
-    const heightPx = Math.round((HALL_METRICS.heightM / HALL_METRICS.widthM) * widthPx)
+    const ratio = metrics.lengthM / metrics.widthM
+    const base = profile === 'flur' ? 420 : 560
+    const lengthPx = Math.round((base * align.scale * align.lengthTune) / 10000)
+    const widthPx = Math.max(48, Math.round(((base / ratio) * align.scale * align.widthTune) / 10000))
+    const heightPx = Math.round((metrics.heightM / metrics.widthM) * widthPx)
     return { lengthPx, widthPx, heightPx }
-  }, [align.scale, align.lengthTune, align.widthTune])
+  }, [metrics, align.scale, align.lengthTune, align.widthTune, profile])
 
   const onPointerDown = useCallback(
     (e: ReactPointerEvent<HTMLDivElement>) => {
-      if ((e.target as HTMLElement).closest('.hall-pin, .hall3d__controls')) return
+      if ((e.target as HTMLElement).closest('.hall-pin, .hall3d__controls, .hall3d__profiles')) return
       e.currentTarget.setPointerCapture(e.pointerId)
       drag.current = { x: e.clientX, y: e.clientY, yaw, pitch }
     },
@@ -102,16 +116,53 @@ export function HallModel3D({
   const offsetYPx = (align.offsetY / 100) * widthPx
   const planFade = Math.max(0, Math.min(1, 1 - align.planOpacity / 100))
   const totalYaw = yaw + align.rotation
+  const showPlanFloor = profile === 'halle'
 
   return (
-    <div className="hall3d" aria-label="3D-Hallenmodell Oknal EG">
+    <div className="hall3d" aria-label="3D-Raummodell Probelauf">
       <div className="hall3d__status" role="status">
         {statusText}
       </div>
-      <p className="hall3d__align">
-        Ausrichtung Probelauf: Wände am Grundriss · Halle {HALL_METRICS.lengthM} m ×{' '}
-        {HALL_METRICS.widthM} m (Konzept)
-      </p>
+
+      <div className="hall3d__mismatch" role="note">
+        Probelauf: Testclip ist kein Hallen-Rundgang — Modell folgt Plan-Maßen; echtes Raum-Video nötig
+        für bündigen Abgleich.
+      </div>
+
+      <div className="hall3d__profiles" role="group" aria-label="Raum-Profil">
+        {(Object.keys(ROOM_PROFILES) as RoomProfileId[]).map((id) => {
+          const p = ROOM_PROFILES[id]
+          return (
+            <button
+              key={id}
+              type="button"
+              className={profile === id ? 'hall3d__profile is-active' : 'hall3d__profile'}
+              onClick={() => setProfile(id)}
+            >
+              <strong>{p.label}</strong>
+              <span>
+                {p.lengthM} × {p.widthM} × {p.heightM} m · {p.note}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+
+      {videoIsTestClip && profile === 'halle' ? (
+        <p className="hall3d__warn">
+          Aktuell: Halle Oknal-Profil, aber Video ist <code>flur-test.mp4</code> (winziger Testclip) —
+          Wände passen bewusst nicht 1:1.
+        </p>
+      ) : null}
+      {profile === 'flur' ? (
+        <p className="hall3d__align">
+          Flur-Profil aktiv (schmal/hoch) — näher am Testclip, nicht am Oknal-Hallenplan.
+        </p>
+      ) : (
+        <p className="hall3d__align">
+          Halle Oknal {metrics.lengthM} m × {metrics.widthM} m — Boden = EG-Grundriss.
+        </p>
+      )}
 
       <section className="hall3d__controls" aria-label="Ausrichtung Probelauf">
         <h3>Ausrichtung (Probelauf)</h3>
@@ -124,7 +175,6 @@ export function HallModel3D({
               type="range"
               min={-180}
               max={180}
-              step={1}
               value={align.rotation}
               onChange={(e) => setAlignField('rotation', Number(e.target.value))}
             />
@@ -137,7 +187,6 @@ export function HallModel3D({
               type="range"
               min={-40}
               max={40}
-              step={1}
               value={align.offsetX}
               onChange={(e) => setAlignField('offsetX', Number(e.target.value))}
             />
@@ -150,7 +199,6 @@ export function HallModel3D({
               type="range"
               min={-40}
               max={40}
-              step={1}
               value={align.offsetY}
               onChange={(e) => setAlignField('offsetY', Number(e.target.value))}
             />
@@ -163,7 +211,6 @@ export function HallModel3D({
               type="range"
               min={60}
               max={140}
-              step={1}
               value={align.scale}
               onChange={(e) => setAlignField('scale', Number(e.target.value))}
             />
@@ -176,7 +223,6 @@ export function HallModel3D({
               type="range"
               min={70}
               max={130}
-              step={1}
               value={align.lengthTune}
               onChange={(e) => setAlignField('lengthTune', Number(e.target.value))}
             />
@@ -189,7 +235,6 @@ export function HallModel3D({
               type="range"
               min={70}
               max={130}
-              step={1}
               value={align.widthTune}
               onChange={(e) => setAlignField('widthTune', Number(e.target.value))}
             />
@@ -202,7 +247,6 @@ export function HallModel3D({
               type="range"
               min={0}
               max={100}
-              step={1}
               value={align.planOpacity}
               onChange={(e) => setAlignField('planOpacity', Number(e.target.value))}
             />
@@ -213,7 +257,17 @@ export function HallModel3D({
         </div>
       </section>
 
-      <div className="hall3d__body">
+      <div className="hall3d__split">
+        <aside className="hall3d__video-pane" aria-label="Video-Referenz groß">
+          <h3>Video-Frame (Referenz)</h3>
+          <video src={videoUrl} muted playsInline controls autoPlay loop preload="metadata" />
+          <p>
+            {videoIsTestClip
+              ? 'flur-test.mp4 — kein Hallen-Rundgang (Testclip ~5 KB).'
+              : 'Begehungsvideo als visuelle Referenz.'}
+          </p>
+        </aside>
+
         <div
           className="hall3d__stage"
           onPointerDown={onPointerDown}
@@ -230,19 +284,22 @@ export function HallModel3D({
                 marginLeft: -halfL,
                 marginTop: -halfW,
                 transform: `translate3d(${offsetXPx}px, ${offsetYPx}px, 0) rotateX(${pitch}deg) rotateZ(${totalYaw}deg)`,
-                '--hall-l': `${lengthPx}px`,
-                '--hall-w': `${widthPx}px`,
-                '--hall-h': `${heightPx}px`,
               } as CSSProperties
             }
           >
             <div className="hall3d__room">
               <div
-                className="hall3d__face hall3d__face--floor hall3d__face--plan"
+                className={
+                  showPlanFloor
+                    ? 'hall3d__face hall3d__face--floor hall3d__face--plan'
+                    : 'hall3d__face hall3d__face--floor'
+                }
                 style={{
                   width: lengthPx,
                   height: widthPx,
-                  backgroundImage: `linear-gradient(rgba(7,24,32,${planFade}), rgba(7,24,32,${planFade})), url(${floorPlanUrl})`,
+                  backgroundImage: showPlanFloor
+                    ? `linear-gradient(rgba(7,24,32,${planFade}), rgba(7,24,32,${planFade})), url(${floorPlanUrl})`
+                    : undefined,
                 }}
               />
               <div
@@ -323,22 +380,10 @@ export function HallModel3D({
               })}
             </div>
           </div>
-          <p className="hall3d__hint">Ziehen zum Drehen · Regler = Ausrichtung zu Plan/Video</p>
-        </div>
-
-        <aside className="hall3d__refs" aria-label="Referenz Plan und Video">
-          <figure className="hall3d__ref">
-            <figcaption>Grundriss EG</figcaption>
-            <img src={floorPlanUrl} alt="Oknal Halle EG Grundriss" />
-          </figure>
-          <figure className="hall3d__ref">
-            <figcaption>Video-Frame</figcaption>
-            <video src={videoUrl} muted playsInline autoPlay loop preload="metadata" />
-          </figure>
-          <p className="hall3d__ref-note">
-            Mit Reglern bündig zu Plan/Video stellen (Probelauf).
+          <p className="hall3d__hint">
+            3D: {metrics.label} · Ziehen zum Drehen · Side-by-side mit Video
           </p>
-        </aside>
+        </div>
       </div>
     </div>
   )

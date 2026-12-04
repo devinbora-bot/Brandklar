@@ -36,6 +36,35 @@ export const HALL_METRICS = {
   videoUrl: '/Brandklar/videos/flur-test.mp4',
 }
 
+export type RoomProfileId = 'flur' | 'halle'
+
+export const ROOM_PROFILES: Record<
+  RoomProfileId,
+  { id: RoomProfileId; label: string; lengthM: number; widthM: number; heightM: number; note: string }
+> = {
+  flur: {
+    id: 'flur',
+    label: 'Raum-Profil Flur',
+    lengthM: 14,
+    widthM: 2.2,
+    heightM: 2.8,
+    note: 'schmal/hoch — passt eher zu Flur-Testclip',
+  },
+  halle: {
+    id: 'halle',
+    label: 'Halle Oknal',
+    lengthM: HALL_METRICS.lengthM,
+    widthM: HALL_METRICS.widthM,
+    heightM: HALL_METRICS.heightM,
+    note: '86,5 × 24 m aus Konzept/Plan',
+  },
+}
+
+export function defaultProfileForVideo(videoName: string | null | undefined): RoomProfileId {
+  if (videoName && /flur/i.test(videoName)) return 'flur'
+  return 'halle'
+}
+
 export const PIN_KIND_META: Record<
   PinKind,
   { short: string; color: string; accent: string }

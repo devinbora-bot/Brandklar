@@ -1,7 +1,12 @@
 import { useMemo, useRef, useState, type ChangeEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { HallModel3D } from '../begehung/HallModel3D'
-import { DEMO_PINS, PIN_KIND_META, type BegehungPin } from '../begehung/pins'
+import {
+  DEMO_PINS,
+  PIN_KIND_META,
+  defaultProfileForVideo,
+  type BegehungPin,
+} from '../begehung/pins'
 import { Shell } from '../components/Shell'
 
 type UploadSlot = {
@@ -312,6 +317,8 @@ export function BegehungPage() {
               statusText="Modell aus Video+Grundriss erstellt (Probelauf)"
               floorPlanUrl="/Brandklar/vorschau/halle-eg.png"
               videoUrl="/Brandklar/videos/flur-test.mp4"
+              initialProfile={defaultProfileForVideo(video?.name)}
+              videoIsTestClip={Boolean(video?.name && /flur-test/i.test(video.name))}
             />
           ) : (
             <div className="scan-stage is-dimmed">
