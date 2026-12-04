@@ -276,25 +276,35 @@ export function buildFolderAnalysis(loaded: LoadedFolder): AnalysisResult {
     }
   }
 
-  const reqTore = q.required.find((i) => i.id === 'req-tore')
+  // Außentore / Brandschutztüren — getrennt von RWA, nie als Wärmeabzug labeln
   const istTore = q.existing.find((i) => i.id === 'ist-tore')
-  if (reqTore?.numeric != null && istTore?.numeric != null) {
-    if (istTore.numeric < reqTore.numeric) {
-      findings.push({
-        id: 'cmp-tore',
-        title: `Tore/Wärmeabzug: Konzept ${reqTore.numeric} · Ist ${istTore.numeric}`,
-        severity: 'kritisch',
-        location: `${hall} · EG`,
-        source: 'konzept',
-        detail:
-          `Konzept Tabelle 19 fordert ${reqTore.numeric} Tore (4,0 × 3,5 m) als Wärmeabzugsflächen. ` +
-          `Im EG-Grundriss (Dokumenttext) sind ${istTore.numeric} Außentore beschriftet (${istTore.value}).`,
-        measure: 'Tore/Wärmeabzugsflächen gegen Konzept nachweisen oder Konzept aktualisieren.',
-      })
-      summaryBad.push(`Tore unter Soll (${istTore.numeric} statt ${reqTore.numeric})`)
-    } else {
-      summaryGood.push(`Tore laut Plan ≥ Konzept (${istTore.numeric} ≥ ${reqTore.numeric}).`)
-    }
+  if (istTore?.numeric != null) {
+    findings.push({
+      id: 'cmp-tore',
+      title: `Außentore im Grundriss: ${istTore.numeric}`,
+      severity: 'hinweis',
+      location: `${hall} · EG`,
+      source: 'konzept',
+      detail:
+        `${istTore.value}. Tore bzw. Brandschutztore dienen der Abschnittsbildung / Erschließung — nicht als RWA oder Wärmeabzugsflächen zählen.`,
+      measure: 'Brandschutztore und -türen gegen Konzept-Abschottung prüfen (separat von RWA).',
+    })
+  }
+
+  const reqBst = q.required.find((i) => i.id === 'req-brandschutztuer')
+  const istBsv = q.existing.find((i) => i.id === 'ist-bsv')
+  if (reqBst || istBsv) {
+    findings.push({
+      id: 'cmp-brandschutztuer',
+      title: 'Brandschutztüren / -verglasung (separat)',
+      severity: 'hinweis',
+      location: hall,
+      source: 'konzept',
+      detail:
+        (reqBst ? `Konzept: ${reqBst.value}. ` : '') +
+        (istBsv ? `Plan OG: ${istBsv.value}. ` : '') +
+        'Nicht mit RWA-Stückzahlen vermischen.',
+    })
   }
 
   // Feuerlöscher-Bedarf aus Konzept (ohne ASR — ASR erst mit Video)

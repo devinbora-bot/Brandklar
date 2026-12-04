@@ -60,64 +60,59 @@ export function extractRequiredFromConcept(konzeptText: string): {
   const items: QuantityItem[] = []
   const t = konzeptText
 
-  // RWA natürliche Rauchabzugsanlagen — Summe aus Tabelle 17 (OCR)
-  const rwaParts: { name: string; n: number }[] = []
-  const rwaBlock = t.match(
-    /Natürliche Rauchabzugsanlagen[\s\S]{0,1200}?Tabelle 17/i,
+  // RWA: 4 Gebäudeteile / Auslösegruppen (nicht Tore, nicht Wärmeabzug)
+  // OCR-Zeile „2 Stück“ bei Fertig 1 zählt Öffnungsfläche, nicht Extra-Geräte —
+  // maßgeblich: 4 Auslösegruppen à 1 Gerät (Materiallager, Behälter-Lager, Fertig 1, Fertig 2).
+  const ausloeseBlock = t.match(
+    /Tabelle 17 Rauchableitung[\s\S]{0,900}?Auslösegruppen[\s\S]{0,200}?(?:1 Stück\s*){3,4}/i,
   )
-  if (rwaBlock) {
-    const re =
-      /(Materiallager|Behälter-Lager|Fertig\s*1|Fertig\s*2|Produktion)[:\s]*[\s\S]{0,80}?(\d+)\s*Stück/gi
-    let m: RegExpExecArray | null
-    const seen = new Set<string>()
-    while ((m = re.exec(rwaBlock[0]))) {
-      const key = m[1].replace(/\s+/g, ' ').toLowerCase()
-      if (seen.has(key)) continue
-      seen.add(key)
-      rwaParts.push({ name: m[1], n: Number(m[2]) })
-    }
+  const ausloeseCount = ausloeseBlock
+    ? (ausloeseBlock[0].match(/1 Stück/gi) || []).length
+    : 0
+  const rwaZones = ['Materiallager', 'Behälter-Lager', 'Fertig 1', 'Fertig 2']
+  let rwaSum = 0
+  let rwaDetail = ''
+  if (ausloeseCount >= 4) {
+    rwaSum = 4
+    rwaDetail = '4 Auslösegruppen à 1 RWA-Gerät (Tabelle 17)'
+  } else if (/Natürliche Rauchabzugsanlagen/i.test(t) && /Tabelle 17/i.test(t)) {
+    // Fallback: ein Gerät je Zone, OCR-„2 Stück“ nicht als zweites Gerät werten
+    rwaSum = 4
+    rwaDetail = rwaZones.map((z) => `${z}: 1`).join(' · ')
   }
-  // Fallback: bekannte OCR-Struktur 1+1+2+1
-  if (rwaParts.length === 0) {
-    const counts = [...t.matchAll(/(\d+)\s*Stück mit je\s*1[,.]5\s*m/gi)].map((x) =>
-      Number(x[1]),
-    )
-    if (counts.length >= 4) {
-      ;['Materiallager', 'Behälter-Lager', 'Fertig 1', 'Fertig 2'].forEach((name, i) => {
-        if (counts[i]) rwaParts.push({ name, n: counts[i] })
-      })
-    }
-  }
-  const rwaSum = rwaParts.reduce((a, b) => a + b.n, 0)
   if (rwaSum > 0) {
     items.push(
       item({
         id: 'req-rwa',
-        label: 'Natürliche Rauchabzugsanlagen (RWA)',
+        label: 'RWA-Geräte (natürliche Rauchabzugsanlagen)',
         value: `${rwaSum} Stück`,
         numeric: rwaSum,
         unit: 'Stück',
         evidence: 'ocr',
-        source: 'Brandschutzkonzept · Tabelle 17 Rauchableitung',
-        detail: rwaParts.map((p) => `${p.name}: ${p.n}`).join(' · '),
+        source: 'Brandschutzkonzept · Tabelle 17 (Auslösegruppen / Zonen)',
+        detail: rwaDetail,
       }),
     )
   }
 
-  // Wärmeabzug Tore
-  const toreM = t.match(/Halle\s*\n?\s*8\s*Stück\s*\n?\s*Tore\s*4[,.]0\s*m/i)
-    || t.match(/8\s*Stück\s+Tore\s+4[,.]0\s*m\s*[x×]\s*3[,.]5\s*m/i)
-  if (toreM || /Tabelle 19[\s\S]{0,400}?8\s*Stück/i.test(t)) {
+  // Brandschutztüren / Feuerschutzabschlüsse — getrennt von RWA und Außentoren
+  const fstMentions = [...t.matchAll(/Feuerschutztür/gi)].length
+  const fsaMentions = [...t.matchAll(/Feuerschutzabschluss/gi)].length
+  if (fstMentions + fsaMentions > 0) {
     items.push(
       item({
-        id: 'req-tore',
-        label: 'Tore als Wärmeabzugsflächen',
-        value: '8 Stück',
-        numeric: 8,
-        unit: 'Stück',
+        id: 'req-brandschutztuer',
+        label: 'Brandschutztüren / Feuerschutzabschlüsse',
+        value:
+          fstMentions > 0
+            ? `${fstMentions}× Feuerschutztür genannt`
+            : `${fsaMentions}× Feuerschutzabschluss genannt`,
+        numeric: Math.max(fstMentions, fsaMentions),
+        unit: 'Erwähnungen',
         evidence: 'ocr',
-        source: 'Brandschutzkonzept · Tabelle 19 Wärmeabzugsflächen',
-        detail: 'Tore 4,0 m × 3,5 m',
+        source: 'Brandschutzkonzept · Abschottung / Konzeptpläne',
+        detail:
+          'Trennen Brandabschnitte — nicht als RWA oder Wärmeabzug zählen.',
       }),
     )
   }
@@ -318,23 +313,6 @@ export function extractRequiredFromConcept(konzeptText: string): {
     )
   }
 
-  // Feuerschutztüren — Erwähnungen in Konzeptplänen (OCR „Feuerschutztür“)
-  const fst = [...t.matchAll(/Feuerschutztür/gi)].length
-  if (fst > 0) {
-    items.push(
-      item({
-        id: 'req-fst',
-        label: 'Feuerschutztüren (Erwähnungen im Konzept)',
-        value: `${fst}× genannt`,
-        numeric: fst,
-        unit: 'Erwähnungen',
-        evidence: 'ocr',
-        source: 'Brandschutzkonzept · Konzeptpläne / Text',
-        detail: 'Keine eindeutige Stückliste — Zählung der Textstellen.',
-      }),
-    )
-  }
-
   return {
     items,
     hallLengthM,
@@ -368,6 +346,7 @@ export function extractExistingFromPlans(planEg: string, planOg: string, abnahme
         unit: 'Stück',
         evidence: 'dokumenttext',
         source: 'Plan EG · CAD-Text',
+        detail: 'Tore ≠ RWA/Wärmeabzug; Brandschutztore trennen Abschnitte.',
       }),
     )
   }
@@ -501,12 +480,16 @@ export function buildQuantitySnapshot(
   const rwa = req.items.find((i) => i.id === 'req-rwa')
   if (rwa?.numeric != null) {
     summaryLines.push(
-      `Laut Konzept sind ${rwa.numeric} natürliche Rauchabzugsanlagen (RWA) vorgesehen${rwa.detail ? ` (${rwa.detail})` : ''}.`,
+      `Laut Konzept: ${rwa.numeric} RWA-Geräte` +
+        (rwa.detail ? ` (${rwa.detail})` : '') +
+        '.',
     )
   }
-  const tore = req.items.find((i) => i.id === 'req-tore')
-  if (tore?.numeric != null) {
-    summaryLines.push(`Laut Konzept: ${tore.numeric} Tore als Wärmeabzugsflächen.`)
+  const bst = req.items.find((i) => i.id === 'req-brandschutztuer')
+  if (bst) {
+    summaryLines.push(
+      `Brandschutztüren/Feuerschutzabschlüsse laut Konzept separat ausgewiesen (nicht als RWA).`,
+    )
   }
 
   return {

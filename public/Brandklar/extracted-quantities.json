@@ -2,23 +2,23 @@
   "required": [
     {
       "id": "req-rwa",
-      "label": "Natürliche Rauchabzugsanlagen (RWA)",
-      "value": "5 Stück",
-      "numeric": 5,
+      "label": "RWA-Geräte (natürliche Rauchabzugsanlagen)",
+      "value": "4 Stück",
+      "numeric": 4,
       "unit": "Stück",
       "evidence": "ocr",
-      "source": "Brandschutzkonzept · Tabelle 17 Rauchableitung",
-      "detail": "Materiallager: 1 · Behälter-Lager: 1 · Produktion: 2 · Fertig 2: 1"
+      "source": "Brandschutzkonzept · Tabelle 17 (Auslösegruppen / Zonen)",
+      "detail": "4 Auslösegruppen à 1 RWA-Gerät (Tabelle 17)"
     },
     {
-      "id": "req-tore",
-      "label": "Tore als Wärmeabzugsflächen",
-      "value": "8 Stück",
-      "numeric": 8,
-      "unit": "Stück",
+      "id": "req-brandschutztuer",
+      "label": "Brandschutztüren / Feuerschutzabschlüsse",
+      "value": "2× Feuerschutztür genannt",
+      "numeric": 2,
+      "unit": "Erwähnungen",
       "evidence": "ocr",
-      "source": "Brandschutzkonzept · Tabelle 19 Wärmeabzugsflächen",
-      "detail": "Tore 4,0 m × 3,5 m"
+      "source": "Brandschutzkonzept · Abschottung / Konzeptpläne",
+      "detail": "Trennen Brandabschnitte — nicht als RWA oder Wärmeabzug zählen."
     },
     {
       "id": "req-wandhydrant",
@@ -103,16 +103,6 @@
       "unit": "m",
       "evidence": "ocr",
       "source": "Brandschutzkonzept · Gebäudetechnische Daten"
-    },
-    {
-      "id": "req-fst",
-      "label": "Feuerschutztüren (Erwähnungen im Konzept)",
-      "value": "2× genannt",
-      "numeric": 2,
-      "unit": "Erwähnungen",
-      "evidence": "ocr",
-      "source": "Brandschutzkonzept · Konzeptpläne / Text",
-      "detail": "Keine eindeutige Stückliste — Zählung der Textstellen."
     }
   ],
   "existing": [
@@ -123,7 +113,8 @@
       "numeric": 6,
       "unit": "Stück",
       "evidence": "dokumenttext",
-      "source": "Plan EG · CAD-Text"
+      "source": "Plan EG · CAD-Text",
+      "detail": "Tore ≠ RWA/Wärmeabzug; Brandschutztore trennen Abschnitte."
     },
     {
       "id": "ist-innentore",
@@ -184,8 +175,8 @@
   ],
   "summaryLines": [
     "Laut Konzept brauchst du ca. 9 Feuerlöscher in der Halle (54 LE) und ca. 9 Feuerlöscher im Büro (51 LE), plus ca. 2 im Einbau (9 LE).",
-    "Laut Konzept sind 5 natürliche Rauchabzugsanlagen (RWA) vorgesehen (Materiallager: 1 · Behälter-Lager: 1 · Produktion: 2 · Fertig 2: 1).",
-    "Laut Konzept: 8 Tore als Wärmeabzugsflächen."
+    "Laut Konzept: 4 RWA-Geräte (4 Auslösegruppen à 1 RWA-Gerät (Tabelle 17)).",
+    "Brandschutztüren/Feuerschutzabschlüsse laut Konzept separat ausgewiesen (nicht als RWA)."
   ],
   "hallLengthM": 86.5,
   "hallWidthM": 24,
