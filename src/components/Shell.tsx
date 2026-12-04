@@ -26,30 +26,30 @@ export function Shell({ step = 'home', children, showBrand = true }: ShellProps)
         ) : (
           <span />
         )}
-        <div className="topbar__right">
+        <nav className="topbar__right" aria-label="Hauptnavigation">
           <Link
             to="/begehung"
-            className={step === 'scan' ? 'topbar__akten topbar__akten--active' : 'topbar__akten'}
+            className={
+              step === 'scan' ? 'topbar__nav topbar__nav--primary topbar__nav--active' : 'topbar__nav topbar__nav--primary'
+            }
           >
-            Scan
+            3D-Begehung
           </Link>
           <Link
             to="/kundenportal"
-            className={step === 'portal' ? 'topbar__akten topbar__akten--active' : 'topbar__akten'}
+            className={step === 'portal' ? 'topbar__nav topbar__nav--active' : 'topbar__nav'}
           >
-            Portal
+            Kundenportal
           </Link>
           <Link
             to="/protokoll"
-            className={step === 'report' ? 'topbar__akten topbar__akten--active' : 'topbar__akten'}
+            className={step === 'report' ? 'topbar__nav topbar__nav--active' : 'topbar__nav'}
           >
             Protokoll
           </Link>
-          {step !== 'home' ? (
-            <Link to="/" className="topbar__akten">
-              Akten
-            </Link>
-          ) : null}
+          <Link to="/" className={step === 'home' ? 'topbar__nav topbar__nav--active' : 'topbar__nav'}>
+            Akten
+          </Link>
           {step !== 'home' && step !== 'portal' && step !== 'scan' && (
             <div className="step-pills" aria-hidden>
               {STEPS.slice(1).map((s, i) => {
@@ -65,7 +65,7 @@ export function Shell({ step = 'home', children, showBrand = true }: ShellProps)
               })}
             </div>
           )}
-        </div>
+        </nav>
       </header>
       <main className="page">{children}</main>
     </div>

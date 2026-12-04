@@ -366,6 +366,41 @@ video {
   color: var(--accent);
 }
 
+.topbar__nav {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.01em;
+  padding: 6px 10px;
+  border-radius: 8px;
+}
+
+.topbar__nav:hover {
+  color: var(--text);
+  background: var(--bg-soft);
+}
+
+.topbar__nav--active {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.topbar__nav--primary {
+  color: #fff;
+  background: var(--accent);
+}
+
+.topbar__nav--primary:hover {
+  color: #fff;
+  filter: brightness(1.05);
+}
+
+.topbar__nav--primary.topbar__nav--active {
+  color: #fff;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
 .hero--compact {
   min-height: auto;
   gap: 10px;

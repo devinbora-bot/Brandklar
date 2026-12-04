@@ -192,16 +192,16 @@ export function HomePage() {
   }
 
   return (
-    <Shell step="home" showBrand={false}>
+    <Shell step="home">
       <section className="hero hero--compact">
         <div className="hero__visual" aria-hidden />
         <h1 className="hero__brand">
           Brand<span>klar</span>
         </h1>
-        <p className="hero__lead">Akten · Termine · Protokolle · KI-Abgleich.</p>
+        <p className="hero__lead">Akten · Termine · Protokolle · 3D-Scan · KI-Abgleich.</p>
         <div className="home-actions" style={{ marginTop: 12 }}>
           <button type="button" className="btn btn--primary" onClick={() => navigate('/begehung')}>
-            3D-Begehung öffnen
+            3D-Scan / Probelauf öffnen
           </button>
           <button type="button" className="btn btn--ghost" onClick={() => navigate('/kundenportal')}>
             Kundenportal
