@@ -15,6 +15,13 @@ import {
   type RoomProfileId,
 } from './pins'
 
+export type RoomOverride = {
+  lengthM: number
+  widthM: number
+  heightM?: number
+  label?: string
+}
+
 type HallModel3DProps = {
   pins: BegehungPin[]
   selectedId: string | null
@@ -26,6 +33,8 @@ type HallModel3DProps = {
   videoIsTestClip?: boolean
   /** Einfache UI: großer Viewport, Video als Thumbnail, Regler eingeklappt */
   compact?: boolean
+  /** Wenn gesetzt: feste Raummaße statt Flur/Halle-Profile (z. B. 9×4 m) */
+  roomOverride?: RoomOverride | null
 }
 
 type AlignState = {
@@ -58,6 +67,7 @@ export function HallModel3D({
   initialProfile = 'halle',
   videoIsTestClip = false,
   compact = false,
+  roomOverride = null,
 }: HallModel3DProps) {
   const [yaw, setYaw] = useState(-22)
   const [pitch, setPitch] = useState(68)
@@ -69,16 +79,28 @@ export function HallModel3D({
     setProfile(initialProfile)
   }, [initialProfile])
 
-  const metrics = ROOM_PROFILES[profile]
+  const metrics = useMemo(() => {
+    if (roomOverride) {
+      return {
+        id: 'custom' as const,
+        label: roomOverride.label ?? `Raum ${roomOverride.lengthM} × ${roomOverride.widthM} m`,
+        lengthM: roomOverride.lengthM,
+        widthM: roomOverride.widthM,
+        heightM: roomOverride.heightM ?? 2.8,
+        note: 'aus Maßen erzeugt',
+      }
+    }
+    return ROOM_PROFILES[profile]
+  }, [roomOverride, profile])
 
   const size = useMemo(() => {
     const ratio = metrics.lengthM / metrics.widthM
-    const base = profile === 'flur' ? 420 : 560
+    const base = roomOverride ? 480 : profile === 'flur' ? 420 : 560
     const lengthPx = Math.round((base * align.scale * align.lengthTune) / 10000)
     const widthPx = Math.max(48, Math.round(((base / ratio) * align.scale * align.widthTune) / 10000))
     const heightPx = Math.round((metrics.heightM / metrics.widthM) * widthPx)
     return { lengthPx, widthPx, heightPx }
-  }, [metrics, align.scale, align.lengthTune, align.widthTune, profile])
+  }, [metrics, align.scale, align.lengthTune, align.widthTune, profile, roomOverride])
 
   const onPointerDown = useCallback(
     (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -118,7 +140,7 @@ export function HallModel3D({
   const offsetYPx = (align.offsetY / 100) * widthPx
   const planFade = Math.max(0, Math.min(1, 1 - align.planOpacity / 100))
   const totalYaw = yaw + align.rotation
-  const showPlanFloor = profile === 'halle'
+  const showPlanFloor = Boolean(roomOverride) || profile === 'halle'
 
   const controls = (
     <div className="hall3d__controls-grid">
@@ -218,24 +240,35 @@ export function HallModel3D({
         {statusText}
       </p>
 
-      <div className="hall3d__profiles" role="group" aria-label="Raum-Profil">
-        {(Object.keys(ROOM_PROFILES) as RoomProfileId[]).map((id) => {
-          const p = ROOM_PROFILES[id]
-          return (
-            <button
-              key={id}
-              type="button"
-              className={profile === id ? 'hall3d__profile is-active' : 'hall3d__profile'}
-              onClick={() => setProfile(id)}
-            >
-              <strong>{p.label}</strong>
-              <span>
-                {p.lengthM} × {p.widthM} m
-              </span>
-            </button>
-          )
-        })}
-      </div>
+      {roomOverride ? (
+        <div className="hall3d__profiles" role="group" aria-label="Raum-Profil">
+          <button type="button" className="hall3d__profile is-active" disabled>
+            <strong>{metrics.label}</strong>
+            <span>
+              {metrics.lengthM} × {metrics.widthM} m
+            </span>
+          </button>
+        </div>
+      ) : (
+        <div className="hall3d__profiles" role="group" aria-label="Raum-Profil">
+          {(Object.keys(ROOM_PROFILES) as RoomProfileId[]).map((id) => {
+            const p = ROOM_PROFILES[id]
+            return (
+              <button
+                key={id}
+                type="button"
+                className={profile === id ? 'hall3d__profile is-active' : 'hall3d__profile'}
+                onClick={() => setProfile(id)}
+              >
+                <strong>{p.label}</strong>
+                <span>
+                  {p.lengthM} × {p.widthM} m
+                </span>
+              </button>
+            )
+          })}
+        </div>
+      )}
 
       <div
         className="hall3d__stage hall3d__stage--solo"
@@ -358,10 +391,10 @@ export function HallModel3D({
           <video src={videoUrl} muted playsInline controls preload="metadata" />
           {videoIsTestClip ? <span>Testclip (kein Hallen-Rundgang)</span> : null}
         </figure>
-        {profile === 'halle' ? (
+        {showPlanFloor ? (
           <figure className="hall3d__thumb">
             <figcaption>Plan</figcaption>
-            <img src={floorPlanUrl} alt="Grundriss EG" />
+            <img src={floorPlanUrl} alt={metrics.label} />
           </figure>
         ) : null}
       </div>

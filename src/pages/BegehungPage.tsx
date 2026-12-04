@@ -2,6 +2,13 @@ import { useMemo, useRef, useState, type ChangeEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { HallModel3D } from '../begehung/HallModel3D'
 import {
+  DEFAULT_PLAN_DIMS,
+  floorPlanSvgDataUrl,
+  formatPlanFileName,
+  parsePlanDims,
+  type FloorPlanDims,
+} from '../begehung/generateFloorPlan'
+import {
   DEMO_PINS,
   PIN_KIND_META,
   defaultProfileForVideo,
@@ -41,10 +48,15 @@ function formatSize(bytes: number) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
 
-function pinsFromProbeRun(videoName: string, planName: string): BegehungPin[] {
+function pinsFromProbeRun(videoName: string, planName: string, dims?: FloorPlanDims | null): BegehungPin[] {
+  const roomLabel = dims
+    ? `Raum ${dims.lengthM} × ${dims.widthM} m`
+    : 'Halle EG'
   return DEMO_PINS.map((pin, i) => ({
     ...pin,
-    location: `${pin.location} · ${i % 2 === 0 ? `Video (${videoName})` : `Plan (${planName})`}`,
+    location: `${roomLabel} · ${pin.location.split('·').slice(1).join('·').trim() || pin.location} · ${
+      i % 2 === 0 ? `Video (${videoName})` : `Plan (${planName})`
+    }`,
     ocrCropLabel: `${pin.ocrCropLabel} · Probelauf`,
   }))
 }
@@ -63,6 +75,10 @@ export function BegehungPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [loadingDemo, setLoadingDemo] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [lengthInput, setLengthInput] = useState(String(DEFAULT_PLAN_DIMS.lengthM))
+  const [widthInput, setWidthInput] = useState(String(DEFAULT_PLAN_DIMS.widthM))
+  const [generatedPlanUrl, setGeneratedPlanUrl] = useState<string | null>(null)
+  const [roomDims, setRoomDims] = useState<FloorPlanDims | null>(null)
 
   const selected = useMemo(
     () => pins.find((p) => p.id === selectedId) ?? null,
@@ -81,6 +97,27 @@ export function BegehungPage() {
     const file = e.target.files?.[0]
     if (!file) return
     setPlan({ name: file.name, sizeLabel: formatSize(file.size) })
+    setGeneratedPlanUrl(null)
+    setRoomDims(null)
+    setModelReady(false)
+    setError(null)
+  }
+
+  function generatePlanFromDims() {
+    const dims = parsePlanDims(lengthInput, widthInput)
+    if (!dims) {
+      setError('Bitte gültige Länge und Breite in Metern eingeben (z. B. 9 und 4).')
+      return
+    }
+    const url = floorPlanSvgDataUrl(dims)
+    const name = formatPlanFileName(dims)
+    setGeneratedPlanUrl(url)
+    setRoomDims(dims)
+    setPlan({
+      name,
+      sizeLabel: 'SVG · aus Maßen',
+      sourcePath: `erzeugt ${dims.lengthM}×${dims.widthM} m`,
+    })
     setModelReady(false)
     setError(null)
   }
@@ -116,6 +153,8 @@ export function BegehungPage() {
         sizeLabel: formatSize(planFile.size),
         sourcePath: BRANDKLAR_DEMO_PLAN.desktopPath,
       })
+      setGeneratedPlanUrl(null)
+      setRoomDims(null)
       setModelReady(false)
       setStep(1)
     } catch (err) {
@@ -130,7 +169,7 @@ export function BegehungPage() {
     setBuilding(true)
     setSelectedId(null)
     window.setTimeout(() => {
-      const next = pinsFromProbeRun(video.name, plan.name)
+      const next = pinsFromProbeRun(video.name, plan.name, roomDims)
       setPins(next)
       setSelectedId(next[0]?.id ?? null)
       setModelReady(true)
@@ -151,7 +190,7 @@ export function BegehungPage() {
     }
     if (step === 2) {
       if (!plan) {
-        setError('Bitte einen Grundriss wählen oder Demo laden.')
+        setError('Grundriss aus Maßen erzeugen oder Plan wählen.')
         return
       }
       setError(null)
@@ -164,6 +203,11 @@ export function BegehungPage() {
     if (step === 2) setStep(1)
     else if (step === 3) setStep(2)
   }
+
+  const floorPlanForModel = generatedPlanUrl ?? '/Brandklar/vorschau/halle-eg.png'
+  const statusForModel = roomDims
+    ? `Raum ${roomDims.lengthM} × ${roomDims.widthM} m — Grundriss aus Maßen · Video: ${video?.name ?? '—'}`
+    : 'Probelauf: Testclip ≠ Hallen-Rundgang — echtes Raum-Video für bündigen Abgleich nötig.'
 
   return (
     <Shell step="scan">
@@ -244,29 +288,74 @@ export function BegehungPage() {
         {step === 2 ? (
           <section className="scan-card" aria-label="Schritt 2 Grundriss">
             <h2>2 · Grundriss</h2>
-            <p className="scan-card__lead">Plan hochladen — Modell folgt den Plan-Maßen.</p>
+            <p className="scan-card__lead">
+              Kein Plan? Maße eingeben und Grundriss erzeugen — oder Datei wählen.
+            </p>
+
+            <div className="scan-dims">
+              <label className="scan-dims__field">
+                <span>Länge (m)</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={200}
+                  step={0.1}
+                  inputMode="decimal"
+                  value={lengthInput}
+                  onChange={(e) => setLengthInput(e.target.value)}
+                />
+              </label>
+              <label className="scan-dims__field">
+                <span>Breite (m)</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={200}
+                  step={0.1}
+                  inputMode="decimal"
+                  value={widthInput}
+                  onChange={(e) => setWidthInput(e.target.value)}
+                />
+              </label>
+              <button type="button" className="btn btn--primary" onClick={generatePlanFromDims}>
+                Grundriss aus Maßen erzeugen
+              </button>
+            </div>
+
+            {generatedPlanUrl ? (
+              <figure className="scan-plan-preview">
+                <figcaption>
+                  Vorschau · {roomDims ? `${roomDims.lengthM} × ${roomDims.widthM} m` : 'Plan'}
+                </figcaption>
+                <img src={generatedPlanUrl} alt="Erzeugter Grundriss" />
+              </figure>
+            ) : (
+              <div className="scan-card__file">
+                {plan ? (
+                  <strong>
+                    {plan.name} · {plan.sizeLabel}
+                  </strong>
+                ) : (
+                  <span>Noch kein Plan — Maße erzeugen oder Datei wählen</span>
+                )}
+              </div>
+            )}
+
             <input
               ref={planRef}
               id="probe-plan"
               type="file"
-              accept="image/*,.pdf,.png,.jpg,.jpeg"
+              accept="image/*,.pdf,.png,.jpg,.jpeg,.svg"
               hidden
               onChange={onPlan}
             />
-            <div className="scan-card__file">
-              {plan ? (
-                <strong>
-                  {plan.name} · {plan.sizeLabel}
-                </strong>
-              ) : (
-                <span>Noch kein Plan</span>
-              )}
-            </div>
+
             {video ? (
               <p className="demo-note" style={{ marginTop: 8 }}>
                 Video: {video.name}
               </p>
             ) : null}
+
             <div className="scan-card__actions">
               <button type="button" className="btn btn--ghost" onClick={goBack}>
                 Zurück
@@ -316,11 +405,21 @@ export function BegehungPage() {
                   pins={pins}
                   selectedId={selectedId}
                   onSelect={setSelectedId}
-                  statusText="Probelauf: Testclip ≠ Hallen-Rundgang — echtes Raum-Video für bündigen Abgleich nötig."
-                  floorPlanUrl="/Brandklar/vorschau/halle-eg.png"
+                  statusText={statusForModel}
+                  floorPlanUrl={floorPlanForModel}
                   videoUrl="/Brandklar/videos/flur-test.mp4"
-                  initialProfile={defaultProfileForVideo(video?.name)}
+                  initialProfile={roomDims ? 'halle' : defaultProfileForVideo(video?.name)}
                   videoIsTestClip={Boolean(video?.name && /flur-test/i.test(video.name))}
+                  roomOverride={
+                    roomDims
+                      ? {
+                          lengthM: roomDims.lengthM,
+                          widthM: roomDims.widthM,
+                          heightM: 2.8,
+                          label: `Raum ${roomDims.lengthM} × ${roomDims.widthM} m`,
+                        }
+                      : null
+                  }
                   compact
                 />
                 <aside className="scan-model-side">
