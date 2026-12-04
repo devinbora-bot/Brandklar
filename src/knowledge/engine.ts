@@ -1,5 +1,6 @@
 import type { Finding, Severity } from '../types'
 import type { CompareRow, QuantitySnapshot } from '../quantityExtract'
+import { getMergedRules } from './feed'
 import { BRANDSCHUTZ_REGELN, getRule, KNOWLEDGE_META } from './regeln'
 import type { KnowledgeRule } from './types'
 
@@ -31,13 +32,16 @@ function enrich(
 
 /** Begehungsstil: Wissensregeln als Hinweise anreichern (ohne Fake-Gesetze). */
 export function knowledgeCatalogSummary(): string[] {
+  const rules = getMergedRules()
   const byTopic = new Map<string, number>()
-  for (const r of BRANDSCHUTZ_REGELN) {
+  for (const r of rules) {
     byTopic.set(r.topic, (byTopic.get(r.topic) ?? 0) + 1)
   }
   return [
     KNOWLEDGE_META.disclaimer,
-    `Wissensbasis v${KNOWLEDGE_META.version}: ${BRANDSCHUTZ_REGELN.length} Regeln (` +
+    `Wissensbasis v${KNOWLEDGE_META.version}: ${rules.length} Regeln (` +
+      `lokal ${BRANDSCHUTZ_REGELN.length}` +
+      '; ' +
       [...byTopic.entries()].map(([k, n]) => `${k}:${n}`).join(', ') +
       ').',
   ]
@@ -45,7 +49,7 @@ export function knowledgeCatalogSummary(): string[] {
 
 export function normsFromKnowledge(): string[] {
   const set = new Set<string>()
-  for (const r of BRANDSCHUTZ_REGELN) {
+  for (const r of getMergedRules()) {
     for (const ref of r.refs) set.add(ref)
   }
   return [...set]
@@ -298,5 +302,5 @@ export function listKnowledgeForUi(): {
   meta: typeof KNOWLEDGE_META
   rules: KnowledgeRule[]
 } {
-  return { meta: KNOWLEDGE_META, rules: BRANDSCHUTZ_REGELN }
+  return { meta: KNOWLEDGE_META, rules: getMergedRules() }
 }

@@ -198,7 +198,7 @@ export function HomePage() {
         <h1 className="hero__brand">
           Brand<span>klar</span>
         </h1>
-        <p className="hero__lead">Akten · Termine · Protokolle · KI-Abgleich.</p>
+        <p className="hero__lead">Akten · Termine · Protokolle · KI-Chat · Abgleich.</p>
       </section>
 
       <section className="akten-panel" aria-label="Nächste Termine">
@@ -488,11 +488,19 @@ export function HomePage() {
           </button>
           <button
             type="button"
+            className="btn btn--primary"
+            disabled={busy}
+            onClick={() => navigate('/chat')}
+          >
+            KI-Chat (ohne Pläne)
+          </button>
+          <button
+            type="button"
             className="btn btn--ghost"
             disabled={busy}
             onClick={() => navigate('/wissen')}
           >
-            Brandschutz-Wissen
+            Wissen / Normen-Feed
           </button>
         </div>
         <input

@@ -1,0 +1,78 @@
+{
+  "feedId": "brandklar-public-orientierung-v1",
+  "updatedAt": "2026-12-04T15:00:00+01:00",
+  "language": "de",
+  "disclaimer": "Nur strukturierte Kurzregeln und Orientierungen. Keine Norm-Volltexte, keine Rechtsberatung. Maßgeblich bleiben Objektkonzept, ASR/Normen und Fachkraft vor Ort.",
+  "sources": [
+    {
+      "id": "asr-a22-orientierung",
+      "label": "ASR A2.2 — Orientierung (Laufweg / Löscher)",
+      "kind": "öffentlich-orientierung",
+      "note": "Zusammengefasste Praxisregeln, kein amtlicher Text"
+    },
+    {
+      "id": "bvbf-fachinfo-orientierung",
+      "label": "bvbf Fachinformationen — öffentliche Kurzfassung",
+      "kind": "öffentlich-orientierung",
+      "note": "Themenhinweise; keine vervielfältigten Verlagstexte"
+    },
+    {
+      "id": "din-iso-7010-orientierung",
+      "label": "Sicherheitskennzeichnung ISO 7010 — Orientierung",
+      "kind": "öffentlich-orientierung",
+      "note": "Einheitliche Piktogramme bevorzugen"
+    }
+  ],
+  "rules": [
+    {
+      "id": "feed-fl-laufweg",
+      "topic": "feuerloescher",
+      "kind": "regelwissen",
+      "title": "Feed: Laufweg zum Feuerlöscher",
+      "rule": "Orientierung: von jeder Stelle im Bereich kurzer Laufweg zum geeigneten Löscher (häufig max. ca. 20 m genannt). Aufstellung verteilen.",
+      "refs": ["ASR A2.2 (Orientierung)"],
+      "typicalMeasure": "Zusätzliche Geräte so platzieren, dass Laufwege eingehalten werden.",
+      "tags": ["laufweg", "feuerlöscher", "feed", "20 m"]
+    },
+    {
+      "id": "feed-fl-le-orientierung",
+      "topic": "feuerloescher",
+      "kind": "regelwissen",
+      "title": "Feed: LE vs. Stückzahl",
+      "rule": "Bedarf zuerst in Löschmitteleinheiten (LE) denken. Stückzahl = ceil(LE ÷ LE_pro_Gerät). Beispielgerät 10 LE/Stück. Ohne Objektkonzept nur grobe Orientierung.",
+      "refs": ["ASR A2.2 (Orientierung)", "Objektkonzept"],
+      "typicalMeasure": "LE-Soll klären, Geräte mit bekannter LE je Gerät wählen.",
+      "tags": ["le", "stück", "feed"]
+    },
+    {
+      "id": "feed-schild-7010",
+      "topic": "kennzeichnung",
+      "kind": "hinweis",
+      "title": "Feed: Einheitliche Schilder",
+      "rule": "Flucht- und Brandschutzkennzeichnung möglichst einheitlich nach ISO 7010; Mischbeschilderung vermeiden.",
+      "refs": ["DIN ISO 7010 (Orientierung)"],
+      "typicalMeasure": "Alte Schilder gegen einheitliche Piktogramme tauschen.",
+      "tags": ["schild", "iso 7010", "feed"]
+    },
+    {
+      "id": "feed-flucht-frei",
+      "topic": "fluchtweg",
+      "kind": "regelwissen",
+      "title": "Feed: Fluchtwege freihhalten",
+      "rule": "Notausgänge und Fluchtwege dauerhaft freihhalten; Abstellen von Material vor Türen ist kritischer Mangel.",
+      "refs": ["ASR A2.3 (Orientierung)", "Begehungspraxis"],
+      "typicalMeasure": "Bereich räumen und Kennzeichnung prüfen.",
+      "tags": ["flucht", "notausgang", "feed"]
+    },
+    {
+      "id": "feed-buero-le-groborientierung",
+      "topic": "feuerloescher",
+      "kind": "hinweis",
+      "title": "Feed: Büro-Fläche ohne Konzept (Grob)",
+      "rule": "Ohne Brandschutzkonzept nur grobe Orientierung: bei „normaler“ Büronutzung oft ca. 1 LE je 20 m² als Diskussionswert (nicht amtlich). Immer Konzept/Gefährdungsbeurteilung nachziehen.",
+      "refs": ["Orientierung Brandklar-Feed", "Objektkonzept"],
+      "typicalMeasure": "LE-Bedarf fachlich bestätigen lassen; Gerätezahl mit LE/Gerät rechnen.",
+      "tags": ["büro", "fläche", "le", "feed", "ohne konzept"]
+    }
+  ]
+}
