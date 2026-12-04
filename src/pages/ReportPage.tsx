@@ -132,6 +132,16 @@ export function ReportPage() {
               <span className={`badge badge--${f.severity}`}>{badgeLabel(f.severity)}</span>
             </div>
             <p>{f.detail}</p>
+            {f.normRefs?.length ? (
+              <div className="qty-list__meta">
+                <span>Bezug: {f.normRefs.join(', ')}</span>
+                {f.evidence ? (
+                  <span className={`qty-badge qty-badge--${f.evidence === 'regelwissen' ? 'ocr' : f.evidence === 'dokumenttext' ? 'dokumenttext' : 'heuristik'}`}>
+                    {f.evidence}
+                  </span>
+                ) : null}
+              </div>
+            ) : null}
             {f.measure ? (
               <p className="finding__measure">
                 <strong>Maßnahme:</strong> {f.measure}
@@ -142,7 +152,8 @@ export function ReportPage() {
       </div>
 
       <p className="demo-note">
-        Prototyp mit simulierter Analyse. Später echte KI an Konzept, Plan und Normen.
+        Findings im Begehungsstil mit Regelwissen (Orientierung) und Dokumentbezug — keine
+        amtlichen Gesetzestexte. Wissensbasis unter /wissen erweiterbar.
       </p>
 
       <div className="actions">

@@ -1,3 +1,10 @@
+import {
+  findingFluchtBlockiert,
+  findingSchilderGemischt,
+  findingZugangFrei,
+  normsFromKnowledge,
+  toAnalysisFindings,
+} from './knowledge'
 import type { QuantitySnapshot } from './quantityExtract'
 import type {
   AnalysisResult,
@@ -237,34 +244,26 @@ export function buildMockResult(
   }
 
   const findings: Finding[] = [
-    {
-      id: 'f1',
-      title: 'Feuerlöscher zugestellt',
-      severity: 'kritisch',
-      location: `${hall}, Flur neben Aufzug`,
-      detail: `Im Video${videoHint} ist der Feuerlöscher hinter einem Rollcontainer und Kartons kaum erreichbar. Laut Konzept für „${objectHint}“ müssen Löscheinrichtungen frei zugänglich bleiben.`,
-      measure: 'Container und Kartons sofort entfernen; mind. 1 m Freiraum um den Löscher herstellen und vor Ort fotografisch dokumentieren.',
-      source: 'video',
-    },
-    {
-      id: 'f2',
-      title: 'Schilder gemischt / falsch',
-      severity: 'kritisch',
-      location: `${hall}, Fluchtweg 1. OG Ost`,
-      detail:
-        'Am selben Laufweg hängen ein älteres Textschild und ein neues ISO-7010-Piktogramm. Uneinheitliche Kennzeichnung weicht vom Konzept und ASR A1.3 ab.',
-      measure: 'Alte Textschilder entfernen und durch einheitliche DIN-ISO-7010-Piktogramme ersetzen; Laufweg neu kennzeichnen.',
-      source: 'norm',
-    },
-    {
-      id: 'f3',
-      title: 'Notausgang teilweise blockiert',
-      severity: 'kritisch',
-      location: `${hall}, Notausgang Hofseite`,
-      detail: `Vor der Notausgangstür steht Material auf der Aufstellfläche (Abgleich mit ${planHint}). Der freie Fluchtweg ist eingeengt.`,
-      measure: 'Aufstellfläche räumen, Markierung prüfen, Fluchtwegbreite ≥ 1,20 m wiederherstellen.',
-      source: 'konzept',
-    },
+    ...toAnalysisFindings([
+      {
+        ...findingZugangFrei(
+          `${hall}, Flur neben Aufzug`,
+          `Im Video${videoHint} ist der Feuerlöscher hinter Rollcontainer/Kartons kaum erreichbar (Objekt „${objectHint}“).`,
+        ),
+      },
+      {
+        ...findingSchilderGemischt(
+          `${hall}, Fluchtweg 1. OG Ost`,
+          'Am selben Laufweg hängen ein älteres Textschild und ein neues ISO-7010-Piktogramm.',
+        ),
+      },
+      {
+        ...findingFluchtBlockiert(
+          `${hall}, Notausgang Hofseite`,
+          `Vor der Notausgangstür steht Material auf der Aufstellfläche (Abgleich mit ${planHint}).`,
+        ),
+      },
+    ]),
   ]
 
   for (const v of vignetten) {
@@ -323,7 +322,7 @@ export function buildMockResult(
     status: 'maengel',
     scoreLabel: `${issues.filter((f) => f.severity === 'kritisch').length} kritische Mängel`,
     analyzedAt,
-    normsChecked,
+    normsChecked: [...new Set([...normsChecked, ...normsFromKnowledge()])],
     summaryGood: [
       'Rauchmelder an der Decke EG korrekt positioniert.',
       'Brandschutztür zum Treppenhaus schließt im Video selbsttätig.',

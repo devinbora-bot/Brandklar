@@ -81,6 +81,14 @@ export function HomePage() {
           >
             Manuell starten
           </button>
+          <button
+            type="button"
+            className="btn btn--ghost"
+            disabled={busy}
+            onClick={() => navigate('/wissen')}
+          >
+            Brandschutz-Wissen
+          </button>
         </div>
         <input
           ref={dirRef}

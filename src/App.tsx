@@ -6,6 +6,7 @@ import { ConceptPage } from './pages/ConceptPage'
 import { HomePage } from './pages/HomePage'
 import { ReportPage } from './pages/ReportPage'
 import { VignettenPage } from './pages/VignettenPage'
+import { WissenPage } from './pages/WissenPage'
 
 export default function App() {
   return (
@@ -13,6 +14,7 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<HomePage />} />
+          <Route path="/wissen" element={<WissenPage />} />
           <Route path="/konzept" element={<ConceptPage />} />
           <Route path="/bereich" element={<AreaPage />} />
           <Route path="/video" element={<Navigate to="/bereich" replace />} />

@@ -1,4 +1,16 @@
-import type { AnalysisResult, AreaData, ConceptData, Finding, VignetteEntry } from './types'
+import {
+  checklistHints,
+  findingAsrNachVideo,
+  findingBrandschutztuer,
+  findingFeuerloescherBedarf,
+  findingMetaQuellen,
+  findingRwaGap,
+  findingToreHinweis,
+  findingVideoPasst,
+  normsFromKnowledge,
+  toAnalysisFindings,
+} from './knowledge'
+import type { AnalysisResult, AreaData, ConceptData, VignetteEntry } from './types'
 import { demoVignettes, formatFileSize } from './mockAnalysis'
 import {
   buildQuantitySnapshot,
@@ -218,7 +230,7 @@ export function vignettenFromFolder(loaded: LoadedFolder): VignetteEntry[] {
   return base
 }
 
-/** Mengenvergleich + ASR A2.2 aus Ordnertexten */
+/** Mengenvergleich + eingebettetes Brandschutz-Regelwissen (ohne ASR-Video) */
 export function buildFolderAnalysis(loaded: LoadedFolder): AnalysisResult {
   const q = loaded.quantities
   const hall = loaded.manifest.areaName
@@ -231,15 +243,7 @@ export function buildFolderAnalysis(loaded: LoadedFolder): AnalysisResult {
     minute: '2-digit',
   })
 
-  const normsChecked = [
-    'BauO NRW / BauPrüfVO — Brandschutzkonzept',
-    'MIndBauRL — Industriebau / Brandabschnitte',
-    'DIN 18232 — RWA',
-    'ASR A2.2 — Löschmittel / Laufwege',
-    'DIN ISO 7010 — Kennzeichnung',
-  ]
-
-  const findings: Finding[] = []
+  const expert = []
   const summaryGood: string[] = []
   const summaryBad: string[] = []
 
@@ -250,64 +254,39 @@ export function buildFolderAnalysis(loaded: LoadedFolder): AnalysisResult {
 
   if (reqRwa?.numeric != null && istRwa != null) {
     if (istRwa < reqRwa.numeric) {
-      findings.push({
-        id: 'cmp-rwa',
-        title: `RWA: Konzept ${reqRwa.numeric} · Ist ${istRwa}`,
-        severity: 'kritisch',
-        location: hall,
-        source: 'konzept',
-        detail:
-          `Aus dem Konzept (OCR, Tabelle 17) ergeben sich ${reqRwa.numeric} natürliche Rauchabzugsanlagen` +
-          (reqRwa.detail ? ` (${reqRwa.detail})` : '') +
-          `. Im Ist stehen ${istRwa} (Plan OG: ${istRwaPlan?.value ?? '—'}; Abnahme: ${istRwaAb?.value ?? '—'}).`,
-        measure: `Differenz schließen: ${reqRwa.numeric - istRwa} RWA-Einheit(en) nach Konzept nachrüsten bzw. Konzept fortgeschrieben abstimmen.`,
-      })
+      expert.push(
+        findingRwaGap(
+          hall,
+          reqRwa.numeric,
+          istRwa,
+          `Dokument/OCR: Konzept ${reqRwa.numeric}` +
+            (reqRwa.detail ? ` (${reqRwa.detail})` : '') +
+            `; Ist ${istRwa} (Plan: ${istRwaPlan?.value ?? '—'}, Abnahme: ${istRwaAb?.value ?? '—'}).`,
+        ),
+      )
       summaryBad.push(`RWA unter Soll (${istRwa} statt ${reqRwa.numeric})`)
     } else {
       summaryGood.push(`RWA-Soll erreicht oder überschritten (${istRwa} ≥ ${reqRwa.numeric}).`)
-      findings.push({
-        id: 'cmp-rwa-ok',
-        title: 'RWA-Mengenabgleich',
-        severity: 'ok',
-        location: hall,
-        source: 'konzept',
-        detail: `Konzept ${reqRwa.numeric} · Ist ${istRwa}.`,
-      })
     }
   }
 
-  // Außentore / Brandschutztüren — getrennt von RWA, nie als Wärmeabzug labeln
   const istTore = q.existing.find((i) => i.id === 'ist-tore')
   if (istTore?.numeric != null) {
-    findings.push({
-      id: 'cmp-tore',
-      title: `Außentore im Grundriss: ${istTore.numeric}`,
-      severity: 'hinweis',
-      location: `${hall} · EG`,
-      source: 'konzept',
-      detail:
-        `${istTore.value}. Tore bzw. Brandschutztore dienen der Abschnittsbildung / Erschließung — nicht als RWA oder Wärmeabzugsflächen zählen.`,
-      measure: 'Brandschutztore und -türen gegen Konzept-Abschottung prüfen (separat von RWA).',
-    })
+    expert.push(findingToreHinweis(`${hall} · EG`, istTore.value))
   }
 
   const reqBst = q.required.find((i) => i.id === 'req-brandschutztuer')
   const istBsv = q.existing.find((i) => i.id === 'ist-bsv')
   if (reqBst || istBsv) {
-    findings.push({
-      id: 'cmp-brandschutztuer',
-      title: 'Brandschutztüren / -verglasung (separat)',
-      severity: 'hinweis',
-      location: hall,
-      source: 'konzept',
-      detail:
+    expert.push(
+      findingBrandschutztuer(
+        hall,
         (reqBst ? `Konzept: ${reqBst.value}. ` : '') +
-        (istBsv ? `Plan OG: ${istBsv.value}. ` : '') +
-        'Nicht mit RWA-Stückzahlen vermischen.',
-    })
+          (istBsv ? `Plan OG: ${istBsv.value}. ` : ''),
+      ),
+    )
   }
 
-  // Feuerlöscher-Bedarf aus Konzept (ohne ASR — ASR erst mit Video)
   if (q.extinguisherByArea) {
     const a = q.extinguisherByArea
     summaryGood.push(
@@ -315,56 +294,44 @@ export function buildFolderAnalysis(loaded: LoadedFolder): AnalysisResult {
         (a.einbauDevices ? `, Einbau ca. ${a.einbauDevices}` : '') +
         '.',
     )
-    findings.push({
-      id: 'cmp-feuerloescher-konzept',
-      title: 'Feuerlöscher-Bedarf laut Konzept',
-      severity: 'ok',
-      location: hall,
-      source: 'konzept',
-      detail:
-        `Halle ${a.halleLe} LE → ca. ${a.halleDevices} Geräte; Büro ${a.bueroLe} LE → ca. ${a.bueroDevices} Geräte` +
-        (a.einbauLe ? `; Einbau ${a.einbauLe} LE → ca. ${a.einbauDevices}` : '') +
-        '. ASR A2.2 gegen sichtbare Ist-Löscher folgt erst mit Begehungsvideo.',
-    })
+    expert.push(
+      findingFeuerloescherBedarf(
+        hall,
+        `Halle ${a.halleLe} LE → ca. ${a.halleDevices}; Büro ${a.bueroLe} LE → ca. ${a.bueroDevices}` +
+          (a.einbauLe ? `; Einbau ${a.einbauLe} LE → ca. ${a.einbauDevices}` : '') +
+          '. ASR-Laufwegprüfung erst mit Begehungsvideo.',
+      ),
+    )
   }
 
   const wh = q.required.find((i) => i.id === 'req-wandhydrant')
   if (wh?.numeric === 0) {
-    findings.push({
+    expert.push({
       id: 'cmp-wh',
       title: 'Wandhydranten laut Konzept nicht erforderlich',
-      severity: 'ok',
+      severity: 'ok' as const,
       location: hall,
-      source: 'konzept',
       detail: wh.detail || wh.source,
+      source: 'konzept' as const,
+      evidence: 'ocr' as const,
+      normRefs: ['Objektkonzept'],
     })
   }
 
-  const bsv = q.existing.find((i) => i.id === 'ist-bsv')
-  if (bsv) {
-    summaryGood.push(`Brandschutzverglasung im OG-Plan erkannt (${bsv.value}).`)
-  }
+  expert.push(...checklistHints(q, false))
+  expert.push(findingMetaQuellen())
 
-  findings.push({
-    id: 'meta-sources',
-    title: 'Quellenkennzeichnung',
-    severity: 'ok',
-    location: loaded.manifest.desktopPath,
-    source: 'konzept',
-    detail:
-      'Mengen mit Badge OCR / Dokumenttext / Heuristik. Konzept-PDF ist scan-basiert (OCR); Pläne liefern CAD-Text; Abnahme per OCR.',
-  })
-
+  const findings = toAnalysisFindings(expert)
   const issues = findings.filter((f) => f.severity !== 'ok')
   const measures = issues.map((f) => f.measure).filter((m): m is string => Boolean(m))
   const kritisch = issues.filter((f) => f.severity === 'kritisch').length
 
   return {
-    status: kritisch > 0 ? 'maengel' : issues.length ? 'maengel' : 'alles_erfuellt',
+    status: kritisch > 0 || issues.length ? 'maengel' : 'alles_erfuellt',
     scoreLabel: kritisch > 0 ? `${kritisch} kritische Abweichung(en)` : `${issues.length} Hinweise`,
     analyzedAt,
-    normsChecked,
-    summaryGood: summaryGood.length ? summaryGood : ['Mengen aus dem Ordner gelesen.'],
+    normsChecked: [...new Set([...normsFromKnowledge(), 'Objektkonzept'])],
+    summaryGood: summaryGood.length ? summaryGood : ['Ordner mit Regelwissen ausgewertet.'],
     summaryBad: summaryBad.length ? summaryBad : issues.map((f) => f.title),
     measures,
     findings,
@@ -376,8 +343,7 @@ export function folderFileMetaLabel(loaded: LoadedFolder): string {
 }
 
 /**
- * ASR A2.2 erst mit Video: Demo erkennt sichtbare Ist-Löscher und prüft Laufwege.
- * visibleCount = in der Demo im Video gezählte Feuerlöscher.
+ * ASR A2.2 erst mit Video — Findings über Regelwissen-Engine.
  */
 export function appendAsrVideoFindings(
   result: AnalysisResult,
@@ -388,54 +354,35 @@ export function appendAsrVideoFindings(
 ): AnalysisResult {
   const walk = quantities?.asrMaxWalkM ?? 20
   const needHalle = quantities?.extinguisherByArea?.halleDevices ?? null
-  const findings = [...result.findings]
   const summaryGood = [...result.summaryGood]
   const summaryBad = [...result.summaryBad]
-  const measures = [...result.measures]
 
-  findings.push({
-    id: 'video-konzept-lage',
-    title: 'Video: Aufstellorte passen zum Konzeptvorschlag',
-    severity: 'ok',
-    location: hall,
-    source: 'video',
-    detail: `Im Video (${videoFileName}) entsprechen die sichtbaren Aufstellorte dem exemplarischen Konzeptvorschlag.`,
-  })
-  summaryGood.push('Video-Lage der Feuerlöscher passt zum Konzeptvorschlag.')
-
-  findings.push({
-    id: 'video-ist-count',
-    title: `Im Video sichtbare Feuerlöscher: ${visibleExtinguishers}`,
-    severity: 'hinweis',
-    location: hall,
-    source: 'video',
-    detail: 'Demo-Erkennung der vorhandenen Löscher im Begehungsvideo (Heuristik).',
-  })
+  const extra = [
+    findingVideoPasst(hall, videoFileName),
+    {
+      id: 'video-ist-count',
+      title: `Im Video sichtbare Feuerlöscher: ${visibleExtinguishers}`,
+      severity: 'hinweis' as const,
+      location: hall,
+      detail: 'Demo-Erkennung der vorhandenen Löscher (Heuristik, kein Messprotokoll).',
+      source: 'video' as const,
+      evidence: 'heuristik' as const,
+      normRefs: ['Begehungspraxis'],
+    },
+    ...checklistHints(quantities, true),
+  ]
 
   const shortfall =
     needHalle != null ? Math.max(0, needHalle - visibleExtinguishers) : visibleExtinguishers < 4
-
   if (shortfall) {
-    findings.push({
-      id: 'asr-a22-nach-video',
-      title: 'ASR A2.2: Laufwege / Erreichbarkeit',
-      severity: 'kritisch',
-      location: hall,
-      source: 'norm',
-      detail:
-        `Gegen die im Video sichtbaren Feuerlöscher (${visibleExtinguishers}) und den Konzeptbedarf` +
-        (needHalle != null ? ` (Halle ca. ${needHalle})` : '') +
-        ` greift ASR A2.2: max. ${walk} m zum nächsten Gerät. Die Erreichbarkeit ist nicht eingehalten.`,
-      measure:
-        'Laut ASR A2.2 müssen noch Feuerlöscher nachinstalliert werden, sodass von jeder Stelle der nächste Löscher nach höchstens 20 m erreichbar ist.',
-    })
+    extra.push(findingAsrNachVideo(hall, visibleExtinguishers, needHalle, walk, videoFileName))
     summaryBad.push('ASR A2.2: Nachinstallation von Feuerlöschern nötig')
-    measures.push(
-      'Laut ASR A2.2 müssen noch Feuerlöscher nachinstalliert werden, sodass von jeder Stelle der nächste Löscher nach höchstens 20 m erreichbar ist.',
-    )
   }
+  summaryGood.push('Video-Lage der Feuerlöscher passt zum Konzeptvorschlag.')
 
+  const findings = [...result.findings, ...toAnalysisFindings(extra)]
   const issues = findings.filter((f) => f.severity !== 'ok')
+  const measures = issues.map((f) => f.measure).filter((m): m is string => Boolean(m))
   const kritisch = issues.filter((f) => f.severity === 'kritisch').length
   return {
     ...result,
@@ -445,5 +392,6 @@ export function appendAsrVideoFindings(
     measures: [...new Set(measures)],
     status: kritisch > 0 || issues.length ? 'maengel' : 'alles_erfuellt',
     scoreLabel: kritisch > 0 ? `${kritisch} kritische Abweichung(en)` : `${issues.length} Hinweise`,
+    normsChecked: [...new Set([...result.normsChecked, ...normsFromKnowledge()])],
   }
 }

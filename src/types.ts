@@ -9,6 +9,10 @@ export type Finding = {
   /** Konkrete Maßnahme bei Mängeln */
   measure?: string
   source?: 'video' | 'konzept' | 'norm' | 'vignette'
+  /** dokumenttext | ocr | regelwissen | heuristik | video */
+  evidence?: string
+  /** Orientierende Bezüge, keine Gesetzeszitate */
+  normRefs?: string[]
 }
 
 export type ConceptData = {
