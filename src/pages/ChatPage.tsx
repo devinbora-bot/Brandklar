@@ -21,14 +21,25 @@ export function ChatPage() {
   const [videoName, setVideoName] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
+  const videoNameRef = useRef<string | null>(null)
+
+  function attachVideo(file: File | null | undefined) {
+    const name = file?.name ?? null
+    videoNameRef.current = name
+    setVideoName(name)
+  }
 
   function send() {
     const text = input.trim()
-    if (!text && !videoName) return
+    const attached = videoNameRef.current ?? videoName
+    if (!text && !attached) return
     setBusy(true)
-    const userText = videoName
-      ? `${text || 'Flur-Video prüfen'}\n(Video: ${videoName})`
-      : text
+    const askText =
+      text ||
+      (attached ? `Flur-Video prüfen (${attached})` : '')
+    const userText = attached
+      ? `${askText}\n(Video: ${attached})`
+      : askText
     const userMsg: ChatMessage = {
       id: uid(),
       role: 'user',
@@ -39,9 +50,9 @@ export function ChatPage() {
       id: uid(),
       role: 'assistant',
       at: new Date().toISOString(),
-      text: adviseFromText(text || userText, {
-        videoFileName: videoName,
-        visibleExtinguishers: videoName ? 1 : null,
+      text: adviseFromText(askText, {
+        videoFileName: attached,
+        visibleExtinguishers: attached ? 1 : null,
       }),
     }
     setMessages((m) => [...m, userMsg, reply])
@@ -83,32 +94,32 @@ export function ChatPage() {
           />
         </label>
         <div className="chat-compose__row">
-          <button
-            type="button"
-            className="btn btn--ghost btn--small"
-            onClick={() => fileRef.current?.click()}
-          >
+          <label className="btn btn--ghost btn--small chat-attach">
             {videoName ? `Video: ${videoName}` : 'Flur-Video (optional)'}
-          </button>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="video/*,image/*"
+              hidden
+              onChange={(e) => {
+                attachVideo(e.target.files?.[0])
+                // allow re-selecting same file
+                e.target.value = ''
+              }}
+            />
+          </label>
           {videoName ? (
             <button
               type="button"
               className="btn btn--ghost btn--small"
-              onClick={() => setVideoName(null)}
+              onClick={() => attachVideo(null)}
             >
               Video entfernen
             </button>
           ) : null}
-          <input
-            ref={fileRef}
-            type="file"
-            accept="video/*,image/*"
-            hidden
-            onChange={(e) => {
-              const f = e.target.files?.[0]
-              setVideoName(f?.name ?? null)
-            }}
-          />
+          <span className="chat-attach-status" aria-live="polite">
+            {videoName ? `Angehängt: ${videoName}` : 'Kein Video'}
+          </span>
           <button
             type="button"
             className="btn btn--primary"

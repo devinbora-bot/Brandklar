@@ -86,10 +86,11 @@ export function adviseFromText(
   lines.push('· Schilder: Fluchtweg und Löscherstandorte einheitlich kennzeichnen.')
 
   const videoName = opts?.videoFileName
-  if (videoName) {
+  if (videoName || parsed.hasVideoHint) {
     const visible = opts?.visibleExtinguishers ?? 1
+    const label = videoName ?? 'erwähntes Video / Flur'
     lines.push('')
-    lines.push(`Video „${videoName}“ (Demo-Heuristik):`)
+    lines.push(`Video „${label}“ (Demo-Heuristik):`)
     lines.push(`· Sichtbare Feuerlöscher grob: ${visible}.`)
     if (parsed.areaM2 != null) {
       const need = devicesFromLe(
@@ -101,6 +102,10 @@ export function adviseFromText(
           `· Möglicher Mangel: zu wenige sichtbare Löscher (${visible} < ca. ${need} Stück aus LE-Orientierung).`,
         )
       }
+    } else {
+      lines.push(
+        '· Möglicher Mangel (Demo): Flur prüfen auf zugestellte Löscher, blockierte Notausgänge, Mischschilder.',
+      )
     }
     lines.push('· Flur-Video: auf zugestellte Löscher, blockierte Notausgänge und Mischschilder achten.')
   }
