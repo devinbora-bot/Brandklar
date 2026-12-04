@@ -6,9 +6,24 @@ import { Shell } from '../components/Shell'
 type UploadSlot = {
   name: string
   sizeLabel: string
+  sourcePath?: string
 } | null
 
 type Phase = 'upload' | 'merging' | 'ready'
+
+/** Served from public/Brandklar/videos — Kopie auch auf Desktop */
+const BRANDKLAR_DEMO_VIDEO = {
+  url: '/Brandklar/videos/flur-test.mp4',
+  name: 'flur-test.mp4',
+  desktopPath: '~/Desktop/flur-test.mp4',
+  uploadFolderPath: '~/Desktop/Brandklar-Upload/flur-test.mp4',
+}
+
+const BRANDKLAR_DEMO_PLAN = {
+  url: '/Brandklar/videos/grundriss-halle-eg.pdf',
+  name: 'grundriss-halle-eg.pdf',
+  desktopPath: '~/Desktop/Brandklar-Upload/grundriss-halle-eg.pdf',
+}
 
 function statusLabel(s: BegehungPin['status']) {
   if (s === 'ok') return 'In Ordnung'
@@ -43,6 +58,7 @@ export function BegehungPage() {
   const [pins, setPins] = useState<BegehungPin[]>(DEMO_PINS)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [mergeNote, setMergeNote] = useState<string | null>(null)
+  const [loadingDemo, setLoadingDemo] = useState(false)
 
   const selected = useMemo(
     () => pins.find((p) => p.id === selectedId) ?? null,
@@ -73,12 +89,56 @@ export function BegehungPage() {
     }
   }
 
-  function loadDemoFiles() {
-    setVideo({ name: 'begehung-halle-eg-demo.mp4', sizeLabel: '42 MB' })
-    setPlan({ name: 'grundriss-halle-eg-demo.pdf', sizeLabel: '1,2 MB' })
-    setPhase('upload')
-    setSelectedId(null)
+  async function fetchAsFile(url: string, name: string, mime: string): Promise<File> {
+    const res = await fetch(url)
+    if (!res.ok) throw new Error(`Datei nicht geladen: ${url}`)
+    const blob = await res.blob()
+    return new File([blob], name, { type: mime || blob.type })
+  }
+
+  /** Echtes Feldvideo aus Brandklar-Medien (flur-test) + Oknal-Plan */
+  async function loadBrandklarFolderDemo() {
+    setLoadingDemo(true)
     setMergeNote(null)
+    try {
+      const videoFile = await fetchAsFile(
+        BRANDKLAR_DEMO_VIDEO.url,
+        BRANDKLAR_DEMO_VIDEO.name,
+        'video/mp4',
+      )
+      const planFile = await fetchAsFile(
+        BRANDKLAR_DEMO_PLAN.url,
+        BRANDKLAR_DEMO_PLAN.name,
+        'application/pdf',
+      )
+      setVideo({
+        name: videoFile.name,
+        sizeLabel: formatSize(videoFile.size),
+        sourcePath: BRANDKLAR_DEMO_VIDEO.desktopPath,
+      })
+      setPlan({
+        name: planFile.name,
+        sizeLabel: formatSize(planFile.size),
+        sourcePath: BRANDKLAR_DEMO_PLAN.desktopPath,
+      })
+      setPhase('upload')
+      setSelectedId(null)
+      setMergeNote(
+        `Demo-Video aus Brandklar-Ordner: ${BRANDKLAR_DEMO_VIDEO.name} (${BRANDKLAR_DEMO_VIDEO.desktopPath}). Plan: ${BRANDKLAR_DEMO_PLAN.name}. Jetzt „Zusammenführen“.`,
+      )
+    } catch (err) {
+      setMergeNote(
+        err instanceof Error
+          ? err.message
+          : 'Demo-Video konnte nicht geladen werden.',
+      )
+    } finally {
+      setLoadingDemo(false)
+    }
+  }
+
+  function loadDemoFiles() {
+    void loadBrandklarFolderDemo()
   }
 
   function startMerge() {
@@ -163,8 +223,18 @@ export function BegehungPage() {
             <button type="button" className="btn btn--ghost" onClick={() => videoRef.current?.click()}>
               Video wählen…
             </button>
+            <button
+              type="button"
+              className="btn btn--primary"
+              disabled={loadingDemo}
+              onClick={() => void loadBrandklarFolderDemo()}
+            >
+              {loadingDemo ? 'Lädt…' : 'Demo-Video aus Brandklar-Ordner'}
+            </button>
             <span className="probe-upload__file">
-              {video ? `${video.name} · ${video.sizeLabel}` : 'Noch kein Video'}
+              {video
+                ? `${video.name} · ${video.sizeLabel}${video.sourcePath ? ` · ${video.sourcePath}` : ''}`
+                : 'Noch kein Video — Desktop: flur-test.mp4'}
             </span>
           </div>
 
@@ -195,13 +265,24 @@ export function BegehungPage() {
           >
             {phase === 'merging' ? `Zusammenführen… ${mergeProgress}%` : 'Zusammenführen'}
           </button>
-          <button type="button" className="btn btn--ghost" onClick={loadDemoFiles}>
-            Demo-Dateien laden
+          <button
+            type="button"
+            className="btn btn--ghost"
+            disabled={loadingDemo}
+            onClick={loadDemoFiles}
+          >
+            Demo-Video + Plan laden
           </button>
           <button type="button" className="btn btn--ghost" onClick={resetProbe}>
             Zurücksetzen
           </button>
         </div>
+        <p className="demo-note" style={{ marginTop: 4 }}>
+          Datei-Picker / Desktop: <code>flur-test.mp4</code> unter{' '}
+          <code>/home/ubuntu/Desktop/</code> und{' '}
+          <code>/home/ubuntu/Desktop/Brandklar-Upload/</code> · App-URL{' '}
+          <code>{BRANDKLAR_DEMO_VIDEO.url}</code>
+        </p>
 
         {phase === 'merging' ? (
           <div className="probe-progress" role="status" aria-live="polite">
