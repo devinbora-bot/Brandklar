@@ -11,6 +11,36 @@
       "detail": "4 Auslösegruppen à 1 RWA-Gerät (Tabelle 17)"
     },
     {
+      "id": "req-rwa-gruppen",
+      "label": "RWA-Auslösegruppen / Gruppenpläne",
+      "value": "4 Gruppen (Soll)",
+      "numeric": 4,
+      "unit": "Gruppen",
+      "evidence": "ocr",
+      "source": "Brandschutzkonzept · Tabelle 17 · Konzeptpläne",
+      "detail": "Materiallager · Behälter-Lager · Fertig 1 · Fertig 2"
+    },
+    {
+      "id": "req-zuluft",
+      "label": "Außentore als Zuluft (RWA / raucharme Schicht)",
+      "value": "3× Tor 4,0 m × 3,5 m (Tabelle Zuluft)",
+      "numeric": 3,
+      "unit": "Stück",
+      "evidence": "ocr",
+      "source": "Brandschutzkonzept · Tabelle 17 Zuluftflächen",
+      "detail": "Außentore = Zuluft für natürliche Rauchableitung — nicht als RWA-Gerät zählen. Geeignete Tore von außen kennzeichnen."
+    },
+    {
+      "id": "req-waermeabzug-tore",
+      "label": "Wärmeabzugsflächen über Außentore",
+      "value": "8 Stück à 4,0 m × 3,5 m",
+      "numeric": 8,
+      "unit": "Stück",
+      "evidence": "ocr",
+      "source": "Brandschutzkonzept · Tabelle 19 Wärmeabzugsflächen",
+      "detail": "Nachweis Wärmeableitung — Tore ≠ RWA-Geräte, aber Zuluft/Wärmeabzug."
+    },
+    {
       "id": "req-brandschutztuer",
       "label": "Brandschutztüren / Feuerschutzabschlüsse",
       "value": "2× Feuerschutztür genannt",
@@ -18,7 +48,7 @@
       "unit": "Erwähnungen",
       "evidence": "ocr",
       "source": "Brandschutzkonzept · Abschottung / Konzeptpläne",
-      "detail": "Trennen Brandabschnitte — nicht als RWA oder Wärmeabzug zählen."
+      "detail": "Brandabschnitte trennen (Innentore/Abschlüsse) — nicht mit Außentor-Zuluft verrechnen."
     },
     {
       "id": "req-wandhydrant",
@@ -108,29 +138,40 @@
   "existing": [
     {
       "id": "ist-tore",
-      "label": "Außentore",
+      "label": "Außentore (Zuluft für RWA)",
       "value": "6 Stück (Tor 1, 2, 3, 4, 5, 6)",
       "numeric": 6,
       "unit": "Stück",
       "evidence": "dokumenttext",
       "source": "Plan EG · CAD-Text",
-      "detail": "Tore ≠ RWA; Brandschutztore trennen Abschnitte."
+      "detail": "Außentore = Zuluftöffnungen für raucharme Schicht — nicht als RWA-Gerät zählen. Geeignete Tore von außen kennzeichnen."
     },
     {
       "id": "ist-innentore",
-      "label": "Innentore",
-      "value": "5 Stück",
+      "label": "Innentore (Brandabschnitt)",
+      "value": "5 Stück (Innentor 1, 2, 3, 4, 5)",
       "numeric": 5,
       "unit": "Stück",
       "evidence": "dokumenttext",
-      "source": "Plan EG · CAD-Text"
+      "source": "Plan EG · CAD-Text",
+      "detail": "Innentore trennen Brandabschnitte — keine Zuluft/RWA-Geräte."
     },
     {
       "id": "ist-rwa-plan",
-      "label": "RWA (Oberlichter)",
+      "label": "RWA (Oberlichter / Gruppen im Ausführungsplan)",
       "value": "3 Stück",
       "numeric": 3,
       "unit": "Stück",
+      "evidence": "dokumenttext",
+      "source": "Plan OG · CAD-Text",
+      "detail": "Ist-Darstellung der RWA-Gruppen im Ausführungsplan."
+    },
+    {
+      "id": "ist-rwa-gruppenplan",
+      "label": "RWA-Gruppenplan (Ausführungsplan)",
+      "value": "vorhanden (3 Oberlichter mit RWA)",
+      "numeric": 3,
+      "unit": "Gruppen/Geräte",
       "evidence": "dokumenttext",
       "source": "Plan OG · CAD-Text"
     },
@@ -176,29 +217,40 @@
   "fromPlans": [
     {
       "id": "ist-tore",
-      "label": "Außentore",
+      "label": "Außentore (Zuluft für RWA)",
       "value": "6 Stück (Tor 1, 2, 3, 4, 5, 6)",
       "numeric": 6,
       "unit": "Stück",
       "evidence": "dokumenttext",
       "source": "Plan EG · CAD-Text",
-      "detail": "Tore ≠ RWA; Brandschutztore trennen Abschnitte."
+      "detail": "Außentore = Zuluftöffnungen für raucharme Schicht — nicht als RWA-Gerät zählen. Geeignete Tore von außen kennzeichnen."
     },
     {
       "id": "ist-innentore",
-      "label": "Innentore",
-      "value": "5 Stück",
+      "label": "Innentore (Brandabschnitt)",
+      "value": "5 Stück (Innentor 1, 2, 3, 4, 5)",
       "numeric": 5,
       "unit": "Stück",
       "evidence": "dokumenttext",
-      "source": "Plan EG · CAD-Text"
+      "source": "Plan EG · CAD-Text",
+      "detail": "Innentore trennen Brandabschnitte — keine Zuluft/RWA-Geräte."
     },
     {
       "id": "ist-rwa-plan",
-      "label": "RWA (Oberlichter)",
+      "label": "RWA (Oberlichter / Gruppen im Ausführungsplan)",
       "value": "3 Stück",
       "numeric": 3,
       "unit": "Stück",
+      "evidence": "dokumenttext",
+      "source": "Plan OG · CAD-Text",
+      "detail": "Ist-Darstellung der RWA-Gruppen im Ausführungsplan."
+    },
+    {
+      "id": "ist-rwa-gruppenplan",
+      "label": "RWA-Gruppenplan (Ausführungsplan)",
+      "value": "vorhanden (3 Oberlichter mit RWA)",
+      "numeric": 3,
+      "unit": "Gruppen/Geräte",
       "evidence": "dokumenttext",
       "source": "Plan OG · CAD-Text"
     },
@@ -254,30 +306,43 @@
       "abnahme": "3 Stück",
       "abnahmeSource": "Abnahmeunterlagen · Positionszeile",
       "status": "abweichung",
-      "gapNote": "Konzept 4 · Plan 3 · Abnahme 3 → Unterdeckung"
+      "gapNote": "Soll 4 Geräte · Plan 3 · Abnahme 3 → Unterdeckung (Tore zählen nicht als Geräte)."
     },
     {
-      "id": "cmp-tore",
-      "label": "Außentore (nicht RWA)",
-      "konzept": "nicht als RWA-Soll geführt",
-      "konzeptSource": "Konzept · Abschottung/Erschließung",
+      "id": "cmp-rwa-gruppen",
+      "label": "RWA-Gruppenpläne",
+      "konzept": "4 Gruppen (Soll)",
+      "konzeptSource": "Brandschutzkonzept · Tabelle 17 · Konzeptpläne",
+      "plan": "vorhanden (3 Oberlichter mit RWA)",
+      "planSource": "Plan OG · CAD-Text",
+      "abnahme": "3 Stück (Ist-Geräte)",
+      "abnahmeSource": "Abnahmeunterlagen · Positionszeile",
+      "status": "abweichung",
+      "gapNote": "Soll 4 Auslösegruppen · Ausführungsplan ja (3) · Abnahme 3 → Abweichung."
+    },
+    {
+      "id": "cmp-zuluft",
+      "label": "Außentore = Zuluft (RWA)",
+      "konzept": "3× Tor 4,0 m × 3,5 m (Tabelle Zuluft)",
+      "konzeptSource": "Brandschutzkonzept · Tabelle 17 Zuluftflächen",
       "plan": "6 Stück (Tor 1, 2, 3, 4, 5, 6)",
       "planSource": "Plan EG · CAD-Text",
       "abnahme": "—",
       "abnahmeSource": "Abnahme (keine Tor-Stückliste)",
-      "status": "info",
-      "gapNote": "Tore separat von RWA prüfen (Brandabschnitt/Erschließung)."
+      "status": "abweichung",
+      "gapNote": "Wärmeabzug-Soll 8 Tore · Plan 6 Außentore. Maße bekannt (4,0 m × 3,5 m): Außentore dieser Größe sind als Zuluft geeignet — von außen kennzeichnen. Innentore ≠ Zuluft."
     },
     {
       "id": "cmp-innentore",
-      "label": "Innentore",
-      "konzept": "—",
-      "konzeptSource": "Konzept",
-      "plan": "5 Stück",
+      "label": "Innentore (Brandabschnitt)",
+      "konzept": "Brandabschnitts-Trennung (nicht Zuluft)",
+      "konzeptSource": "Konzept · Abschottung",
+      "plan": "5 Stück (Innentor 1, 2, 3, 4, 5)",
       "planSource": "Plan EG · CAD-Text",
       "abnahme": "—",
       "abnahmeSource": "Abnahme",
-      "status": "info"
+      "status": "info",
+      "gapNote": "Separat von Außentor-Zuluft und RWA-Geräten prüfen."
     },
     {
       "id": "cmp-bst",
@@ -289,7 +354,7 @@
       "abnahme": "—",
       "abnahmeSource": "Abnahme",
       "status": "info",
-      "gapNote": "Separat von RWA; Funktion vor Ort prüfen."
+      "gapNote": "Brandabschnitt — nicht mit Außentor-Zuluft verrechnen."
     },
     {
       "id": "cmp-fl",
@@ -318,7 +383,7 @@
   ],
   "summaryLines": [
     "Laut Konzept brauchst du ca. 9 Feuerlöscher in der Halle (54 LE) und ca. 9 Feuerlöscher im Büro (51 LE), plus ca. 2 im Einbau (9 LE).",
-    "Abgleich Konzept ↔ Pläne ↔ Abnahme: 2 Abweichung(en)/Lücke(n) — Details in der Gegenüberstellung."
+    "Abgleich Konzept ↔ Pläne ↔ Abnahme: 4 Abweichung(en)/Lücke(n) — Details in der Gegenüberstellung."
   ],
   "hallLengthM": 86.5,
   "hallWidthM": 24,

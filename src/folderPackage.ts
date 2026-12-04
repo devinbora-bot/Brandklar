@@ -255,8 +255,16 @@ export function buildFolderAnalysis(loaded: LoadedFolder): AnalysisResult {
       summaryBad.push(`${row.label}: ${row.gapNote ?? row.status}`)
     } else if (row.status === 'ok') {
       summaryGood.push(`${row.label}: Konzept und Ist deckungsgleich.`)
-    } else if (row.id === 'cmp-tore' && row.status === 'info') {
-      expert.push(findingToreHinweis(`${hall} · EG`, row.plan))
+    } else if (
+      (row.id === 'cmp-zuluft' || row.id === 'cmp-innentore') &&
+      (row.status === 'info' || row.status === 'abweichung')
+    ) {
+      expert.push(
+        findingToreHinweis(
+          `${hall} · EG`,
+          `${row.label}: ${row.gapNote ?? ''} Plan: ${row.plan}. Konzept: ${row.konzept}.`,
+        ),
+      )
     } else if (row.id === 'cmp-bst' && row.status === 'info') {
       expert.push(
         findingBrandschutztuer(

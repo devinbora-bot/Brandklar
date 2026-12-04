@@ -112,9 +112,68 @@ export function extractRequiredFromConcept(konzeptText: string): {
         detail: rwaDetail,
       }),
     )
+    items.push(
+      item({
+        id: 'req-rwa-gruppen',
+        label: 'RWA-Auslösegruppen / Gruppenpläne',
+        value: `${rwaSum} Gruppen (Soll)`,
+        numeric: rwaSum,
+        unit: 'Gruppen',
+        evidence: 'ocr',
+        source: 'Brandschutzkonzept · Tabelle 17 · Konzeptpläne',
+        detail: rwaZones.join(' · '),
+      }),
+    )
   }
 
-  // Brandschutztüren / Feuerschutzabschlüsse — getrennt von RWA und Außentoren
+  // Außentore als Zuluft für RWA (raucharme Schicht) — Maße aus Tabelle Zuluftflächen
+  const zuluftTore = [...t.matchAll(/Tor,\s*([\d.,]+)\s*m\s*[x×]\s*([\d.,]+)\s*m/gi)]
+  const zuluftDims = [
+    ...new Set(zuluftTore.map((m) => `${m[1]} m × ${m[2]} m`)),
+  ]
+  if (zuluftTore.length || /Zuluftflächen/i.test(t)) {
+    const dimTxt = zuluftDims.length ? zuluftDims.join(', ') : 'Maße unklar'
+    items.push(
+      item({
+        id: 'req-zuluft',
+        label: 'Außentore als Zuluft (RWA / raucharme Schicht)',
+        value:
+          zuluftTore.length > 0
+            ? `${zuluftTore.length}× Tor ${dimTxt} (Tabelle Zuluft)`
+            : 'Tore als Zuluftflächen vorgesehen',
+        numeric: zuluftTore.length || null,
+        unit: 'Stück',
+        evidence: 'ocr',
+        source: 'Brandschutzkonzept · Tabelle 17 Zuluftflächen',
+        detail:
+          'Außentore = Zuluft für natürliche Rauchableitung — nicht als RWA-Gerät zählen. Geeignete Tore von außen kennzeichnen.',
+      }),
+    )
+  }
+
+  // Wärmeabzug über Tore (Anhang 2) — Kontext, getrennt von RWA-Geräten
+  const waBlock = t.match(
+    /Halle\s*-\s*Ausführung Wärmeabzugsflächen[\s\S]{0,400}?Tore\s*([\d.,]+)\s*m\s*[x×]\s*([\d.,]+)\s*m/i,
+  )
+  const waCount = t.match(/Halle[\s\S]{0,80}?(\d+)\s*Stück[\s\S]{0,40}?Tore\s*[\d.,]+\s*m/i)
+  if (waBlock || waCount) {
+    const n = waCount ? Number(waCount[1]) : null
+    const dim = waBlock ? `${waBlock[1]} m × ${waBlock[2]} m` : zuluftDims[0] ?? '—'
+    items.push(
+      item({
+        id: 'req-waermeabzug-tore',
+        label: 'Wärmeabzugsflächen über Außentore',
+        value: n != null ? `${n} Stück à ${dim}` : `Tore ${dim}`,
+        numeric: n,
+        unit: 'Stück',
+        evidence: 'ocr',
+        source: 'Brandschutzkonzept · Tabelle 19 Wärmeabzugsflächen',
+        detail: 'Nachweis Wärmeableitung — Tore ≠ RWA-Geräte, aber Zuluft/Wärmeabzug.',
+      }),
+    )
+  }
+
+  // Brandschutztüren / Feuerschutzabschlüsse — Innentore/Abschlüsse, nicht Außentor-Zuluft
   const fstMentions = [...t.matchAll(/Feuerschutztür/gi)].length
   const fsaMentions = [...t.matchAll(/Feuerschutzabschluss/gi)].length
   if (fstMentions + fsaMentions > 0) {
@@ -131,7 +190,7 @@ export function extractRequiredFromConcept(konzeptText: string): {
         evidence: 'ocr',
         source: 'Brandschutzkonzept · Abschottung / Konzeptpläne',
         detail:
-          'Trennen Brandabschnitte — nicht als RWA oder Wärmeabzug zählen.',
+          'Brandabschnitte trennen (Innentore/Abschlüsse) — nicht mit Außentor-Zuluft verrechnen.',
       }),
     )
   }
@@ -354,17 +413,19 @@ export function extractFromPlans(planEg: string, planOg: string): QuantityItem[]
   const innerTors = new Set(
     [...planEg.matchAll(/Innentor\s*(\d+)/gi)].map((m) => m[1]),
   )
+  const outerSorted = [...outerTors].sort((a, b) => +a - +b)
   if (outerTors.size) {
     items.push(
       item({
         id: 'ist-tore',
-        label: 'Außentore',
-        value: `${outerTors.size} Stück (Tor ${[...outerTors].sort((a, b) => +a - +b).join(', ')})`,
+        label: 'Außentore (Zuluft für RWA)',
+        value: `${outerTors.size} Stück (Tor ${outerSorted.join(', ')})`,
         numeric: outerTors.size,
         unit: 'Stück',
         evidence: 'dokumenttext',
         source: 'Plan EG · CAD-Text',
-        detail: 'Tore ≠ RWA; Brandschutztore trennen Abschnitte.',
+        detail:
+          'Außentore = Zuluftöffnungen für raucharme Schicht — nicht als RWA-Gerät zählen. Geeignete Tore von außen kennzeichnen.',
       }),
     )
   }
@@ -372,12 +433,13 @@ export function extractFromPlans(planEg: string, planOg: string): QuantityItem[]
     items.push(
       item({
         id: 'ist-innentore',
-        label: 'Innentore',
-        value: `${innerTors.size} Stück`,
+        label: 'Innentore (Brandabschnitt)',
+        value: `${innerTors.size} Stück (Innentor ${[...innerTors].sort((a, b) => +a - +b).join(', ')})`,
         numeric: innerTors.size,
         unit: 'Stück',
         evidence: 'dokumenttext',
         source: 'Plan EG · CAD-Text',
+        detail: 'Innentore trennen Brandabschnitte — keine Zuluft/RWA-Geräte.',
       }),
     )
   }
@@ -387,12 +449,37 @@ export function extractFromPlans(planEg: string, planOg: string): QuantityItem[]
     items.push(
       item({
         id: 'ist-rwa-plan',
-        label: 'RWA (Oberlichter)',
+        label: 'RWA (Oberlichter / Gruppen im Ausführungsplan)',
         value: `${rwaRoof} Stück`,
         numeric: rwaRoof,
         unit: 'Stück',
         evidence: 'dokumenttext',
         source: 'Plan OG · CAD-Text',
+        detail: 'Ist-Darstellung der RWA-Gruppen im Ausführungsplan.',
+      }),
+    )
+    items.push(
+      item({
+        id: 'ist-rwa-gruppenplan',
+        label: 'RWA-Gruppenplan (Ausführungsplan)',
+        value: `vorhanden (${rwaRoof} Oberlichter mit RWA)`,
+        numeric: rwaRoof,
+        unit: 'Gruppen/Geräte',
+        evidence: 'dokumenttext',
+        source: 'Plan OG · CAD-Text',
+      }),
+    )
+  } else if (planOg.trim()) {
+    items.push(
+      item({
+        id: 'ist-rwa-gruppenplan',
+        label: 'RWA-Gruppenplan (Ausführungsplan)',
+        value: 'nicht erkennbar',
+        numeric: 0,
+        unit: '—',
+        evidence: 'dokumenttext',
+        source: 'Plan OG',
+        detail: 'Keine „Oberlicht mit RWA“-Beschriftung im CAD-Text.',
       }),
     )
   }
@@ -495,8 +582,12 @@ function buildCompareRows(
   byArea: ExtinguisherByArea | null,
 ): CompareRow[] {
   const planRwa = fromPlans.find((i) => i.id === 'ist-rwa-plan')
+  const planGruppen = fromPlans.find((i) => i.id === 'ist-rwa-gruppenplan')
   const abRwa = fromAbnahme.find((i) => i.id === 'ist-rwa-abnahme')
   const reqRwa = required.find((i) => i.id === 'req-rwa')
+  const reqGruppen = required.find((i) => i.id === 'req-rwa-gruppen')
+  const reqZuluft = required.find((i) => i.id === 'req-zuluft')
+  const reqWa = required.find((i) => i.id === 'req-waermeabzug-tore')
   const planTore = fromPlans.find((i) => i.id === 'ist-tore')
   const planInnen = fromPlans.find((i) => i.id === 'ist-innentore')
   const planBsv = fromPlans.find((i) => i.id === 'ist-bsv')
@@ -506,7 +597,7 @@ function buildCompareRows(
 
   const rows: CompareRow[] = []
 
-  // RWA
+  // RWA-Geräte
   {
     const soll = reqRwa?.numeric ?? null
     const p = planRwa?.numeric ?? null
@@ -516,7 +607,7 @@ function buildCompareRows(
     let gapNote: string | undefined
     if (soll != null && ist != null && ist < soll) {
       status = 'abweichung'
-      gapNote = `Konzept ${soll} · Plan ${p ?? '—'} · Abnahme ${a ?? '—'} → Unterdeckung`
+      gapNote = `Soll ${soll} Geräte · Plan ${p ?? '—'} · Abnahme ${a ?? '—'} → Unterdeckung (Tore zählen nicht als Geräte).`
     } else if (soll != null && ist == null) {
       status = 'fehlt'
       gapNote = 'Ist in Plänen/Abnahme nicht belegt'
@@ -537,33 +628,87 @@ function buildCompareRows(
     })
   }
 
-  // Tore (kein RWA)
-  rows.push({
-    id: 'cmp-tore',
-    label: 'Außentore (nicht RWA)',
-    konzept: 'nicht als RWA-Soll geführt',
-    konzeptSource: 'Konzept · Abschottung/Erschließung',
-    plan: planTore?.value ?? 'nicht erkannt',
-    planSource: planTore?.source ?? 'Plan EG',
-    abnahme: '—',
-    abnahmeSource: 'Abnahme (keine Tor-Stückliste)',
-    status: planTore ? 'info' : 'fehlt',
-    gapNote: planTore
-      ? 'Tore separat von RWA prüfen (Brandabschnitt/Erschließung).'
-      : 'Keine Außentore im Plantext erkannt.',
-  })
+  // RWA-Gruppenpläne Soll vs Ist
+  {
+    const soll = reqGruppen?.numeric ?? reqRwa?.numeric ?? null
+    const p = planGruppen?.numeric ?? planRwa?.numeric ?? null
+    const a = abRwa?.numeric ?? null
+    const planJa = p != null && p > 0
+    let status: CompareStatus = 'info'
+    let gapNote: string | undefined
+    if (soll != null && planJa && a != null && (p! < soll || a < soll)) {
+      status = 'abweichung'
+      gapNote = `Soll ${soll} Auslösegruppen · Ausführungsplan ${planJa ? `ja (${p})` : 'nein'} · Abnahme ${a ?? '—'} → Abweichung.`
+    } else if (soll != null && !planJa) {
+      status = 'fehlt'
+      gapNote = 'RWA-Gruppenplan im Ausführungsplan nicht erkennbar.'
+    } else if (soll != null && planJa && (a == null || a >= soll) && p! >= soll) {
+      status = 'ok'
+      gapNote = 'Gruppenplan vorhanden und Stückzahl deckt Soll.'
+    } else if (soll != null && planJa) {
+      status = 'abweichung'
+      gapNote = `Gruppenplan vorhanden (${p}), Abnahme ${a ?? 'ohne Beleg'} — Soll ${soll} prüfen.`
+    }
+    rows.push({
+      id: 'cmp-rwa-gruppen',
+      label: 'RWA-Gruppenpläne',
+      konzept: reqGruppen?.value ?? reqRwa?.value ?? '—',
+      konzeptSource: reqGruppen?.source ?? 'Konzept · Tabelle 17 / Konzeptpläne',
+      plan: planGruppen?.value ?? (planJa ? `vorhanden (${p})` : 'nicht vorhanden'),
+      planSource: planGruppen?.source ?? 'Plan OG',
+      abnahme: abRwa ? `${abRwa.value} (Ist-Geräte)` : 'keine RWA-Position',
+      abnahmeSource: abRwa?.source ?? 'Abnahme',
+      status,
+      gapNote,
+    })
+  }
+
+  // Außentore = Zuluft für RWA (raucharme Schicht)
+  {
+    const istN = planTore?.numeric ?? null
+    const waSoll = reqWa?.numeric ?? null
+    let status: CompareStatus = 'info'
+    let gapNote: string | undefined
+    const dimHint = reqZuluft?.value?.match(/([\d.,]+\s*m\s*×\s*[\d.,]+\s*m)/)?.[1]
+    const suitability = dimHint
+      ? `Maße bekannt (${dimHint}): Außentore dieser Größe sind als Zuluft geeignet — von außen kennzeichnen.`
+      : 'Zuluft-Eignung: größte freie Außentore im unteren Raumdrittel; von außen kennzeichnen.'
+    if (!planTore) {
+      status = 'fehlt'
+      gapNote = 'Keine Außentore im Plantext — Zuluft für RWA nicht belegt.'
+    } else if (waSoll != null && istN != null && istN < waSoll) {
+      status = 'abweichung'
+      gapNote = `Wärmeabzug-Soll ${waSoll} Tore · Plan ${istN} Außentore. ${suitability} Innentore ≠ Zuluft.`
+    } else {
+      status = 'info'
+      gapNote = `${suitability} Innentore = Brandabschnitt, nicht Zuluft.`
+    }
+    rows.push({
+      id: 'cmp-zuluft',
+      label: 'Außentore = Zuluft (RWA)',
+      konzept: reqZuluft?.value ?? reqWa?.value ?? 'Tore als Zuluftflächen',
+      konzeptSource: reqZuluft?.source ?? 'Konzept · Zuluftflächen',
+      plan: planTore?.value ?? 'nicht erkannt',
+      planSource: planTore?.source ?? 'Plan EG',
+      abnahme: '—',
+      abnahmeSource: 'Abnahme (keine Tor-Stückliste)',
+      status,
+      gapNote,
+    })
+  }
 
   if (planInnen) {
     rows.push({
       id: 'cmp-innentore',
-      label: 'Innentore',
-      konzept: '—',
-      konzeptSource: 'Konzept',
+      label: 'Innentore (Brandabschnitt)',
+      konzept: 'Brandabschnitts-Trennung (nicht Zuluft)',
+      konzeptSource: 'Konzept · Abschottung',
       plan: planInnen.value,
       planSource: planInnen.source,
       abnahme: '—',
       abnahmeSource: 'Abnahme',
       status: 'info',
+      gapNote: 'Separat von Außentor-Zuluft und RWA-Geräten prüfen.',
     })
   }
 
@@ -584,7 +729,7 @@ function buildCompareRows(
       gapNote:
         status === 'fehlt'
           ? 'Konzept nennt Feuerschutzabschlüsse; im Plan keine klare Brandschutzverglasung/-tür-Stückzahl.'
-          : 'Separat von RWA; Funktion vor Ort prüfen.',
+          : 'Brandabschnitt — nicht mit Außentor-Zuluft verrechnen.',
     })
   }
 
@@ -609,7 +754,6 @@ function buildCompareRows(
     })
   }
 
-  // Lichtbänder Abnahme (Zusatz)
   if (abLb) {
     rows.push({
       id: 'cmp-lb',

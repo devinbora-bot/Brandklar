@@ -63,7 +63,7 @@ export function findingRwaGap(
     title: `RWA: Konzept ${soll} · Ist ${ist}`,
     severity: 'kritisch',
     location: hall,
-    detail: `${detailExtra} ${getRule('rwa-soll-ist')?.rule ?? ''} ${getRule('rwa-nicht-tor')?.rule ?? ''}`,
+    detail: `${detailExtra} ${getRule('rwa-soll-ist')?.rule ?? ''} ${getRule('rwa-zuluft-tor')?.rule ?? ''}`,
     measure: getRule('rwa-soll-ist')?.typicalMeasure,
     evidence: 'ocr',
     ruleId: 'rwa-soll-ist',
@@ -73,14 +73,14 @@ export function findingRwaGap(
 
 export function findingToreHinweis(hall: string, detail: string): ExpertFinding {
   return enrich({
-    id: 'cmp-tore',
-    title: 'Außentore / Brandschutztore (separat von RWA)',
+    id: 'cmp-zuluft',
+    title: 'Außentore = Zuluft für RWA (raucharme Schicht)',
     severity: 'hinweis',
     location: hall,
-    detail: `${detail} ${getRule('rwa-nicht-tor')?.rule ?? ''}`,
-    measure: getRule('rwa-nicht-tor')?.typicalMeasure,
+    detail: `${detail} ${getRule('rwa-zuluft-tor')?.rule ?? ''}`,
+    measure: getRule('rwa-zuluft-tor')?.typicalMeasure,
     evidence: 'regelwissen',
-    ruleId: 'rwa-nicht-tor',
+    ruleId: 'rwa-zuluft-tor',
     source: 'norm',
   })
 }
@@ -124,15 +124,22 @@ export function findingFromCompareRow(hall: string, row: CompareRow): ExpertFind
   if (row.status !== 'abweichung' && row.status !== 'fehlt') return null
   const sources = `Quellen: Konzept — ${row.konzeptSource}; Pläne — ${row.planSource}; Abnahme — ${row.abnahmeSource}.`
   const table = `Gegenüberstellung: Konzept „${row.konzept}“ · Pläne „${row.plan}“ · Abnahme „${row.abnahme}“.`
-  const severity: Severity = row.id === 'cmp-rwa' || row.id === 'cmp-fl' ? 'kritisch' : 'hinweis'
+  const severity: Severity =
+    row.id === 'cmp-rwa' || row.id === 'cmp-rwa-gruppen' || row.id === 'cmp-fl'
+      ? 'kritisch'
+      : 'hinweis'
   const ruleId =
     row.id === 'cmp-rwa'
       ? 'rwa-soll-ist'
-      : row.id === 'cmp-fl'
-        ? 'fl-le-bedarf'
-        : row.id === 'cmp-bst'
-          ? 'bst-selbstschliessend'
-          : 'beg-konzept-abgleich'
+      : row.id === 'cmp-rwa-gruppen'
+        ? 'rwa-gruppenplan'
+        : row.id === 'cmp-zuluft'
+          ? 'rwa-zuluft-tor'
+          : row.id === 'cmp-fl'
+            ? 'fl-le-bedarf'
+            : row.id === 'cmp-bst'
+              ? 'bst-selbstschliessend'
+              : 'beg-konzept-abgleich'
   return enrich({
     id: `doc-gap-${row.id}`,
     title:

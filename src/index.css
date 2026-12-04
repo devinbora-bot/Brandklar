@@ -350,6 +350,163 @@ video {
   animation: none;
 }
 
+.btn--small {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 0.88rem;
+  animation: none;
+}
+
+.topbar__right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.topbar__akten {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+}
+
+.topbar__akten:hover {
+  color: var(--text);
+}
+
+.hero--compact {
+  min-height: auto;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.hero--compact .hero__visual {
+  min-height: 120px;
+  flex: 0 0 auto;
+}
+
+.hero--compact .hero__lead {
+  max-width: 40ch;
+}
+
+.akten-panel {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0;
+  padding: 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: rgba(20, 26, 31, 0.72);
+}
+
+.akten-panel--secondary {
+  background: rgba(11, 14, 17, 0.4);
+}
+
+.akten-panel h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+}
+
+.akten-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.akten-empty {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+.akten-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.akten-list__item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px;
+  align-items: stretch;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(11, 14, 17, 0.45);
+  overflow: hidden;
+}
+
+.akten-list__main {
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  padding: 12px 14px;
+  width: 100%;
+}
+
+.akten-list__main strong {
+  font-size: 0.98rem;
+}
+
+.akten-list__main span {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+
+.akten-list__meta {
+  color: var(--text-dim) !important;
+  font-size: 0.78rem !important;
+}
+
+.akten-list__item:hover {
+  border-color: var(--line-strong);
+}
+
+.akten-list__delete {
+  padding: 0 14px;
+  color: var(--text-dim);
+  font-size: 1.25rem;
+  border-left: 1px solid var(--line);
+}
+
+.akten-list__delete:hover {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.akten-form {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(11, 14, 17, 0.35);
+}
+
+.akten-form__row {
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  gap: 10px;
+}
+
+.akten-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.home-actions--stack {
+  display: grid;
+  gap: 8px;
+}
+
 .helper-row {
   display: flex;
   flex-wrap: wrap;
