@@ -6,9 +6,10 @@ type IsoSafetySymbolProps = {
   className?: string
 }
 
-/** Echte Schilder-Assets (Store → public). Weitere Typen folgen per Upload. */
+/** Echte Schilder-/Produkt-Assets (Store → public). Weitere Typen folgen per Upload. */
 export const ISO_SIGN_ASSETS: Partial<Record<PlanSymbolKind, string>> = {
   feuerloescher: '/Brandklar/iso-schilder/feuerloescher-f001.png',
+  rwa: '/Brandklar/iso-schilder/rwa-notausloesestation.jpg',
 }
 
 /**
@@ -119,7 +120,7 @@ export function IsoSafetySymbol({ symbol, size = 40, className }: IsoSafetySymbo
 
 export function isoSignLabel(symbol: PlanSymbolKind): string {
   if (symbol === 'feuerloescher') return 'Feuerlöscher'
-  if (symbol === 'rwa') return 'RWA'
+  if (symbol === 'rwa') return 'RWA-Notauslöser'
   if (symbol === 'notausgang') return 'Notausgang'
   return 'Brandschutztür'
 }
@@ -127,6 +128,6 @@ export function isoSignLabel(symbol: PlanSymbolKind): string {
 export function isoCodeHint(symbol: PlanSymbolKind): string {
   if (symbol === 'feuerloescher') return 'DIN EN ISO 7010 F001 · marahrens SKN255.02.202'
   if (symbol === 'notausgang') return 'DIN EN ISO 7010 E002'
-  if (symbol === 'rwa') return 'Brandschutz-Funktionszeichen · RWA'
+  if (symbol === 'rwa') return 'RWA-Notauslösestation · Schnürle'
   return 'DIN EN ISO 7010 F010'
 }
