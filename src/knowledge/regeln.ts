@@ -124,11 +124,11 @@ export const BRANDSCHUTZ_REGELN: KnowledgeRule[] = [
     topic: 'rwa',
     kind: 'regelwissen',
     title: 'RWA gemäß Konzept',
-    rule: 'Anzahl, Lage und Auslösegruppen der Rauchableitung müssen dem Brandschutzkonzept entsprechen. Weniger Geräte oder fehlende Abnahmen sind abzugleichen — Tore sind keine RWA-Geräte.',
+    rule: 'Anzahl, Lage und Auslösegruppen der Rauchableitung müssen dem Brandschutzkonzept und den RWA-Gruppenplänen entsprechen. Weniger Geräte/Gruppen oder fehlende Abnahmen sind Abweichungen. Außentore sind keine RWA-Geräte, aber Zuluft für die raucharme Schicht.',
     refs: ['DIN 18232', 'MIndBauRL', 'Objektkonzept'],
     typicalMeasure:
-      'Fehlende RWA nach Konzept nachrüsten oder Konzept fortgeschrieben abstimmen; Abnahmen vorlegen.',
-    tags: ['rwa', 'rauchabzug', 'soll', 'ist'],
+      'Fehlende RWA/Auslösegruppen nach Konzept nachrüsten oder Konzept fortgeschrieben abstimmen; Abnahmen und Gruppenpläne vorlegen.',
+    tags: ['rwa', 'rauchabzug', 'soll', 'ist', 'gruppenplan'],
   },
   {
     id: 'rwa-zugang-bedienung',
@@ -141,14 +141,25 @@ export const BRANDSCHUTZ_REGELN: KnowledgeRule[] = [
     tags: ['rwa', 'bedienung', 'zugang', 'oberlicht'],
   },
   {
-    id: 'rwa-nicht-tor',
+    id: 'rwa-zuluft-tor',
     topic: 'rwa',
-    kind: 'hinweis',
-    title: 'Tore ≠ RWA',
-    rule: 'Außen- und Brandschutztore dienen Erschließung bzw. Abschottung. Sie dürfen in der Analyse nicht als Ersatz für geforderte RWA-Geräte gezählt werden.',
-    refs: ['Objektkonzept', 'Fachpraxis'],
-    typicalMeasure: 'RWA und Tore in Prüfung und Report strikt trennen.',
-    tags: ['tor', 'rwa', 'Wärmeabzug', 'abschottung'],
+    kind: 'regelwissen',
+    title: 'Außentore = Zuluft für RWA',
+    rule: 'Außentore dienen als Zuluftöffnungen für die natürliche Rauchableitung (raucharme Schicht im unteren Raumdrittel). Sie ersetzen keine RWA-Geräte. Bei bekannten Maßen die größten geeigneten Außentore wählen; geeignete Tore von außen kennzeichnen. Innentore trennen Brandabschnitte und zählen nicht als Zuluft.',
+    refs: ['MIndBauRL', 'Objektkonzept', 'Fachpraxis'],
+    typicalMeasure:
+      'Geeignete Außentore als Zuluft festlegen, von außen kennzeichnen, Öffnung mit Feuerwehr abstimmen; Innentore separat prüfen.',
+    tags: ['tor', 'zuluft', 'rwa', 'kennzeichnung', 'raucharm'],
+  },
+  {
+    id: 'rwa-gruppenplan',
+    topic: 'rwa',
+    kind: 'checkliste',
+    title: 'RWA-Gruppenpläne Soll/Ist',
+    rule: 'Prüfen, ob RWA-Gruppenpläne bzw. Auslösegruppen-Darstellung im Konzept vorhanden sind und ob Ausführungspläne sowie Abnahme die Soll-Gruppen abbilden. Abweichungen (weniger Gruppen/Geräte) dokumentieren.',
+    refs: ['Objektkonzept', 'DIN 18232'],
+    typicalMeasure: 'Gruppenplan nachführen; fehlende Auslösegruppen/Geräte nachrüsten oder Konzept anpassen.',
+    tags: ['rwa', 'gruppenplan', 'auslösegruppe', 'soll', 'ist'],
   },
 
   // —— Brandschutztüren ——

@@ -1,5 +1,5 @@
 import type { Finding, Severity } from '../types'
-import type { QuantitySnapshot } from '../quantityExtract'
+import type { CompareRow, QuantitySnapshot } from '../quantityExtract'
 import { BRANDSCHUTZ_REGELN, getRule, KNOWLEDGE_META } from './regeln'
 import type { KnowledgeRule } from './types'
 
@@ -63,7 +63,7 @@ export function findingRwaGap(
     title: `RWA: Konzept ${soll} · Ist ${ist}`,
     severity: 'kritisch',
     location: hall,
-    detail: `${detailExtra} ${getRule('rwa-soll-ist')?.rule ?? ''} ${getRule('rwa-nicht-tor')?.rule ?? ''}`,
+    detail: `${detailExtra} ${getRule('rwa-soll-ist')?.rule ?? ''} ${getRule('rwa-zuluft-tor')?.rule ?? ''}`,
     measure: getRule('rwa-soll-ist')?.typicalMeasure,
     evidence: 'ocr',
     ruleId: 'rwa-soll-ist',
@@ -73,14 +73,14 @@ export function findingRwaGap(
 
 export function findingToreHinweis(hall: string, detail: string): ExpertFinding {
   return enrich({
-    id: 'cmp-tore',
-    title: 'Außentore / Brandschutztore (separat von RWA)',
+    id: 'cmp-zuluft',
+    title: 'Außentore = Zuluft für RWA (raucharme Schicht)',
     severity: 'hinweis',
     location: hall,
-    detail: `${detail} ${getRule('rwa-nicht-tor')?.rule ?? ''}`,
-    measure: getRule('rwa-nicht-tor')?.typicalMeasure,
+    detail: `${detail} ${getRule('rwa-zuluft-tor')?.rule ?? ''}`,
+    measure: getRule('rwa-zuluft-tor')?.typicalMeasure,
     evidence: 'regelwissen',
-    ruleId: 'rwa-nicht-tor',
+    ruleId: 'rwa-zuluft-tor',
     source: 'norm',
   })
 }
@@ -115,6 +115,42 @@ export function findingFeuerloescherBedarf(
     detail: `${detail} ${getRule('fl-le-bedarf')?.rule ?? ''}`,
     evidence: 'ocr',
     ruleId: 'fl-le-bedarf',
+    source: 'konzept',
+  })
+}
+
+/** Abweichung/Lücke aus Gegenüberstellung Konzept · Pläne · Abnahme */
+export function findingFromCompareRow(hall: string, row: CompareRow): ExpertFinding | null {
+  if (row.status !== 'abweichung' && row.status !== 'fehlt') return null
+  const sources = `Quellen: Konzept — ${row.konzeptSource}; Pläne — ${row.planSource}; Abnahme — ${row.abnahmeSource}.`
+  const table = `Gegenüberstellung: Konzept „${row.konzept}“ · Pläne „${row.plan}“ · Abnahme „${row.abnahme}“.`
+  const severity: Severity =
+    row.id === 'cmp-rwa' || row.id === 'cmp-rwa-gruppen' || row.id === 'cmp-fl'
+      ? 'kritisch'
+      : 'hinweis'
+  const ruleId =
+    row.id === 'cmp-rwa'
+      ? 'rwa-soll-ist'
+      : row.id === 'cmp-rwa-gruppen'
+        ? 'rwa-gruppenplan'
+        : row.id === 'cmp-zuluft'
+          ? 'rwa-zuluft-tor'
+          : row.id === 'cmp-fl'
+            ? 'fl-le-bedarf'
+            : row.id === 'cmp-bst'
+              ? 'bst-selbstschliessend'
+              : 'beg-konzept-abgleich'
+  return enrich({
+    id: `doc-gap-${row.id}`,
+    title:
+      row.status === 'abweichung'
+        ? `Abweichung: ${row.label}`
+        : `Lücke im Dokumentenabgleich: ${row.label}`,
+    severity,
+    location: hall,
+    detail: `${row.gapNote ?? ''} ${table} ${sources}`,
+    evidence: 'dokumenttext',
+    ruleId,
     source: 'konzept',
   })
 }
@@ -249,15 +285,12 @@ export function checklistHints(
 }
 
 export function toAnalysisFindings(list: ExpertFinding[]): Finding[] {
+  // detail unverändert — Bezug/Evidenz liegen in normRefs/evidence (UI zeigt Badges)
   return list.map(({ evidence, normRefs, ruleId, ...f }) => ({
     ...f,
-    detail:
-      f.detail +
-      (normRefs.length
-        ? ` [Bezug: ${normRefs.join(', ')} · Evidenz: ${evidence}` +
-          (ruleId ? ` · Regel ${ruleId}` : '') +
-          ']'
-        : ` [Evidenz: ${evidence}]`),
+    evidence,
+    normRefs,
+    detail: ruleId && !f.detail.includes(ruleId) ? `${f.detail} (Regel ${ruleId})` : f.detail,
   }))
 }
 
