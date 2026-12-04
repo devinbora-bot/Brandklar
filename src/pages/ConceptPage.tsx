@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom'
+import { displayFileName } from '../akten'
 import { QuantityPanel } from '../components/QuantityPanel'
 import { Shell } from '../components/Shell'
 import { useInspection } from '../InspectionContext'
@@ -108,7 +109,7 @@ export function ConceptPage() {
         </div>
 
         {concept.sourceLabel ? (
-          <p className="demo-note">Quelle: {concept.sourceLabel}</p>
+          <p className="demo-note">Quelle: {displayFileName(concept.sourceLabel)}</p>
         ) : null}
 
         <div className="helper-row">
