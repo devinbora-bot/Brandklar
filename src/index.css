@@ -274,7 +274,8 @@ video {
 }
 
 .field input,
-.field textarea {
+.field textarea,
+.field select {
   width: 100%;
   border-radius: 12px;
   border: 1px solid var(--line);
@@ -284,7 +285,8 @@ video {
 }
 
 .field input:focus,
-.field textarea:focus {
+.field textarea:focus,
+.field select:focus {
   border-color: rgba(230, 35, 26, 0.55);
   background: var(--bg-elevated);
   outline: none;

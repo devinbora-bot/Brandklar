@@ -1,16 +1,19 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
+  createTermin,
   deleteCustomer,
-  ensureBegehung,
   formatAddressLine,
+  guepardoSchemaForUi,
   loadAkten,
-  tryImportFileMakerGuepardo,
+  upcomingDue,
   upsertCustomer,
   upsertFromObjectFolder,
+  ensureBegehung,
   type AkteCustomer,
   type AktenStoreState,
 } from '../akten'
+import { setActiveAkte } from '../akten/session'
 import { Shell } from '../components/Shell'
 import { useInspection } from '../InspectionContext'
 import { loadBundledBrandklarFolder, loadFolderFromFileList } from '../folderPackage'
@@ -23,6 +26,7 @@ export function HomePage() {
   const [error, setError] = useState<string | null>(null)
   const [akten, setAkten] = useState<AktenStoreState>(() => loadAkten())
   const [showForm, setShowForm] = useState(false)
+  const [showTermin, setShowTermin] = useState(false)
   const [form, setForm] = useState({
     name: '',
     street: '',
@@ -30,17 +34,15 @@ export function HomePage() {
     city: '',
     contactNote: '',
   })
-  const [importNote, setImportNote] = useState<string | null>(null)
+  const [terminForm, setTerminForm] = useState({
+    customerId: '',
+    date: new Date().toISOString().slice(0, 10),
+    title: 'Begehung',
+    dueAt: '',
+  })
 
-  useEffect(() => {
-    void tryImportFileMakerGuepardo(loadAkten()).then((r) => {
-      if (r.imported > 0) {
-        setAkten(r.state)
-        setImportNote(r.message)
-      }
-    })
-  }, [])
-
+  const schema = guepardoSchemaForUi()
+  const due = useMemo(() => upcomingDue(akten, 90), [akten])
   const sortedCustomers = useMemo(
     () =>
       [...akten.customers].sort(
@@ -48,12 +50,24 @@ export function HomePage() {
       ),
     [akten.customers],
   )
+  const termineSorted = useMemo(
+    () => [...akten.termine].sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 8),
+    [akten.termine],
+  )
+  const protokolle = useMemo(() => akten.protokolle.slice(0, 6), [akten.protokolle])
 
-  function openBegehung(customer: AkteCustomer) {
+  function openBegehung(customer: AkteCustomer, terminId?: string) {
     const address = customer.addresses[0]
     if (!address) return
-    const { state } = ensureBegehung(akten, customer, address)
-    setAkten(state)
+    let state = akten
+    let tid = terminId
+    if (!tid) {
+      const r = ensureBegehung(akten, customer, address)
+      state = r.state
+      tid = r.termin.id
+      setAkten(state)
+    }
+    setActiveAkte({ customerId: customer.id, addressId: address.id, terminId: tid })
     resetAll()
     setConcept({
       objectName: customer.name,
@@ -71,15 +85,34 @@ export function HomePage() {
       return
     }
     const { state } = upsertCustomer(akten, {
-      name: form.name,
-      street: form.street,
-      zip: form.zip,
-      city: form.city,
-      contactNote: form.contactNote,
+      name: form.name.startsWith('Demo') ? form.name : `Demo · ${form.name}`,
+      street: form.street || 'Musterstraße 1',
+      zip: form.zip || '00000',
+      city: form.city || 'Musterstadt',
+      contactNote: form.contactNote || 'Demo-Akte',
     })
     setAkten(state)
     setShowForm(false)
     setForm({ name: '', street: '', zip: '', city: '', contactNote: '' })
+    setError(null)
+  }
+
+  function saveTermin() {
+    const customer = akten.customers.find((c) => c.id === terminForm.customerId)
+    if (!customer?.addresses[0]) {
+      setError('Kunde für Termin wählen.')
+      return
+    }
+    const { state } = createTermin(akten, {
+      customerId: customer.id,
+      addressId: customer.addresses[0].id,
+      date: terminForm.date,
+      title: terminForm.title,
+      objectLabel: customer.name,
+      dueAt: terminForm.dueAt || undefined,
+    })
+    setAkten(state)
+    setShowTermin(false)
     setError(null)
   }
 
@@ -99,9 +132,14 @@ export function HomePage() {
         seeded.state,
         seeded.customer,
         seeded.address,
-        loaded.manifest.label,
+        'Begehung Demo-Ordner',
       )
       setAkten(withBeg.state)
+      setActiveAkte({
+        customerId: seeded.customer.id,
+        addressId: seeded.address.id,
+        terminId: withBeg.termin.id,
+      })
       navigate('/konzept')
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Ordner konnte nicht geladen werden.')
@@ -124,6 +162,10 @@ export function HomePage() {
         loaded.manifest.address,
       )
       setAkten(seeded.state)
+      setActiveAkte({
+        customerId: seeded.customer.id,
+        addressId: seeded.address.id,
+      })
       navigate('/konzept')
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Ordner ungültig.')
@@ -139,26 +181,130 @@ export function HomePage() {
         <h1 className="hero__brand">
           Brand<span>klar</span>
         </h1>
-        <p className="hero__lead">Akten · Begehung · Abgleich Konzept / Pläne / Abnahme.</p>
+        <p className="hero__lead">Akten · Termine · Protokolle · KI-Abgleich.</p>
+      </section>
+
+      <section className="akten-panel" aria-label="Nächste Termine">
+        <div className="akten-panel__head">
+          <h2>Termine</h2>
+          <button
+            type="button"
+            className="btn btn--primary btn--small"
+            onClick={() => {
+              setTerminForm((f) => ({
+                ...f,
+                customerId: sortedCustomers[0]?.id ?? '',
+              }))
+              setShowTermin(true)
+            }}
+          >
+            Termin planen
+          </button>
+        </div>
+        {showTermin ? (
+          <div className="akten-form">
+            <div className="field">
+              <label htmlFor="termin-kunde">Kunde</label>
+              <select
+                id="termin-kunde"
+                value={terminForm.customerId}
+                onChange={(e) => setTerminForm({ ...terminForm, customerId: e.target.value })}
+              >
+                {sortedCustomers.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="akten-form__row">
+              <div className="field">
+                <label htmlFor="termin-date">Datum</label>
+                <input
+                  id="termin-date"
+                  type="date"
+                  value={terminForm.date}
+                  onChange={(e) => setTerminForm({ ...terminForm, date: e.target.value })}
+                />
+              </div>
+              <div className="field">
+                <label htmlFor="termin-due">Prüftermin</label>
+                <input
+                  id="termin-due"
+                  type="date"
+                  value={terminForm.dueAt}
+                  onChange={(e) => setTerminForm({ ...terminForm, dueAt: e.target.value })}
+                />
+              </div>
+            </div>
+            <div className="field">
+              <label htmlFor="termin-title">Titel / Objekt</label>
+              <input
+                id="termin-title"
+                value={terminForm.title}
+                onChange={(e) => setTerminForm({ ...terminForm, title: e.target.value })}
+              />
+            </div>
+            <div className="akten-form__actions">
+              <button type="button" className="btn btn--primary" onClick={saveTermin}>
+                Speichern
+              </button>
+              <button type="button" className="btn btn--ghost" onClick={() => setShowTermin(false)}>
+                Abbrechen
+              </button>
+            </div>
+          </div>
+        ) : null}
+        {termineSorted.length === 0 ? (
+          <p className="akten-empty">Noch keine Termine.</p>
+        ) : (
+          <ul className="akten-list">
+            {termineSorted.map((t) => {
+              const c = akten.customers.find((x) => x.id === t.customerId)
+              return (
+                <li key={t.id} className="akten-list__item">
+                  <button
+                    type="button"
+                    className="akten-list__main"
+                    onClick={() => c && openBegehung(c, t.id)}
+                  >
+                    <strong>
+                      {t.date} · {t.title}
+                    </strong>
+                    <span>
+                      {c?.name ?? 'Kunde'} · {t.objectLabel} · {t.status}
+                      {t.dueAt ? ` · fällig ${t.dueAt}` : ''}
+                      {t.mediaKind && t.mediaKind !== 'keine' ? ` · ${t.mediaKind}` : ''}
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+        {due.length ? (
+          <p className="demo-note">
+            Fälligkeiten (90 Tage): {due.map((d) => d.dueAt).join(', ')}
+          </p>
+        ) : null}
       </section>
 
       <section className="akten-panel" aria-label="Kundenakten">
         <div className="akten-panel__head">
-          <h2>Kunden &amp; Adressen</h2>
+          <h2>Kundenakten</h2>
           <button type="button" className="btn btn--primary btn--small" onClick={() => setShowForm(true)}>
             Neue Akte
           </button>
         </div>
-
         {showForm ? (
           <div className="akten-form">
             <div className="field">
-              <label htmlFor="kunde-name">Kunde / Objekt</label>
+              <label htmlFor="kunde-name">Kunde / Objekt (Demo)</label>
               <input
                 id="kunde-name"
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                placeholder="z. B. Oknal Handels GmbH"
+                placeholder="Demo-Name"
               />
             </div>
             <div className="field">
@@ -167,7 +313,7 @@ export function HomePage() {
                 id="kunde-street"
                 value={form.street}
                 onChange={(e) => setForm({ ...form, street: e.target.value })}
-                placeholder="Straße Nr."
+                placeholder="Musterstraße 1"
               />
             </div>
             <div className="akten-form__row">
@@ -188,15 +334,6 @@ export function HomePage() {
                 />
               </div>
             </div>
-            <div className="field">
-              <label htmlFor="kunde-note">Notiz</label>
-              <input
-                id="kunde-note"
-                value={form.contactNote}
-                onChange={(e) => setForm({ ...form, contactNote: e.target.value })}
-                placeholder="optional"
-              />
-            </div>
             <div className="akten-form__actions">
               <button type="button" className="btn btn--primary" onClick={saveNewCustomer}>
                 Speichern
@@ -207,42 +344,63 @@ export function HomePage() {
             </div>
           </div>
         ) : null}
+        <ul className="akten-list">
+          {sortedCustomers.map((c) => {
+            const adr = c.addresses[0]
+            const hist = akten.historie.filter((h) => h.customerId === c.id).slice(0, 2)
+            return (
+              <li key={c.id} className="akten-list__item">
+                <button type="button" className="akten-list__main" onClick={() => openBegehung(c)}>
+                  <strong>
+                    {c.name}
+                    {c.isDemo !== false ? ' · Demo' : ''}
+                  </strong>
+                  <span>{adr ? formatAddressLine(adr) : 'Keine Adresse'}</span>
+                  {hist.length ? (
+                    <span className="akten-list__meta">
+                      Historie: {hist.map((h) => h.title).join(' · ')}
+                    </span>
+                  ) : (
+                    <span className="akten-list__meta">Akte öffnen → Begehung</span>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  className="akten-list__delete"
+                  aria-label={`${c.name} löschen`}
+                  onClick={() => setAkten(deleteCustomer(akten, c.id))}
+                >
+                  ×
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      </section>
 
-        {sortedCustomers.length === 0 ? (
-          <p className="akten-empty">Noch keine Akten. Kunde anlegen oder Ordner laden.</p>
+      <section className="akten-panel" aria-label="Protokolle">
+        <h2>Protokolle</h2>
+        {protokolle.length === 0 ? (
+          <p className="akten-empty">Nach der Analyse speicherst du hier den Mängelbericht.</p>
         ) : (
           <ul className="akten-list">
-            {sortedCustomers.map((c) => {
-              const adr = c.addresses[0]
-              const beg = akten.begehungen.find((b) => b.customerId === c.id)
+            {protokolle.map((p) => {
+              const c = akten.customers.find((x) => x.id === p.customerId)
+              const openMaengel = p.maengel.filter((m) => m.status !== 'erledigt').length
               return (
-                <li key={c.id} className="akten-list__item">
-                  <button type="button" className="akten-list__main" onClick={() => openBegehung(c)}>
-                    <strong>{c.name}</strong>
-                    <span>{adr ? formatAddressLine(adr) : 'Keine Adresse'}</span>
-                    {beg ? (
-                      <span className="akten-list__meta">
-                        Begehung {beg.status}
-                        {beg.lastSummary ? ` · ${beg.lastSummary}` : ''}
-                      </span>
-                    ) : (
-                      <span className="akten-list__meta">Akte öffnen → Begehung</span>
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    className="akten-list__delete"
-                    aria-label={`${c.name} löschen`}
-                    onClick={() => setAkten(deleteCustomer(akten, c.id))}
-                  >
-                    ×
-                  </button>
+                <li key={p.id} className="akten-list__item">
+                  <div className="akten-list__main">
+                    <strong>{p.title}</strong>
+                    <span>
+                      {c?.name ?? 'Akte'} · {p.analyzedAt} · {p.scoreLabel}
+                      {openMaengel ? ` · ${openMaengel} offen` : ' · Mängel erledigt'}
+                    </span>
+                  </div>
                 </li>
               )
             })}
           </ul>
         )}
-        {importNote ? <p className="demo-note">{importNote}</p> : null}
       </section>
 
       <section className="akten-panel akten-panel--secondary" aria-label="Begehung starten">
@@ -254,7 +412,7 @@ export function HomePage() {
             disabled={busy}
             onClick={() => void loadDesktopBundle()}
           >
-            {busy ? 'Ordner wird geladen…' : 'Desktop-Ordner Brandklar laden'}
+            {busy ? 'Ordner wird geladen…' : 'Demo-Ordner laden'}
           </button>
           <button
             type="button"
@@ -284,8 +442,8 @@ export function HomePage() {
         />
         {error ? <p className="form-error">{error}</p> : null}
         <p className="demo-note">
-          Ordner: Konzept, Pläne, Abnahme. FileMaker/Guepardo-Import erscheint automatisch, sobald
-          der Export liegt.
+          Guepardo-Struktur: {schema.addressFields.slice(0, 5).join(', ')}… — keine echten
+          Kundendaten.
         </p>
       </section>
     </Shell>

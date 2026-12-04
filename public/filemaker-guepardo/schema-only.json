@@ -1,0 +1,17 @@
+{
+  "source": "guepardo-structure-only",
+  "note": "Nur Feldstruktur / Cacheln-Muster. Keine echten Kundendaten.",
+  "addressFields": [
+    "Kunde",
+    "Kunde Nr.",
+    "Straße",
+    "PLZ",
+    "Ort",
+    "Objekt Nr.",
+    "Telefon",
+    "Mobil",
+    "Name kurz"
+  ],
+  "objectFields": ["Objekt", "Objekt Nr.", "Adresse", "Anlage"],
+  "appointmentFields": ["Termin", "Datum", "Kunde", "Objekt", "Prüftermin", "Status"]
+}
