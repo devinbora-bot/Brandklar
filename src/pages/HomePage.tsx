@@ -200,8 +200,11 @@ export function HomePage() {
         </h1>
         <p className="hero__lead">Akten · Termine · Protokolle · KI-Abgleich.</p>
         <div className="home-actions" style={{ marginTop: 12 }}>
-          <button type="button" className="btn btn--primary" onClick={() => navigate('/protokoll')}>
-            Begehungsprotokoll öffnen
+          <button type="button" className="btn btn--primary" onClick={() => navigate('/kundenportal')}>
+            Kundenportal öffnen
+          </button>
+          <button type="button" className="btn btn--ghost" onClick={() => navigate('/protokoll')}>
+            Begehungsprotokoll
           </button>
         </div>
       </section>

@@ -1221,6 +1221,215 @@ video {
   }
 }
 
+/* —— Kundenportal (Flutter ClientPortal → Weiß/Blau) —— */
+.portal-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.portal-toolbar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.portal-status {
+  display: grid;
+  gap: 6px;
+  padding: 18px 20px;
+  border-radius: var(--radius);
+  border: 2px solid var(--warn);
+  background: var(--warn-soft);
+  margin-bottom: 18px;
+}
+
+.portal-status--ok {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+}
+
+.portal-status--kritisch {
+  border-color: var(--accent-hot, #c0392b);
+  background: rgba(192, 57, 43, 0.08);
+}
+
+.portal-status--warn {
+  border-color: var(--warn);
+  background: var(--warn-soft);
+}
+
+.portal-status__label {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.portal-status__value {
+  font-size: 1.25rem;
+  color: var(--text);
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.portal-status--ok .portal-status__value {
+  color: var(--ok);
+}
+
+.portal-status--kritisch .portal-status__value {
+  color: var(--accent-hot, #c0392b);
+}
+
+.portal-status--warn .portal-status__value {
+  color: #8a6d00;
+}
+
+.portal-status__meta {
+  font-size: 0.8rem;
+  color: var(--text-dim);
+}
+
+.portal-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr;
+  margin-bottom: 18px;
+}
+
+@media (min-width: 640px) {
+  .portal-grid {
+    grid-template-columns: 1.4fr 1fr;
+  }
+}
+
+.portal-card {
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-soft);
+}
+
+.portal-card h2 {
+  margin: 0 0 12px;
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.portal-metric {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.portal-metric__label {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  margin-bottom: 2px;
+}
+
+.portal-metric strong {
+  font-size: 1.45rem;
+  font-family: var(--font-display);
+  color: var(--accent);
+}
+
+.portal-metric strong.is-bad {
+  color: var(--accent-hot, #c0392b);
+}
+
+.portal-metric strong.is-ok {
+  color: var(--ok);
+}
+
+.portal-card__big {
+  margin: 0 0 8px;
+  font-size: 2rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: var(--accent);
+  letter-spacing: -0.03em;
+}
+
+.portal-card__big span {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.portal-miss-list {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 6px;
+  color: var(--text);
+}
+
+.portal-actions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.portal-actions__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.portal-actions__item.is-overdue {
+  border-color: rgba(192, 57, 43, 0.35);
+  background: rgba(192, 57, 43, 0.04);
+}
+
+.portal-actions__item strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--text);
+}
+
+.portal-actions__loc,
+.portal-actions__src {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.portal-actions__src {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  margin-top: 2px;
+}
+
+.portal-deadline {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: var(--accent-soft);
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.portal-deadline--overdue {
+  background: rgba(192, 57, 43, 0.12);
+  color: var(--accent-hot, #c0392b);
+}
+
 /* —— Begehungsprotokoll (Vorlage) —— */
 .proto-toolbar {
   display: flex;

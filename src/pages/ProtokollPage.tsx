@@ -23,6 +23,9 @@ export function ProtokollPage() {
           <button type="button" className="btn btn--primary" onClick={() => window.print()}>
             Drucken / PDF
           </button>
+          <button type="button" className="btn btn--ghost" onClick={() => navigate('/kundenportal')}>
+            Kundenportal
+          </button>
           <button type="button" className="btn btn--ghost" onClick={() => navigate('/')}>
             Zur Startseite
           </button>

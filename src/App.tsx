@@ -4,6 +4,7 @@ import { AnalyzingPage } from './pages/AnalyzingPage'
 import { AreaPage } from './pages/AreaPage'
 import { ConceptPage } from './pages/ConceptPage'
 import { HomePage } from './pages/HomePage'
+import { KundenportalPage } from './pages/KundenportalPage'
 import { ProtokollPage } from './pages/ProtokollPage'
 import { ReportPage } from './pages/ReportPage'
 import { VignettenPage } from './pages/VignettenPage'
@@ -23,6 +24,7 @@ export default function App() {
           <Route path="/analyse" element={<AnalyzingPage />} />
           <Route path="/report" element={<ReportPage />} />
           <Route path="/protokoll" element={<ProtokollPage />} />
+          <Route path="/kundenportal" element={<KundenportalPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
