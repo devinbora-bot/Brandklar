@@ -22,10 +22,14 @@ type FloorPlan2DProps = {
 const LEGEND_SYMBOLS: PlanSymbolKind[] = [
   'feuerloescher',
   'feuerloescher_fahrbar',
+  'feuerloeschdecke',
+  'mittel_brandbekaempfung',
   'rwa_geraet',
   'rwa_notausloeser',
   'notausgang',
   'brandschutztuer',
+  'bma_bedientaster',
+  'bma_brandmeldetelefon',
 ]
 
 export function FloorPlan2D({
