@@ -362,6 +362,10 @@ video {
   color: var(--text);
 }
 
+.topbar__akten--active {
+  color: var(--accent);
+}
+
 .hero--compact {
   min-height: auto;
   gap: 10px;

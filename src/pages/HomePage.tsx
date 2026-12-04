@@ -199,6 +199,11 @@ export function HomePage() {
           Brand<span>klar</span>
         </h1>
         <p className="hero__lead">Akten · Termine · Protokolle · KI-Abgleich.</p>
+        <div className="home-actions" style={{ marginTop: 12 }}>
+          <button type="button" className="btn btn--primary" onClick={() => navigate('/protokoll')}>
+            Begehungsprotokoll öffnen
+          </button>
+        </div>
       </section>
 
       <section className="akten-panel" aria-label="Nächste Termine">

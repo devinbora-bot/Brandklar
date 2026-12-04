@@ -24,6 +24,12 @@ export function Shell({ step = 'home', children, showBrand = true }: ShellProps)
           <span />
         )}
         <div className="topbar__right">
+          <Link
+            to="/protokoll"
+            className={step === 'report' ? 'topbar__akten topbar__akten--active' : 'topbar__akten'}
+          >
+            Protokoll
+          </Link>
           {step !== 'home' ? (
             <Link to="/" className="topbar__akten">
               Akten
